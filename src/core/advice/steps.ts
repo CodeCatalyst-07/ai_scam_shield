@@ -1,3 +1,4 @@
+import { BANK_IN_ADVISORY_TEXT } from "../url/data/brands";
 import type { ChannelId } from "./channels";
 
 export type StepId =
@@ -16,7 +17,8 @@ export type StepId =
   | "WARN_FAMILY"
   | "BEWARE_RECOVERY_SCAMS"
   | "VERIFY_VIA_OFFICIAL_APP"
-  | "NO_AGENCY_ASKS_MONEY_ON_CALL";
+  | "NO_AGENCY_ASKS_MONEY_ON_CALL"
+  | "BANK_IN_DOMAIN_ADVISORY";
 
 export interface StepDefinition {
   readonly id: StepId;
@@ -111,5 +113,11 @@ export const STEPS: Readonly<Record<StepId, StepDefinition>> = {
     id: "NO_AGENCY_ASKS_MONEY_ON_CALL",
     text: "Remember that no police, CBI, TRAI, or court agency asks for money or conducts a 'digital arrest' over a phone or video call.",
     simpleText: "No police or agency asks for money on a call.",
+  },
+  BANK_IN_DOMAIN_ADVISORY: {
+    id: "BANK_IN_DOMAIN_ADVISORY",
+    text: BANK_IN_ADVISORY_TEXT,
+    simpleText:
+      "Indian banks are moving official sites to .bank.in; open your bank's official app yourself instead of using the link.",
   },
 };

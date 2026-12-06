@@ -1,4 +1,6 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { locateEvidenceSpans } from "@/core";
 import { sanitizeModelOpinion } from "@/core/model/sanitize";
 import { normalizeText } from "@/core/text/normalize";
 
@@ -115,5 +117,47 @@ describe("model opinion schema and sanitizer", () => {
         norm,
       ),
     ).toBeNull();
+  });
+
+  it("locateEvidenceSpans maps found quotes to original spans and drops missing quotes", () => {
+    const raw = "Act u\u200Brgently now! Visit https://evil.example/kyc or act urgently today.";
+    const norm = normalizeText(raw);
+    const located = locateEvidenceSpans(norm, [
+      "act urgently",
+      "not present in text",
+      "   ",
+    ]);
+
+    expect(located).toHaveLength(1);
+    expect(located[0]?.quote).toBe("act urgently");
+    expect(located[0]?.spans).toHaveLength(2);
+    expect(raw.slice(located[0]!.spans[0]!.start, located[0]!.spans[0]!.end)).toBe(
+      "Act u\u200Brgently",
+    );
+    expect(raw.slice(located[0]!.spans[1]!.start, located[0]!.spans[1]!.end)).toBe(
+      "act urgently",
+    );
+  });
+
+  it("locateEvidenceSpans property: spans always stay within original string bounds", () => {
+    fc.assert(
+      fc.property(
+        fc.string({ maxLength: 120 }),
+        fc.array(fc.string({ maxLength: 40 }), { maxLength: 5 }),
+        (raw, quotes) => {
+          const norm = normalizeText(raw);
+          const located = locateEvidenceSpans(norm, quotes);
+          for (const item of located) {
+            expect(item.spans.length).toBeGreaterThan(0);
+            for (const span of item.spans) {
+              expect(span.start).toBeGreaterThanOrEqual(0);
+              expect(span.end).toBeLessThanOrEqual(raw.length);
+              expect(span.start).toBeLessThanOrEqual(span.end);
+            }
+          }
+        },
+      ),
+      { numRuns: 100 },
+    );
   });
 });

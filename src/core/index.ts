@@ -66,6 +66,7 @@ export {
 } from "./redact/redact";
 export { fuse, type ExternalFusionInputs } from "./fusion/fuse";
 export { sanitizeModelOpinion } from "./model/sanitize";
+export { locateEvidenceSpans, type LocatedEvidence } from "./model/locateEvidence";
 export { buildActionPlan, type BuildActionPlanInput } from "./advice/plan";
 export { buildReportSummary } from "./advice/summary";
 

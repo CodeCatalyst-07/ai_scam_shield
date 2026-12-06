@@ -7,7 +7,9 @@ import {
   type ModelOpinion,
   type ReputationResult,
   type RiskLevel,
+  type ScamType,
 } from "../types";
+import { BANK_BRAND_IDS, BANK_IN_ADVISORY_TEXT } from "../url/data/brands";
 import { evaluateCap, evaluateFloor } from "./combos";
 import { classifyScamType } from "./scamType";
 import { calculateScore, scoreToRiskLevel } from "./score";
@@ -45,9 +47,17 @@ function computeConfidence(
 function buildWhatWouldChangeThis(
   deterministic: DeterministicAnalysis,
   reputation: readonly ReputationResult[],
+  scamType: ScamType,
 ): string[] {
   const notes: string[] = [];
   const hasUrls = deterministic.entities.urls.length > 0;
+  const hasBankBrand = deterministic.entities.brandMentions.some((b) =>
+    BANK_BRAND_IDS.has(b.brandId),
+  );
+
+  if (scamType === "kyc_bank_block" || hasBankBrand) {
+    notes.push(BANK_IN_ADVISORY_TEXT);
+  }
 
   if (hasUrls && reputation.length === 0) {
     notes.push("Checking links with Google Safe Browsing could raise or refine this assessment.");
@@ -106,7 +116,7 @@ export function fuse(
 
   const tacticMeter = buildTacticMeter(sortedFindings);
   const confidence = computeConfidence(deterministic, floor, reputation);
-  const whatWouldChangeThis = buildWhatWouldChangeThis(deterministic, reputation);
+  const whatWouldChangeThis = buildWhatWouldChangeThis(deterministic, reputation, scamType);
 
   const deterministicMissing: string[] = [];
   if (deterministic.entities.urlsTruncated) {

@@ -57,6 +57,14 @@ describe("India-first advice engine and report summary", () => {
       mode: "simple",
     });
     expect(simplePlan.steps.length).toBeLessThanOrEqual(3);
+
+    const bankBrandPlan = buildActionPlan({
+      level: "caution",
+      scamType: "unknown",
+      action: "nothing_yet",
+      hasBankBrand: true,
+    });
+    expect(bankBrandPlan.steps.some((s) => s.stepId === "BANK_IN_DOMAIN_ADVISORY")).toBe(true);
   });
 
   it("exhaustiveness: every (ScamType x UserAction) pair produces a valid, unique, contiguous plan", () => {

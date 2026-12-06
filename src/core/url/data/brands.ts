@@ -1,44 +1,74 @@
 export interface BrandEntry {
   readonly id: string;
+  readonly isBank?: boolean;
   readonly names: readonly string[];
   readonly officialDomains: readonly string[];
   readonly source: string;
   readonly lastVerified: string;
+  readonly verificationNote?: string;
 }
+
+const RBI_BANK_IN_SOURCE = "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12837";
 
 /**
  * Curated list of commonly impersonated Indian and global brands.
- * Entries marked "UNVERIFIED" require manual domain verification against official portals
- * before treating any domain match as authoritative.
+ * `.bank.in` entries are verified against RBI circular RBI/2025-26/28 (April 2025)
+ * with live domains confirmed via secondary news reports; legacy domains remain listed.
  */
 export const BRANDS: readonly BrandEntry[] = [
   {
     id: "sbi",
+    isBank: true,
     names: ["sbi", "state bank of india", "yono sbi", "onlinesbi"],
-    officialDomains: ["sbi.co.in", "onlinesbi.sbi"],
-    source: "https://sbi.co.in",
-    lastVerified: "UNVERIFIED",
+    officialDomains: ["sbi.bank.in", "sbi.co.in", "onlinesbi.sbi"],
+    source: RBI_BANK_IN_SOURCE,
+    lastVerified: "2026-12-06",
+    verificationNote: ".bank.in domain confirmed via secondary news reports; legacy domains kept.",
   },
   {
     id: "hdfc",
+    isBank: true,
     names: ["hdfc", "hdfc bank"],
-    officialDomains: ["hdfcbank.com"],
-    source: "https://www.hdfcbank.com",
-    lastVerified: "UNVERIFIED",
+    officialDomains: ["hdfc.bank.in", "hdfcbank.com"],
+    source: RBI_BANK_IN_SOURCE,
+    lastVerified: "2026-12-06",
+    verificationNote: ".bank.in domain confirmed via secondary news reports; legacy domain kept.",
   },
   {
     id: "icici",
+    isBank: true,
     names: ["icici", "icici bank"],
-    officialDomains: ["icicibank.com"],
-    source: "https://www.icicibank.com",
-    lastVerified: "UNVERIFIED",
+    officialDomains: ["icici.bank.in", "icicibank.com"],
+    source: RBI_BANK_IN_SOURCE,
+    lastVerified: "2026-12-06",
+    verificationNote: ".bank.in domain confirmed via secondary news reports; legacy domain kept.",
   },
   {
     id: "axis",
+    isBank: true,
     names: ["axis bank", "axisbank"],
-    officialDomains: ["axisbank.com"],
-    source: "https://www.axisbank.com",
-    lastVerified: "UNVERIFIED",
+    officialDomains: ["axis.bank.in", "axisbank.com"],
+    source: RBI_BANK_IN_SOURCE,
+    lastVerified: "2026-12-06",
+    verificationNote: ".bank.in domain confirmed via secondary news reports; legacy domain kept.",
+  },
+  {
+    id: "kotak",
+    isBank: true,
+    names: ["kotak", "kotak bank", "kotak mahindra"],
+    officialDomains: ["kotak.bank.in"],
+    source: RBI_BANK_IN_SOURCE,
+    lastVerified: "2026-12-06",
+    verificationNote: ".bank.in domain confirmed via secondary news reports.",
+  },
+  {
+    id: "pnb",
+    isBank: true,
+    names: ["pnb", "punjab national bank"],
+    officialDomains: ["pnb.bank.in"],
+    source: RBI_BANK_IN_SOURCE,
+    lastVerified: "2026-12-06",
+    verificationNote: ".bank.in domain confirmed via secondary news reports.",
   },
   {
     id: "paytm",
@@ -84,6 +114,7 @@ export const BRANDS: readonly BrandEntry[] = [
   },
   {
     id: "rbi",
+    isBank: true,
     names: ["rbi", "reserve bank of india"],
     officialDomains: ["rbi.org.in"],
     source: "https://www.rbi.org.in",
@@ -118,3 +149,10 @@ export const BRANDS: readonly BrandEntry[] = [
     lastVerified: "UNVERIFIED",
   },
 ];
+
+export const BANK_IN_ADVISORY_TEXT =
+  "Banks in India have been moving their official websites to addresses ending in .bank.in (an RBI directive). A bank link that does not end this way deserves extra care, although older bank addresses may still redirect. A good check is to open your bank's official app yourself instead of using the link.";
+
+export const BANK_BRAND_IDS: ReadonlySet<string> = new Set(
+  BRANDS.filter((b) => b.isBank === true).map((b) => b.id),
+);

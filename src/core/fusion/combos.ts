@@ -1,6 +1,6 @@
 import type { Finding, ParsedUrlResult, ReputationResult, RiskLevel, SignalFamily } from "../types";
 import { maxRiskLevel } from "../types";
-import { BRANDS } from "../url/data/brands";
+import { isOfficialBrandHostname } from "../url/checks";
 import { SCORE_BANDS } from "./thresholds";
 
 export interface FloorEvaluation {
@@ -17,14 +17,12 @@ const OFFICIAL_IMPERSONATION_FAMILIES: readonly SignalFamily[] = ["AUTH", "FEAR"
 const ADVANCE_FEE_COMPANIONS: ReadonlySet<SignalFamily> = new Set(["ACT", "CHAN", "RWD"]);
 
 function hasNonBrandLink(parsedUrls: readonly ParsedUrlResult[]): boolean {
-  const officialDomains = new Set<string>(BRANDS.flatMap((b) => b.officialDomains));
   return parsedUrls.some((url) => {
     if (!url.ok) return false;
     if (url.protocol === "upi:" || url.protocol === "javascript:" || url.protocol === "data:") {
       return true;
     }
-    if (!url.registrableDomain) return true;
-    return !officialDomains.has(url.registrableDomain.toLowerCase());
+    return isOfficialBrandHostname(url.hostname) === null;
   });
 }
 

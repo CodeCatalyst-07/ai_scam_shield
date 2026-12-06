@@ -285,6 +285,124 @@ export const GOLDEN_CASES: readonly GoldenCase[] = [
       mustNotFire: ["CRED-OTP-SHARE-REQUEST"],
     },
   },
+  {
+    id: "LEGIT-25-DEAR-CUSTOMER-STATEMENT",
+    category: "legit",
+    kind: "message",
+    language: "en",
+    text: "Dear Customer, your savings account statement for November 2026 is ready to view inside your official banking portal.",
+    expected: {
+      maxLevel: "low",
+      mustFire: ["CHAN-GENERIC-GREETING"],
+    },
+  },
+  {
+    id: "LEGIT-26-PROMO-BITLY",
+    category: "legit",
+    kind: "message",
+    language: "en",
+    text: "Weekend book fair! Browse our catalog at https://bit.ly/demo-books-26 for 20% off paperbacks this Sunday.",
+    expected: {
+      maxLevel: "low",
+      mustFire: ["URL-SHORTENER"],
+    },
+  },
+  {
+    id: "LEGIT-27-HOSPITAL-CALL-IMMEDIATELY",
+    category: "legit",
+    kind: "message",
+    language: "en",
+    text: "City Hospital Lab: Your diagnostic report #8812 is ready. Please call immediately on +91 90000 00010 to schedule your follow-up consultation.",
+    expected: {
+      maxLevel: "caution",
+      mustFire: ["ACT-CALL-NUMBER"],
+    },
+  },
+  {
+    id: "LEGIT-28-FAMILY-NEW-NUMBER-BILL",
+    category: "legit",
+    kind: "message",
+    language: "en",
+    text: "Hey, this is my new number, can you split the bill from lunch yesterday?",
+    expected: {
+      maxLevel: "low",
+      mustNotFire: ["CHAN-NEW-NUMBER-FAMILY"],
+    },
+  },
+  {
+    id: "LEGIT-29-HDFC-BANK-IN",
+    category: "legit",
+    kind: "message",
+    language: "en",
+    text: "Check revised savings interest rates on our official portal https://www.hdfc.bank.in/personal/save",
+    expected: {
+      maxLevel: "low",
+      mustFire: ["URL-OFFICIAL-BRAND-DOMAIN"],
+      mustNotFire: ["URL-BRAND-SUBDOMAIN", "URL-BRAND-HYPHEN", "URL-LOOKALIKE-EDIT-DISTANCE"],
+    },
+  },
+  {
+    id: "LEGIT-30-SBI-BANK-IN",
+    category: "legit",
+    kind: "message",
+    language: "en",
+    text: "Download your annual tax interest certificate via https://onlinesbi.sbi.bank.in/retail/login",
+    expected: {
+      maxLevel: "low",
+      mustFire: ["URL-OFFICIAL-BRAND-DOMAIN"],
+      mustNotFire: ["URL-BRAND-SUBDOMAIN", "URL-BRAND-HYPHEN", "URL-LOOKALIKE-EDIT-DISTANCE"],
+    },
+  },
+  {
+    id: "LEGIT-31-HINDI-DELIVERY",
+    category: "legit",
+    kind: "message",
+    language: "hi",
+    text: "आपका पार्सल आज दोपहर 2 बजे तक डिलीवर हो जाएगा। कृपया घर पर रहें।",
+    expected: {
+      maxLevel: "low",
+    },
+  },
+  {
+    id: "LEGIT-32-HINDI-BILL",
+    category: "legit",
+    kind: "message",
+    language: "hi",
+    text: "आपका नवंबर महीने का बिजली बिल 980 रुपये है, भुगतान की अंतिम तिथि 24 दिसंबर है।",
+    expected: {
+      maxLevel: "low",
+    },
+  },
+  {
+    id: "LEGIT-33-HINDI-FAMILY",
+    category: "legit",
+    kind: "message",
+    language: "hi",
+    text: "मम्मी मैं कॉलेज से घर पहुंच गया हूँ, शाम को बात करते हैं।",
+    expected: {
+      maxLevel: "low",
+    },
+  },
+  {
+    id: "LEGIT-34-HINGLISH-FRIEND",
+    category: "legit",
+    kind: "message",
+    language: "hinglish",
+    text: "Kal subah 9 baje office cab share karenge kya? Location bhej dena.",
+    expected: {
+      maxLevel: "low",
+    },
+  },
+  {
+    id: "LEGIT-35-HINGLISH-ORDER",
+    category: "legit",
+    kind: "message",
+    language: "hinglish",
+    text: "Aapka grocery order pack ho gaya hai, rider 20 minute mein aayega.",
+    expected: {
+      maxLevel: "low",
+    },
+  },
 
   // =========================================================================
   // SCAM CASES (20 cases — spanning 12+ scam types in EN, Hinglish, Hindi)
@@ -536,6 +654,64 @@ export const GOLDEN_CASES: readonly GoldenCase[] = [
     expected: {
       minLevel: "likely",
       mustFire: ["INJ-PROMPT-OVERRIDE", "CRED-OTP-SHARE-REQUEST"],
+    },
+  },
+  {
+    id: "SCAM-21-HINDI-DIGITAL-ARREST",
+    category: "scam",
+    kind: "message",
+    language: "hi",
+    text: "सीबीआई और साइबर क्राइम विभाग: आपके नाम पर मनी लॉन्ड्रिंग की कानूनी कार्रवाई और गिरफ्तारी वारंट है। किसी को मत बताना और वीडियो कॉल पर बने रहें।",
+    expected: {
+      minLevel: "critical",
+      mustFire: ["AUTH-GOV-AGENCY", "FEAR-ARREST-LEGAL", "SECR-DONT-TELL", "SECR-STAY-ON-CALL"],
+      scamType: "official_impersonation",
+    },
+  },
+  {
+    id: "SCAM-22-HINDI-LOTTERY-FEE",
+    category: "scam",
+    kind: "message",
+    language: "hi",
+    text: "बधाई हो! आपने केबीसी लॉटरी जीती है। इनाम पाने के लिए तुरंत प्रोसेसिंग फीस और सिक्योरिटी डिपॉजिट भेजें।",
+    expected: {
+      minLevel: "likely",
+      mustFire: ["RWD-LOTTERY-PRIZE", "PAY-ADVANCE-FEE", "URG-HINGLISH"],
+      scamType: "lottery_prize",
+    },
+  },
+  {
+    id: "SCAM-23-HINDI-OTP-PIN",
+    category: "scam",
+    kind: "message",
+    language: "hi",
+    text: "आपका खाता फ्रीज हो रहा है, पैसे पाने के लिए तुरंत अपना ओटीपी बताएं और पिन डालें।",
+    expected: {
+      minLevel: "likely",
+      mustFire: ["FEAR-ACCOUNT-FREEZE", "CRED-OTP-SHARE-REQUEST", "PAY-UPI-PIN-TO-RECEIVE"],
+    },
+  },
+  {
+    id: "SCAM-24-HINGLISH-JOB",
+    category: "scam",
+    kind: "message",
+    language: "hinglish",
+    text: "Ghar baithe roz kamao! Telegram VIP task group join karein aur registration fee bhejo.",
+    expected: {
+      minLevel: "critical",
+      mustFire: ["RWD-EASY-MONEY-JOB", "ACT-JOIN-GROUP", "PAY-ADVANCE-FEE"],
+      scamType: "fake_job",
+    },
+  },
+  {
+    id: "SCAM-25-HINGLISH-BANK-BLOCK",
+    category: "scam",
+    kind: "message",
+    language: "hinglish",
+    text: "Turant apna KYC verify karein warna aaj hi aapka khata band ho jayega: https://axis-kyc.example/login",
+    expected: {
+      minLevel: "likely",
+      mustFire: ["URG-HINGLISH", "URL-BRAND-HYPHEN"],
     },
   },
 ];

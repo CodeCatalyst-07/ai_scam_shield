@@ -48,12 +48,18 @@ describe("URL parsing and security checks", () => {
     expect(checkUrl("tel:+919876543210")).toContain("URL-RISKY-SCHEME");
   });
 
-  it("does NOT fire lookalike checks on legitimate official brand domains", () => {
+  it("does NOT fire lookalike checks on legitimate official brand domains including .bank.in", () => {
     const legitimateUrls = [
       "https://www.sbi.co.in/web/personal-banking",
       "https://retail.onlinesbi.sbi/retail/login.htm",
       "https://www.hdfcbank.com/",
       "https://www.amazon.in/gp/css/order-history",
+      "https://hdfc.bank.in/personal",
+      "https://www.hdfc.bank.in/",
+      "https://icici.bank.in/login",
+      "https://onlinesbi.sbi.bank.in/retail",
+      "https://kotak.bank.in/",
+      "https://pnb.bank.in/",
     ];
 
     for (const url of legitimateUrls) {
@@ -64,6 +70,13 @@ describe("URL parsing and security checks", () => {
       expect(ruleIds).not.toContain("URL-LOOKALIKE-EDIT-DISTANCE");
       expect(ruleIds).toContain("URL-OFFICIAL-BRAND-DOMAIN");
     }
+  });
+
+  it("catches .bank.in lookalike tricks and userinfo spoofing", () => {
+    expect(checkUrl("https://hdfc.bank.in.evil.example")).toContain("URL-BRAND-SUBDOMAIN");
+    expect(checkUrl("https://hdfc-bank.in.example")).toContain("URL-BRAND-SUBDOMAIN");
+    expect(checkUrl("https://hdfc.bank-in.example")).toContain("URL-BRAND-SUBDOMAIN");
+    expect(checkUrl("https://sbi.bank.in@evil.example")).toContain("URL-USERINFO-TRICK");
   });
 
   it("computes Damerau-Levenshtein transpositions accurately", () => {

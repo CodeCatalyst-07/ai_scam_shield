@@ -81,12 +81,19 @@ function getDomainPrimaryLabel(
   return registrableDomain.split(".")[0] ?? "";
 }
 
-function isOfficialBrandDomain(registrableDomain: string | null): string | null {
-  if (!registrableDomain) return null;
-  const lower = registrableDomain.toLowerCase();
+/**
+ * Matches on dot boundaries (`hostname === official || hostname.endsWith("." + official)`)
+ * so official `.bank.in` domains and subdomains (e.g. `onlinesbi.sbi.bank.in`) match
+ * cleanly regardless of whether `bank.in` is treated as a public suffix.
+ */
+export function isOfficialBrandHostname(hostname: string): string | null {
+  if (hostname.length === 0) return null;
+  const lower = hostname.toLowerCase();
   for (const brand of BRANDS) {
-    if (brand.officialDomains.includes(lower)) {
-      return brand.id;
+    for (const official of brand.officialDomains) {
+      if (lower === official || lower.endsWith(`.${official}`)) {
+        return brand.id;
+      }
     }
   }
   return null;
@@ -192,7 +199,7 @@ export function checkParsedUrl(parsed: ParsedUrlResult, span: Span): Finding[] {
   }
 
   const findings: Finding[] = [];
-  const officialBrandId = isOfficialBrandDomain(parsed.registrableDomain);
+  const officialBrandId = isOfficialBrandHostname(parsed.hostname);
   const primaryLabel = getDomainPrimaryLabel(parsed.registrableDomain, parsed.publicSuffix);
   const subdomainLabels = parsed.subdomain
     ? parsed.subdomain.toLowerCase().split(".").filter(Boolean)

@@ -160,6 +160,7 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
       /\bearn\s+\d[\d,]*\s*(?:per day|daily|per task|per hour)\b/i,
       /\b(?:like youtube videos|google maps review|rating tasks?|prepaid tasks?)\b.{0,40}\b(?:earn|income|salary|paid)\b/i,
       /\b(?:paid|earn|income)\b.{0,30}\b(?:like youtube videos|google maps review|rating tasks?|prepaid tasks?)\b/i,
+      /\bghar\s+baithe\s+(?:roz kamao|roz kamayein|kamao|kamayein)\b/i,
       /(?:घर बैठे कमाएं|रोज़ कमाएं)/,
     ],
     weight: 22,

@@ -49,6 +49,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     family: "ACT",
     patterns: [
       /\bjoin\s+(?:our telegram|telegram|our whatsapp|whatsapp)\s+(?:vip trading|vip task|vip|trading|investment|task|earning)\s+(?:group|channel)\b/i,
+      /\b(?:telegram|whatsapp)\s+(?:vip trading|vip task|vip|trading|investment|task|earning)\s+(?:group|channel)\s+join\b/i,
       /\bt\.me\/[a-z0-9_]{3,40}\b/i,
     ],
     weight: 16,

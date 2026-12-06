@@ -202,6 +202,16 @@ describe("floor/cap fusion engine and invariants", () => {
     expect(compareRiskLevels(authFearFinal.level, "likely")).toBeGreaterThanOrEqual(0);
     expect(authFearFinal.floorReason).toBe("COMBO-AUTH-FEAR-LINK");
 
+    const sbiBankMsg = fuse(
+      analyzeDeterministic({
+        kind: "message",
+        text: "Urgent SBI alert: click https://sbi-kyc.example to verify.",
+      }),
+    );
+    expect(
+      sbiBankMsg.whatWouldChangeThis.some((item) => item.includes(".bank.in")),
+    ).toBe(true);
+
     const supportedModelOverride = fuse(authFearLink, {
       modelOpinion: {
         scamType: "kyc_bank_block",

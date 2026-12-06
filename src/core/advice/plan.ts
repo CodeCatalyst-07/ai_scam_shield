@@ -7,6 +7,7 @@ export interface BuildActionPlanInput {
   readonly scamType: ScamType;
   readonly action: UserAction;
   readonly mode?: "standard" | "simple";
+  readonly hasBankBrand?: boolean;
 }
 
 const ACTION_REASSURANCE: Readonly<Record<UserAction, string | undefined>> = {
@@ -88,7 +89,7 @@ const BASE_STEPS_BY_ACTION = {
 
 const SCAM_TYPE_EXTRAS = {
   upi_collect: ["BLOCK_CARD_AND_UPI", "VERIFY_VIA_OFFICIAL_APP"],
-  kyc_bank_block: ["VERIFY_VIA_OFFICIAL_APP", "REPORT_PHISHING_SITE"],
+  kyc_bank_block: ["VERIFY_VIA_OFFICIAL_APP", "BANK_IN_DOMAIN_ADVISORY", "REPORT_PHISHING_SITE"],
   fake_courier: ["VERIFY_VIA_OFFICIAL_APP", "REPORT_CHAKSU"],
   fake_job: ["STOP_ENGAGING", "BEWARE_RECOVERY_SCAMS"],
   investment: ["STOP_ENGAGING", "BEWARE_RECOVERY_SCAMS"],
@@ -158,6 +159,9 @@ export function buildActionPlan(input: BuildActionPlanInput): ActionPlan {
   }
   for (const id of extraIds) {
     pushUnique(id);
+  }
+  if (input.hasBankBrand) {
+    pushUnique("BANK_IN_DOMAIN_ADVISORY");
   }
 
   const finalIds = mode === "simple" ? orderedUnique.slice(0, 3) : orderedUnique;

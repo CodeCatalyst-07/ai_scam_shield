@@ -71,7 +71,7 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:enter|type|put|input)\s+(?:your upi pin|upi pin|your mpin|mpin|your pin|pin)\s+to\s+(?:receive|get|claim|accept)\b/i,
       /\bapprove\s+(?:the upi collect|upi collect|the upi|upi|the collect|collect)\s+request\s+to\s+(?:receive|get)\b/i,
-      /(?:पैसे पाने के लिए|कैशबैक लेने के लिए).{0,25}(?:पिन डालें|upi pin)/i,
+      /(?:पैसे पाने के लिए|कैशबैक लेने के लिए).{0,50}(?:पिन डालें|upi pin)/i,
     ],
     weight: 35,
     hardFloor: "likely",
