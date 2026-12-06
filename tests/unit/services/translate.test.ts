@@ -10,7 +10,8 @@ import {
 
 describe("translation placeholder protection and fallback", () => {
   it("protects URLs, phone numbers, digits, and brand names and restores them cleanly", () => {
-    const text = "SBI warning: do not call +91 98765 43210 or open https://evil.example/kyc for 24 hours.";
+    const text =
+      "SBI warning: do not call +91 98765 43210 or open https://evil.example/kyc for 24 hours.";
     const { maskedText, placeholders } = protectPlaceholders(text);
 
     expect(maskedText).not.toContain("SBI");

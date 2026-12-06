@@ -6,12 +6,14 @@ import { createAnalyzeHttpHandler } from "@/services/analyzeHttp";
 import { createLogger } from "@/services/logger";
 import { InMemoryRateLimiter } from "@/services/rateLimit";
 
-function makeTestHandler(options: {
-  maxPerMinute?: number;
-  maxInputChars?: number;
-  logs?: string[];
-  jarvisThrows?: boolean;
-} = {}) {
+function makeTestHandler(
+  options: {
+    maxPerMinute?: number;
+    maxInputChars?: number;
+    logs?: string[];
+    jarvisThrows?: boolean;
+  } = {},
+) {
   const env = parseEnv({
     MAX_INPUT_CHARS: String(options.maxInputChars ?? 5_000),
     RATE_LIMIT_PER_MINUTE: String(options.maxPerMinute ?? 15),

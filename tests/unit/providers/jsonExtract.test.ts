@@ -3,7 +3,8 @@ import { extractFirstJsonObject } from "@/providers/jsonExtract";
 
 describe("tolerant JSON object extractor", () => {
   it("extracts JSON wrapped in markdown fences and ignores trailing prose", () => {
-    const raw = '```json\n{"scamType":"otp_theft","suggestedLevel":"likely"}\n```\nHere is the result.';
+    const raw =
+      '```json\n{"scamType":"otp_theft","suggestedLevel":"likely"}\n```\nHere is the result.';
     expect(extractFirstJsonObject(raw)).toEqual({
       scamType: "otp_theft",
       suggestedLevel: "likely",

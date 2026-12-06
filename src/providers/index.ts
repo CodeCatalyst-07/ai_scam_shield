@@ -7,8 +7,7 @@ import { SafeBrowsingUrlReputation } from "./safeBrowsing";
 export { ProviderError, type ProviderErrorKind } from "./errors";
 
 export type ProviderSlot<T> =
-  | { readonly status: "configured"; readonly provider: T }
-  | { readonly status: "not_configured" };
+  { readonly status: "configured"; readonly provider: T } | { readonly status: "not_configured" };
 
 export interface ProviderRegistry {
   readonly llm: ReadonlyMap<LlmProviderName, ProviderSlot<LlmPort>>;

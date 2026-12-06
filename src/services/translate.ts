@@ -24,9 +24,9 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-const BRAND_NAMES_SORTED = Array.from(
-  new Set(BRANDS.flatMap((brand) => brand.names)),
-).sort((a, b) => b.length - a.length);
+const BRAND_NAMES_SORTED = Array.from(new Set(BRANDS.flatMap((brand) => brand.names))).sort(
+  (a, b) => b.length - a.length,
+);
 
 const BRAND_REGEX = new RegExp(
   `(?<![a-z0-9])(?:${BRAND_NAMES_SORTED.map(escapeRegExp).join("|")})(?![a-z0-9])`,

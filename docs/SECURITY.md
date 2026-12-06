@@ -1,36 +1,33 @@
 # Security
 
-> **Purpose:** Document AI Scam Shield's stateless security model, secret isolation, HTTP security headers, and planned hardening controls.
+> **Purpose:** Document AI Scam Shield's threat model, stateless data minimization, SSRF avoidance, key isolation, rate limiting, logging policy, and HTTP security controls.
 
-## Stateless Design & Data Minimization
+## Threat Model Summary
 
-- No database, no user accounts, and no server-side persistence of submitted messages, links, or emails.
-- No `NEXT_PUBLIC_` environment variables are used for any API key or secret.
-- Health reporting (`GET /api/health`) returns only boolean configuration status flags (`jarvis`, `safeBrowsing`, `gemini`) and never exposes key values or key prefixes, with `Cache-Control: no-store`.
+| Threat                                      | Mitigation                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Prompt Injection**                        | Caller-generated nonce delimiters (`<<<UNTRUSTED_{nonce}>>>`), neutralisation of `<<<`/`>>>` inside untrusted input, `INJ-PROMPT-OVERRIDE` rule + `"caution"` minimum floor, strict Zod `ModelOpinionSchema`, verbatim substring quote check, and floor/cap fusion guarantees (`fuse()`).                                                                                               |
+| **SSRF (Server-Side Request Forgery)**      | The server **never fetches** user-submitted URLs. URLs are parsed structurally offline via `tldts` and checked only as data payloads against Google Safe Browsing (`threatMatches:find`).                                                                                                                                                                                               |
+| **PII Leakage to LLMs or Logs**             | Raw text is redacted in `src/core/redact/` before prompt construction (`[PHONE_n]`, `[OTP_n]`, `[AADHAAR_n]`, `[PAN_n]`, `[CARD_n]`, `[ACCOUNT_n]`, `[EMAIL_USER_n]`, `[UPI_USER_n]`). `src/services/logger.ts` uses a strict field allowlist (`requestId`, `route`, `status`, `inputLength`, `level`, `ruleIds`, `providerStatuses`, `latencyMs`, `degraded`) and drops any other key. |
+| **API Key Exposure**                        | Keys live only in server-side `src/config/env.ts` (never `NEXT_PUBLIC_`). All provider adapters send keys in HTTP headers (`Authorization: Bearer` or `x-goog-api-key`), never in URL query strings, error messages, or logs.                                                                                                                                                           |
+| **Cross-Origin Abuse & Oversized Payloads** | `POST /api/analyze` checks `Content-Type: application/json`, caps request body bytes early (`413`), validates `Origin` against `Host` (`403` on mismatch; absent `Origin` allowed for CLI `curl`), and returns uniform `{ error: { code, message } }` JSON without stack traces.                                                                                                        |
+| **URL Query Leakage**                       | `SafeBrowsingUrlReputation` checks `http`/`https` URLs only and strips query strings and fragments before sending to Google Safe Browsing (accepting a minor recall trade-off on query-keyed pages).                                                                                                                                                                                    |
 
-## Environment Validation
+## Rate Limiting Honesty
 
-- All runtime configuration is validated server-side via Zod in `src/config/env.ts`.
-- Missing external API keys result in an explicit `"not configured"` state rather than crashing builds or leaking errors.
+`src/services/rateLimit.ts` implements an in-memory fixed-window limiter keyed by `SHA-256(clientIp + ":" + RATE_LIMIT_SALT)` using the first `x-forwarded-for` entry. Raw client IPs are never stored or logged.
 
-## HTTP Security Headers
+- **Limitation:** Because Vercel Serverless Functions scale across isolated instances without shared memory, an in-memory rate limiter is **per-instance and best-effort**. Vercel's platform firewall / WAF rules are the stronger production boundary.
 
-Configured globally in `next.config.ts` with `poweredByHeader: false`:
+## Stateless Design & HTTP Headers
 
-- `X-Content-Type-Options: nosniff`
-- `Referrer-Policy: no-referrer`
-- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
-- `Cross-Origin-Opener-Policy: same-origin`
-- `Content-Security-Policy`: baseline policy setting `frame-ancestors 'none'`, `base-uri 'self'`, `object-src 'none'`, and `form-action 'self'`.
+- No database, no user accounts, and no persisted user inputs.
+- `GET /api/health` and `POST /api/analyze` both emit `Cache-Control: no-store`.
+- Global security headers in `next.config.ts` (`poweredByHeader: false`): `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Cross-Origin-Opener-Policy: same-origin`, and baseline `Content-Security-Policy` (`frame-ancestors 'none'`, `base-uri 'self'`, `object-src 'none'`, `form-action 'self'`).
 
-> **Hardening Phase Note:** A strict nonce-based `script-src` Content-Security-Policy (via middleware/proxy per request) will replace the baseline static CSP in a later hardening phase.
+> **Hardening Phase Note:** A strict nonce-based `script-src` Content-Security-Policy will replace the baseline static CSP in a later hardening phase.
 
 ## Secret Scanning & Supply Chain
 
 - `.gitignore` excludes `.env*` except `.env.example`.
 - GitHub Actions CI runs `gitleaks` secret scanning and informational `npm audit --audit-level=high`.
-
-## Input Limits & PII Redaction
-
-- Input size and URL counts are bounded via `MAX_INPUT_CHARS` and `MAX_URLS`.
-- PII redaction prior to external LLM requests will be detailed in a later phase.

@@ -1,11 +1,6 @@
 import { z } from "zod";
 import { TRANSLATION_LANGUAGES, type LlmProviderName } from "@/config/env";
-import {
-  InputKindSchema,
-  RiskLevelSchema,
-  ScamTypeSchema,
-  SignalFamilySchema,
-} from "@/core";
+import { InputKindSchema, RiskLevelSchema, ScamTypeSchema, SignalFamilySchema } from "@/core";
 
 export const AnalyzeRequestSchema = z.strictObject({
   kind: InputKindSchema,

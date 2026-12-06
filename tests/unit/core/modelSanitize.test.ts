@@ -122,11 +122,7 @@ describe("model opinion schema and sanitizer", () => {
   it("locateEvidenceSpans maps found quotes to original spans and drops missing quotes", () => {
     const raw = "Act u\u200Brgently now! Visit https://evil.example/kyc or act urgently today.";
     const norm = normalizeText(raw);
-    const located = locateEvidenceSpans(norm, [
-      "act urgently",
-      "not present in text",
-      "   ",
-    ]);
+    const located = locateEvidenceSpans(norm, ["act urgently", "not present in text", "   "]);
 
     expect(located).toHaveLength(1);
     expect(located[0]?.quote).toBe("act urgently");
@@ -134,9 +130,7 @@ describe("model opinion schema and sanitizer", () => {
     expect(raw.slice(located[0]!.spans[0]!.start, located[0]!.spans[0]!.end)).toBe(
       "Act u\u200Brgently",
     );
-    expect(raw.slice(located[0]!.spans[1]!.start, located[0]!.spans[1]!.end)).toBe(
-      "act urgently",
-    );
+    expect(raw.slice(located[0]!.spans[1]!.start, located[0]!.spans[1]!.end)).toBe("act urgently");
   });
 
   it("locateEvidenceSpans property: spans always stay within original string bounds", () => {

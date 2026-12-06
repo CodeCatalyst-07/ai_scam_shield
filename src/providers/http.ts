@@ -41,10 +41,7 @@ function isRetryableStatus(status: number): boolean {
  * Fetches JSON with AbortController timeout, at most one retry on 429/5xx,
  * capped Retry-After/jittered backoff, and safe ProviderError mapping (never logs bodies or keys).
  */
-export async function fetchJson<T = unknown>(
-  url: string,
-  options: FetchJsonOptions,
-): Promise<T> {
+export async function fetchJson<T = unknown>(url: string, options: FetchJsonOptions): Promise<T> {
   const fetchImpl = options.fetchFn ?? fetch;
   const sleepImpl = options.sleep ?? defaultSleep;
   const jitterImpl = options.jitter ?? defaultJitter;

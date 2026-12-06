@@ -91,12 +91,10 @@ export class SafeBrowsingUrlReputation implements UrlReputationPort {
   public async check(urls: readonly string[]): Promise<ReputationResult[]> {
     const nowMs = (this.config.now ?? (() => new Date()))().getTime();
 
-    const sanitizedPairs = urls
-      .slice(0, Math.max(0, this.config.maxUrls))
-      .map((original) => ({
-        original,
-        stripped: stripUrlQueryAndFragment(original),
-      }));
+    const sanitizedPairs = urls.slice(0, Math.max(0, this.config.maxUrls)).map((original) => ({
+      original,
+      stripped: stripUrlQueryAndFragment(original),
+    }));
 
     const uncachedUrls: string[] = [];
     const uncachedSeen = new Set<string>();

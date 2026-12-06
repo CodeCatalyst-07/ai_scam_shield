@@ -48,11 +48,13 @@ describe("fetchJson HTTP wrapper", () => {
       http.post("https://api.example.test/v1/rate-limit", () =>
         HttpResponse.json({ secretBody: "should-not-leak" }, { status: 429 }),
       ),
-      http.post("https://api.example.test/v1/server-err", () =>
-        new HttpResponse("internal stack trace", { status: 502 }),
+      http.post(
+        "https://api.example.test/v1/server-err",
+        () => new HttpResponse("internal stack trace", { status: 502 }),
       ),
-      http.post("https://api.example.test/v1/bad-json", () =>
-        new HttpResponse("not-json", { status: 200 }),
+      http.post(
+        "https://api.example.test/v1/bad-json",
+        () => new HttpResponse("not-json", { status: 200 }),
       ),
       http.post("https://api.example.test/v1/slow", async () => {
         await new Promise((r) => setTimeout(r, 150));

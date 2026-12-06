@@ -30,21 +30,24 @@ describe("SafeBrowsingUrlReputation adapter and createProviders factory", () => 
     let callCount = 0;
 
     server.use(
-      http.post("https://safebrowsing.googleapis.com/v4/threatMatches:find", async ({ request }) => {
-        callCount += 1;
-        capturedUrl = request.url;
-        capturedKeyHeader = request.headers.get("x-goog-api-key");
-        capturedBody = (await request.json()) as Record<string, unknown>;
-        return HttpResponse.json({
-          matches: [
-            {
-              threatType: "SOCIAL_ENGINEERING",
-              threat: { url: "https://phish.example/login" },
-              cacheDuration: "600s",
-            },
-          ],
-        });
-      }),
+      http.post(
+        "https://safebrowsing.googleapis.com/v4/threatMatches:find",
+        async ({ request }) => {
+          callCount += 1;
+          capturedUrl = request.url;
+          capturedKeyHeader = request.headers.get("x-goog-api-key");
+          capturedBody = (await request.json()) as Record<string, unknown>;
+          return HttpResponse.json({
+            matches: [
+              {
+                threatType: "SOCIAL_ENGINEERING",
+                threat: { url: "https://phish.example/login" },
+                cacheDuration: "600s",
+              },
+            ],
+          });
+        },
+      ),
     );
 
     let currentMs = 1_000_000;
@@ -141,8 +144,9 @@ describe("SafeBrowsingUrlReputation adapter and createProviders factory", () => 
 
   it("returns verdict 'unknown' and never throws when Safe Browsing fails", async () => {
     server.use(
-      http.post("https://safebrowsing.googleapis.com/v4/threatMatches:find", () =>
-        new HttpResponse("unavailable", { status: 503 }),
+      http.post(
+        "https://safebrowsing.googleapis.com/v4/threatMatches:find",
+        () => new HttpResponse("unavailable", { status: 503 }),
       ),
     );
 

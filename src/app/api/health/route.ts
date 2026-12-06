@@ -1,9 +1,5 @@
 import { connection, NextResponse } from "next/server";
-import {
-  getServerEnv,
-  type LlmFallbackProviderName,
-  type LlmProviderName,
-} from "@/config/env";
+import { getServerEnv, type LlmFallbackProviderName, type LlmProviderName } from "@/config/env";
 import packageJson from "../../../../package.json";
 
 export interface HealthResponseBody {

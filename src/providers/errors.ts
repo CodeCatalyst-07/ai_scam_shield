@@ -1,10 +1,5 @@
 export type ProviderErrorKind =
-  | "not_configured"
-  | "timeout"
-  | "rate_limited"
-  | "upstream"
-  | "invalid_response"
-  | "truncated";
+  "not_configured" | "timeout" | "rate_limited" | "upstream" | "invalid_response" | "truncated";
 
 /**
  * Safe provider error whose message never contains API keys, URLs with secrets, or raw bodies.

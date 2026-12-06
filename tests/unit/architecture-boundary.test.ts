@@ -33,7 +33,9 @@ describe("architecture boundaries (core -> nothing, providers -> core, services 
     for (const file of files) {
       const content = fs.readFileSync(file, "utf8");
       expect(content).not.toMatch(/from\s+["'](next|react|react-dom)(\/|["'])/);
-      expect(content).not.toMatch(/from\s+["'](@\/|\.\.\/).*(providers|app|config|components|services)/);
+      expect(content).not.toMatch(
+        /from\s+["'](@\/|\.\.\/).*(providers|app|config|components|services)/,
+      );
       expect(content).not.toMatch(/\bconsole\.(log|warn|error|info|debug)\b/);
       expect(content).not.toMatch(/\bDate\.now\s*\(/);
       expect(content).not.toMatch(/\bMath\.random\s*\(/);
