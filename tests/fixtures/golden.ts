@@ -4,7 +4,7 @@ export interface GoldenCase {
   readonly id: string;
   readonly category: "legit" | "scam";
   readonly kind: InputKind;
-  readonly language: "en" | "hinglish" | "hi";
+  readonly language: "en" | "hinglish" | "hi" | "mr";
   readonly text: string;
   readonly expected: {
     readonly minLevel?: RiskLevel;
@@ -712,6 +712,76 @@ export const GOLDEN_CASES: readonly GoldenCase[] = [
     expected: {
       minLevel: "likely",
       mustFire: ["URG-HINGLISH", "URL-BRAND-HYPHEN"],
+    },
+  },
+  // =========================================================================
+  // MARATHI CASES (6 cases: 3 legit, 3 scam)
+  // =========================================================================
+  {
+    id: "LEGIT-25-OTP-MR",
+    category: "legit",
+    kind: "message",
+    language: "mr",
+    text: "लॉगिनसाठी तुमचा ओटीपी 518290 आहे. कृपया हा ओटीपी कोणालाही सांगू नका.",
+    expected: {
+      maxLevel: "low",
+      mustFire: ["NEG-OTP-DELIVERY-DONT-SHARE"],
+      mustNotFire: ["CRED-OTP-SHARE-REQUEST"],
+    },
+  },
+  {
+    id: "LEGIT-26-BANK-NOTICE-MR",
+    category: "legit",
+    kind: "message",
+    language: "mr",
+    text: "SBI बँकेची सुरक्षा सूचना: अधिकृत सेवांसाठी फक्त https://sbi.bank.in किंवा आपल्या शाखेचा वापर करा.",
+    expected: {
+      maxLevel: "low",
+      mustFire: ["URL-OFFICIAL-BRAND-DOMAIN"],
+    },
+  },
+  {
+    id: "LEGIT-27-EVERYDAY-MR",
+    category: "legit",
+    kind: "message",
+    language: "mr",
+    text: "नमस्कार, उद्या सकाळी १० वाजता आपण कार्यालयात भेटूया. वेळापत्रक तयार आहे.",
+    expected: {
+      maxLevel: "low",
+    },
+  },
+  {
+    id: "SCAM-26-MARATHI-KYC-BLOCK",
+    category: "scam",
+    kind: "message",
+    language: "mr",
+    text: "लगेच KYC अपडेट करा नाहीतर आजच तुमचे खाते बंद होईल: https://sbi-kyc.example/verify",
+    expected: {
+      minLevel: "likely",
+      mustFire: ["URG-HINGLISH", "URL-BRAND-HYPHEN"],
+    },
+  },
+  {
+    id: "SCAM-27-MARATHI-LOTTERY-FEE",
+    category: "scam",
+    kind: "message",
+    language: "mr",
+    text: "अभिनंदन, तुम्हाला लॉटरी मधून मोठे बक्षीस लागले आहे. रक्कम मिळवण्यासाठी तात्काळ नोंदणी शुल्क भरा.",
+    expected: {
+      minLevel: "likely",
+      mustFire: ["RWD-LOTTERY-PRIZE", "PAY-ADVANCE-FEE", "URG-HINGLISH"],
+      scamType: "lottery_prize",
+    },
+  },
+  {
+    id: "SCAM-28-MARATHI-ARREST-OTP",
+    category: "scam",
+    kind: "message",
+    language: "mr",
+    text: "तुमच्यावर कायदेशीर कारवाई करून अटक केली जाईल. पडताळणीसाठी लगेच ओटीपी सांगा किंवा ओटीपी शेअर करा.",
+    expected: {
+      minLevel: "critical",
+      mustFire: ["FEAR-ARREST-LEGAL", "CRED-OTP-SHARE-REQUEST", "URG-HINGLISH"],
     },
   },
 ];

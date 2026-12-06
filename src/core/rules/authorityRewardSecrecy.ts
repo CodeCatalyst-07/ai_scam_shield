@@ -92,7 +92,7 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:won a|won|winner of a|winner of our|winner of)\s+(?:lottery|kbc|lucky draw|bumper prize|jackpot)\b/i,
       /\bcongratulations!?\s+you\s+(?:have won|won)\b/i,
-      /(?:लॉटरी जीती|इनाम जीता|केबीसी लॉटरी)/,
+      /(?:लॉटरी जीती|इनाम जीता|केबीसी लॉटरी|बक्षीस लागले|लॉटरी)/,
     ],
     weight: 25,
     label: "Unexpected lottery or prize claim",
@@ -101,10 +101,12 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
       positive: [
         "Congratulations! You won Rs 25 lakh in KBC lucky draw.",
         "You are the winner of our bumper prize lottery.",
+        "अभिनंदन! तुम्हाला मोठे बक्षीस लागले आहे, लॉटरी जिंकली आहे.",
       ],
       negative: [
         "Congratulations on completing the marathon!",
         "Your team won the friendly weekend match.",
+        "शाळेतील वार्षिक क्रीडा स्पर्धा उद्या आहे.",
       ],
     },
   },

@@ -7,7 +7,7 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:registration|processing|verification|clearance|security|refundable)\s+(?:fee|deposit|charge|charges)\b/i,
       /\bpay\s+(?:gst|tax|processing)\s+(?:first|before|to\s+release)\b/i,
-      /(?:रजिस्ट्रेशन फीस|प्रोसेसिंग फीस|सिक्योरिटी डिपॉजिट)/,
+      /(?:रजिस्ट्रेशन फीस|प्रोसेसिंग फीस|सिक्योरिटी डिपॉजिट|नोंदणी शुल्क)/,
     ],
     weight: 25,
     label: "Asks for an upfront fee or refundable deposit",
@@ -16,10 +16,12 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
       positive: [
         "Pay a refundable security deposit of Rs 2,000 before prize release.",
         "Send processing fee first to unlock your loan.",
+        "बक्षीस मिळवण्यासाठी आधी नोंदणी शुल्क भरा.",
       ],
       negative: [
         "Your invoice includes 18% GST on the purchased laptop.",
         "Annual card maintenance charge is listed in the schedule.",
+        "पावसाळी शिबिराचे वेळापत्रक प्रसिद्ध झाले आहे.",
       ],
     },
   },
@@ -117,13 +119,13 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
       /\b(?:share|send|tell|give|forward|provide|read out|reply with|confirm)\s+(?:me the|me your|us the|us your|the|your)\s+(?:otp|one time password|verification code)\b/i,
       /\b(?:share|send|tell|give|forward|provide|read out|reply with|confirm)\s+(?:otp|one time password|verification code)\b/i,
       /\b(?:otp|one time password)\s+(?:bhejo|bhejiye|batao|batayein|share karein|dijiye)\b/i,
-      /(?:ओटीपी\s*(?:बताएं|बताओ|भेजें|भेजो|शेयर करें))/,
+      /(?:ओटीपी\s*(?:बताएं|बताओ|भेजें|भेजो|शेयर करें|सांगा|शेअर करा))/,
     ],
     // Guard rejects messages that are explicitly warning NOT to share an OTP.
     guard: (text) =>
       !/\b(?:do not|don't|never)\s+share\b/i.test(text) &&
       !/\bkisi\s+(?:ko|ke\s+saath)\s+(?:share\s+na|na\s+batay)/i.test(text) &&
-      !/(?:किसी को न बताएं|शेयर न करें)/.test(text),
+      !/(?:किसी को न बताएं|शेयर न करें|कोणालाही सांगू नका|कोणालाही शेअर करू नका)/.test(text),
     weight: 35,
     hardFloor: "likely",
     label: "Asks you to share an OTP",
@@ -133,11 +135,13 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
         "Please share the OTP sent to your mobile to cancel the order.",
         "Delivery boy needs verification: otp batao jaldi.",
         "कृपया अपना ओटीपी बताएं ताकि रिफंड मिल सके।",
+        "पडताळणीसाठी कृपया ओटीपी सांगा किंवा ओटीपी शेअर करा.",
       ],
       negative: [
         "Your OTP is 482913, valid for 10 minutes. Do not share your OTP with anyone.",
         "Never share your OTP with bank staff. OTP 991204.",
         "Aapka OTP 123456 hai. Kisi ko na batayein.",
+        "तुमचा ओटीपी 619204 आहे. कृपया कोणालाही सांगू नका.",
       ],
     },
   },

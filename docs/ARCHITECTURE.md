@@ -1,6 +1,12 @@
 # Architecture
 
-> **Phase 2.3 Status:** `src/core/`, `src/contracts/`, `src/providers/`, `src/services/`, `POST /api/analyze`, `src/content/en.ts`, `src/lib/analyzeClient.ts`, and the full light-theme English UI (`src/components/`) are implemented and verified offline with Vitest, `msw`, Testing Library, and Playwright + `@axe-core/playwright`.
+> **Phase 2.4 Status:** `src/core/`, `src/contracts/`, `src/providers/`, `src/services/`, `POST /api/analyze`, lazy-loaded UI bundles, multilingual dictionaries (`en`, `hi`, `mr`), Gemini explanation translation merging, Simple Mode, and `SpeechSynthesis` Read Aloud are implemented and verified offline with Vitest, `msw`, Testing Library, and Playwright + `@axe-core/playwright`.
+
+## Internationalization & Lazy Loading (`src/content/`, `src/components/`)
+
+- **Bundle Splitting:** The idle home route `/` downloads only `AppShell`, `Header`, `Analyzer`, `AnalyzerForm`, and `enCopy` (`src/content/en.ts`). `ResultsView`, `analyzeClient` + `zod` validation, `core/advice`, `core/redact`, result-only dictionaries (`steps.*`, `findings.*`, `notes.*`), and `hi`/`mr` language packs load strictly via dynamic `import()` when needed.
+- **Stable Keys & Type Safety:** Core exports derived unions (`RuleId` across 59 rules, `StepId` across 17 steps, `WhatWouldChangeId`, `DeterministicMissingInfoId`) so TypeScript enforces full coverage across English, Hindi, and Marathi dictionaries. Missing keys at runtime fall back to English tagged `lang="en"`.
+- **Non-Destructive Translation Merge:** `AnalyzeResponse` keeps original English strings in `modelSummary` and `evidence[].why` and places Gemini-translated strings in a nullable `translated: { language, summary, evidenceWhys }` object. When switching languages on an existing result, `useAnalyzer` caches responses by language in tab memory and merges **only** `translated`, leaving verdict, findings, links, and tactics unchanged.
 
 ## Layers & Dependency Rule
 

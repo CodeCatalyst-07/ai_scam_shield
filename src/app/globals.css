@@ -108,3 +108,40 @@ h4 {
     scroll-behavior: auto !important;
   }
 }
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+    box-shadow: none;
+  }
+
+  mark {
+    background-color: Mark;
+    color: MarkText;
+    border-bottom: 2px solid Highlight;
+    forced-color-adjust: none;
+  }
+
+  .meter-bar {
+    border: 1px solid ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .meter-bar[data-active="true"] {
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  button,
+  select,
+  [role="region"],
+  details {
+    border-color: ButtonBorder;
+  }
+
+  [aria-pressed="true"],
+  [aria-pressed="true"] > * {
+    forced-color-adjust: auto;
+    outline: 2px solid Highlight;
+  }
+}

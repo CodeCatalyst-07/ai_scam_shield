@@ -178,7 +178,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:your\s+otp|otp\s+is|one\s+time\s+password\s+is|is\s+your\s+otp)\b.{0,60}\b(?:do not|don't|never)\s+share\b/i,
       /\b(?:do not|don't|never)\s+share\b.{0,40}\b(?:otp|pin)\b/i,
-      /(?:ओटीपी|otp).{0,50}(?:किसी को न बताएं|शेयर न करें|kisi ko na batayein|share na karein)/i,
+      /(?:ओटीपी|otp).{0,50}(?:किसी को न बताएं|शेयर न करें|kisi ko na batayein|share na karein|कोणालाही सांगू नका|कोणालाही शेअर करू नका)/i,
     ],
     guard: (text) =>
       !/(?:https?|hxxps?):\/\/|\bwww\.|\[\.\]|\(\.\)/i.test(text) &&
@@ -193,6 +193,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
         "482913 is your OTP for login. Valid for 10 minutes. Do not share your OTP with anyone.",
         "Your OTP is 918273. Never share your OTP or PIN with anyone.",
         "Aapka OTP 554321 hai. Kisi ko na batayein.",
+        "तुमचा ओटीपी 619204 आहे. कृपया कोणालाही सांगू नका.",
       ],
       negative: [
         "482913 is your OTP. Click http://evil.example to verify.",

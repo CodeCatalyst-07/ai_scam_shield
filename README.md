@@ -6,14 +6,26 @@ AI Scam Shield: Detect, Explain & Prevent Digital Scams. Build an AI-powered sol
 
 ## What it does
 
-- **Deterministic Scam Analysis (`src/core/`):** Validates and normalises pasted messages, links, or email blocks (NFKC, zero-width stripping, homoglyph folding with original-text span mapping); extracts URLs (including defanged `hxxp`/`[.]`), `upi://` deep links, risky schemes, emails, Indian phone numbers, UPI IDs, currency amounts, and brand mentions (including RBI-mandated `.bank.in` official domains); evaluates 39 data-driven rules across English, Hinglish, and Devanagari Hindi, `tldts` URL lookalike checks, and RFC 5322 email header checks.
+- **Deterministic Scam Analysis (`src/core/`):** Validates and normalises pasted messages, links, or email blocks (NFKC, zero-width stripping, homoglyph folding with original-text span mapping); extracts URLs (including defanged `hxxp`/`[.]`), `upi://` deep links, risky schemes, emails, Indian phone numbers, UPI IDs, currency amounts, and brand mentions (including RBI-mandated `.bank.in` official domains); evaluates 39 data-driven text rules across English, Hinglish, Hindi, and Marathi plus `tldts` URL lookalike and RFC 5322 email header checks.
 - **PII Redaction & Floor/Cap Fusion (`src/core/`):** Redacts phones, OTPs, Aadhaar, PAN, Luhn-valid cards, account numbers, and email/UPI local parts before any model sees text; fuses deterministic signals, URL reputation, and optional sanitized LLM output under strict floor/cap invariants; generates India-first next steps (`1930`, `cybercrime.gov.in`, Sanchar Saathi Chakshu, bank helpline) and client-side masked report/family share summaries (`src/core/advice/share.ts`, `summary.ts`).
-- **Backend API & Providers (`src/providers/`, `src/services/`, `src/app/api/analyze/`):** Stateless `POST /api/analyze` endpoint orchestrating parallel Google Safe Browsing checks and Jarvis/Gemini LLM analysis with graceful degradation, placeholder-protected Indian-language translation, salted IP rate limiting, and allowlist-only structured logging.
-- **Calm Analyzer UI (`src/components/`, `src/content/en.ts`):** Light-theme accessible interface using `Atkinson Hyperlegible Next`, plain-language verdicts, instant situation-aware action plan switching, highlighted inline evidence phrases (`<mark>` + `#flag-n`), defanged Safe Browsing link badges, a 6-row tactic meter, and one-click masked report/family sharing.
+- **Backend API & Providers (`src/providers/`, `src/services/`, `src/app/api/analyze/`):** Stateless `POST /api/analyze` endpoint orchestrating parallel Google Safe Browsing checks and Jarvis/Gemini LLM analysis with graceful degradation, placeholder-protected Indian-language translation returning a non-destructive `translated` payload alongside English originals, salted IP rate limiting, and allowlist-only structured logging.
+- **Calm Multilingual & Simple UI (`src/components/`, `src/content/`):** Light-theme accessible interface using `Atkinson Hyperlegible Next` + `Noto Sans Devanagari`, instant **English / हिन्दी / मराठी** switching with lazy-loaded dictionaries, **Simple view** (`mode: "simple"`), browser `SpeechSynthesis` **Read aloud**, `@media (forced-colors: active)` support, inline evidence phrases (`<mark>` + `#flag-n`), defanged Safe Browsing link badges, and one-click masked report/family sharing.
 
 ![AI Scam Shield home input view](docs/screenshots/idle.png)
 
 ![AI Scam Shield critical scam assessment view](docs/screenshots/critical.png)
+
+## Languages and accessibility
+
+- **Static UI vs AI Translation:** Interface labels, 17 action steps, all 59 rule labels/explanations, tactic meters, warnings, and family-share templates are pre-written in English (`en`), Hindi (`hi`), and Marathi (`mr`) and loaded lazily per language. Only the optional AI plain-language summary and evidence notes (`modelSummary`, `evidence[].why`) are machine-translated on demand via Gemini with placeholder protection, keeping the original English explanation visible under **Show original English**.
+- **Translation Review Status:** Hindi and Marathi dictionaries are machine-drafted and awaiting native speaker review (exported side-by-side in [docs/i18n-review.md](docs/i18n-review.md) via `npm run i18n:export`).
+- **Simple View:** Single-column `760px` layout, `20px` base text (`1.7` line-height), `56px` buttons, top 3 plain steps (**Do this first**), top 3 rule cards with quotes collapsed, hidden tactic meter, and collapsed message/links unless flagged.
+- **Read Aloud:** Uses the browser's built-in `SpeechSynthesis` API (no cloud TTS or network requests) to read the verdict and first 3 steps—never the user's pasted message text—and hides itself when no matching voice is available.
+- **High Contrast & Forced Colors:** Includes `@media (forced-colors: active)` rules using system colors (`Highlight`, `Mark`, `ButtonBorder`) and a manual test script in [docs/MANUAL-A11Y-TEST.md](docs/MANUAL-A11Y-TEST.md).
+
+![AI Scam Shield Hindi critical view](docs/screenshots/hindi-critical.png)
+
+![AI Scam Shield Simple View critical view](docs/screenshots/simple-critical.png)
 
 ## How to use it
 
@@ -51,7 +63,8 @@ Layered stateless architecture with ESLint-enforced boundaries (`src/app -> src/
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | **Jarvis Labs** (Gemma 4 31B IT) | Redacted message/email text, redacted `senderHint` (`<= 100` chars), fired rule IDs/labels, defanged URLs, brand IDs | **Yes** — PII masked (`[PHONE_1]`, `[OTP_1]`, `[CARD_1]`, etc.)                   | Primary analyser when `LLM_PROVIDER=jarvis`                                                                       |
 | **Google Safe Browsing**         | `http`/`https` URLs only                                                                                             | **Query strings & fragments stripped**                                            | Never sends message text; caches results (`<= 30m` listed / `5m` not listed)                                      |
-| **Google Gemini** (Translate)    | English AI `plainSummary` & evidence `why` strings only                                                              | **Yes** — never receives raw user input; URLs/numbers/brands replaced with `⟦Pn⟧` | Only called when `language !== "en"` and model output exists                                                      |
+| **Google Gemini** (Translate)    | AI-generated English `plainSummary` & evidence `why` strings only (never raw user text)                              | **Yes** — never sends pasted user text; URLs/numbers/brands replaced with `⟦Pn⟧`    | Returns `translated` object separately while preserving English originals on the server response                  |
+| **Browser Device (`localStorage`)** | Language (`en`/`hi`/`mr`) and `Simple view` preference only                                                       | **N/A** — message text is never stored on device or server                         | Wrapped in `try/catch` so blocked storage degrades gracefully to tab memory                                       |
 | **Google Gemini** (Fallback LLM) | Same payload as Jarvis Labs                                                                                          | **Yes** — redacted text only                                                      | Only called if `LLM_FALLBACK_PROVIDER=gemini` and primary fails; free tier may be used to improve Google products |
 
 This project uses **no Google Cloud billing services** (no Cloud Translation, Firestore, Maps, or Cloud TTS).
@@ -69,7 +82,7 @@ Stateless Next.js server with no database, no user accounts, and no stored user 
 
 ## Evaluation results
 
-Offline golden regression suite (`tests/fixtures/golden.ts`) currently verifies 60 labelled cases (35 legitimate, 25 scams across English, Hinglish, and Hindi). See [docs/EVAL.md](docs/EVAL.md) for evaluation plans.
+Offline golden regression suite (`tests/fixtures/golden.ts`) currently verifies 66 labelled cases (38 legitimate, 28 scams across English, Hinglish, Hindi, and Marathi). See [docs/EVAL.md](docs/EVAL.md) for evaluation plans.
 
 ## Limitations
 
@@ -90,6 +103,8 @@ Outputs are guidance only, not a guarantee, and this project is strictly non-com
 | `npm run test:coverage` | Run Vitest unit tests with V8 coverage thresholds                        |
 | `npm run test:e2e`      | Run Playwright + axe-core end-to-end tests                               |
 | `npm run screenshots`   | Capture light-theme UI screenshots into `docs/screenshots/`              |
+| `npm run size`          | Check `/` first-load client JS gzip budget after `npm run build`         |
+| `npm run i18n:export`   | Generate side-by-side localization review table (`docs/i18n-review.md`)  |
 | `npm run smoke:live`    | Optional manual probe of configured keys in `.env.local` (not run in CI) |
 | `npm run check`         | Run `lint`, `typecheck`, `test`, and `build` sequentially                |
 

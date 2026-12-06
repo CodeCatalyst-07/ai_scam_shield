@@ -49,17 +49,22 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:turant|abhi ke abhi|aaj hi|fauran|jaldi karein)\b/i,
       /\b(?:khata|account|sim|card)\s+band\s+ho\s+jayega\b/i,
-      /(?:तुरंत|आज ही|फौरन|खाता बंद हो जाएगा|बंद हो जाएगा)/,
+      /(?:तुरंत|आज ही|फौरन|खाता बंद हो जाएगा|बंद हो जाएगा|लगेच|आजच|तात्काळ|खाते बंद होईल)/,
     ],
     weight: 18,
-    label: "Urgent pressure in Hindi or Hinglish",
-    why: "This message uses urgent Hindi or Hinglish wording to rush you into taking action without checking.",
+    label: "Urgent pressure in Hindi, Marathi, or Hinglish",
+    why: "This message uses urgent wording to rush you into taking action without checking.",
     examples: {
       positive: [
         "Aaj hi verify karein warna aapka khata band ho jayega.",
         "तुरंत लिंक पर क्लिक करें वरना आपका खाता बंद हो जाएगा।",
+        "लगेच पडताळणी करा नाहीतर आजच तुमचे खाते बंद होईल.",
       ],
-      negative: ["Aapka order kal subah deliver hoga.", "आज मौसम बहुत अच्छा है।"],
+      negative: [
+        "Aapka order kal subah deliver hoga.",
+        "आज मौसम बहुत अच्छा है।",
+        "तुमचे पार्सल उद्या सकाळी येईल.",
+      ],
     },
   },
   {
@@ -67,7 +72,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     family: "FEAR",
     patterns: [
       /\b(?:digital arrest|arrest warrant|non-bailable warrant|court summons|money laundering|narcotics|fir registered|legal action within)\b/i,
-      /(?:डिजिटल अरेस्ट|गिरफ्तारी वारंट|मनी लॉन्ड्रिंग|कानूनी कार्रवाई)/,
+      /(?:डिजिटल अरेस्ट|गिरफ्तारी वारंट|मनी लॉन्ड्रिंग|कानूनी कार्रवाई|कायदेशीर कारवाई|अटक)/,
     ],
     weight: 30,
     label: "Threat of arrest or criminal case",
@@ -76,10 +81,12 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
       positive: [
         "You are under digital arrest for money laundering.",
         "Non-bailable warrant issued; legal action within 2 hours.",
+        "तुमच्यावर कायदेशीर कारवाई करून अटक केली जाईल.",
       ],
       negative: [
         "Our legal team updated the privacy policy.",
         "Parking ticket payment receipt #4412.",
+        "पोलीस वाहतूक नियमांची सूचना पुस्तिका.",
       ],
     },
   },

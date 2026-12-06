@@ -17,7 +17,7 @@ describe("golden regression suite", () => {
     expect(legit.length).toBeGreaterThanOrEqual(22);
     expect(scams.length).toBeGreaterThanOrEqual(18);
     expect(scamTypes.size).toBeGreaterThanOrEqual(10);
-    expect(languages).toEqual(new Set(["en", "hinglish", "hi"]));
+    expect(languages).toEqual(new Set(["en", "hinglish", "hi", "mr"]));
   });
 
   it("evaluates every golden case within expected risk bounds and rule assertions", () => {
