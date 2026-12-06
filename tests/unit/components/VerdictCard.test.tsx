@@ -24,14 +24,10 @@ describe("VerdictCard", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Almost certainly a scam",
-    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Almost certainly a scam");
     expect(screen.getByText(enCopy.verdict.criticalPill)).toBeInTheDocument();
     expect(screen.getByText(enCopy.verdict.degradedBannerTitle)).toBeInTheDocument();
-    expect(
-      screen.getByText(enCopy.verdict.degradedMessages.model_unavailable),
-    ).toBeInTheDocument();
+    expect(screen.getByText(enCopy.verdict.degradedMessages.model_unavailable)).toBeInTheDocument();
   });
 
   it("renders low, caution, and likely states without critical solid pill", () => {
@@ -46,12 +42,7 @@ describe("VerdictCard", () => {
     });
 
     const { rerender } = render(
-      <VerdictCard
-        copy={enCopy}
-        analysis={low.analysis}
-        degraded={[]}
-        headingRef={createRef()}
-      />,
+      <VerdictCard copy={enCopy} analysis={low.analysis} degraded={[]} headingRef={createRef()} />,
     );
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Low concern");

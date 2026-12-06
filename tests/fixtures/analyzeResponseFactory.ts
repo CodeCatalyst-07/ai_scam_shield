@@ -1,8 +1,6 @@
 import type { AnalyzeResponse } from "@/contracts/analyzeResponse";
 
-export function makeMockAnalyzeResponse(
-  overrides: Partial<AnalyzeResponse> = {},
-): AnalyzeResponse {
+export function makeMockAnalyzeResponse(overrides: Partial<AnalyzeResponse> = {}): AnalyzeResponse {
   const base: AnalyzeResponse = {
     schemaVersion: 1,
     analysis: {

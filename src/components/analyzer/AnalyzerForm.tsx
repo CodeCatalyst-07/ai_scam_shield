@@ -74,11 +74,7 @@ export function AnalyzerForm({
     onSubmit();
   }
 
-  const describedByIds = [
-    textHintId,
-    counterId,
-    errorText ? textErrorId : null,
-  ]
+  const describedByIds = [textHintId, counterId, errorText ? textErrorId : null]
     .filter(Boolean)
     .join(" ");
 
@@ -126,9 +122,7 @@ export function AnalyzerForm({
               placeholder={copy.form.textPlaceholder}
               onChange={(event) => onTextChange(event.target.value)}
               className={`w-full rounded-[var(--radius-control)] border bg-surface px-4 py-3 text-[1rem] leading-[1.6] text-text placeholder:text-text-secondary/75 resize-y ${
-                hasError
-                  ? "border-risk-likely-text bg-risk-likely-bg/30"
-                  : "border-control-border"
+                hasError ? "border-risk-likely-text bg-risk-likely-bg/30" : "border-control-border"
               }`}
             />
 

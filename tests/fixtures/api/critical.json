@@ -39,12 +39,8 @@
       "secrecy": { "score": 0, "level": "none" },
       "payment": { "score": 10, "level": "some" }
     },
-    "whatWouldChangeThis": [
-      "An identical notice inside your bank's official mobile app inbox."
-    ],
-    "missingInfo": [
-      "We cannot confirm the sender header of an SMS from pasted text alone."
-    ]
+    "whatWouldChangeThis": ["An identical notice inside your bank's official mobile app inbox."],
+    "missingInfo": ["We cannot confirm the sender header of an SMS from pasted text alone."]
   },
   "evidence": [
     {

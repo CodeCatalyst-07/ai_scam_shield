@@ -21,9 +21,7 @@ afterAll(() => {
 describe("analyzeClient.checkText", () => {
   it("returns ok response when server returns valid schema", async () => {
     const payload = makeMockAnalyzeResponse();
-    server.use(
-      http.post("http://localhost/api/analyze", () => HttpResponse.json(payload)),
-    );
+    server.use(http.post("http://localhost/api/analyze", () => HttpResponse.json(payload)));
 
     const res = await checkText(
       { kind: "message", text: "Test message" },
@@ -105,10 +103,7 @@ describe("analyzeClient.checkText", () => {
     const controller = new AbortController();
     controller.abort();
 
-    const aborted = await checkText(
-      { kind: "message", text: "x" },
-      { signal: controller.signal },
-    );
+    const aborted = await checkText({ kind: "message", text: "x" }, { signal: controller.signal });
     expect(aborted).toEqual({ ok: false, code: "aborted" });
 
     server.use(http.post("http://localhost/api/analyze", () => HttpResponse.error()));

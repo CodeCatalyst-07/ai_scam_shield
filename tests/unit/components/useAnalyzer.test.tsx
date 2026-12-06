@@ -66,9 +66,11 @@ describe("useAnalyzer state machine", () => {
     });
     expect(result.current.status).toBe("idle");
 
-    globalThis.fetch = vi.fn().mockResolvedValueOnce(
-      new Response(null, { status: 429, headers: { "Retry-After": "18" } }),
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(null, { status: 429, headers: { "Retry-After": "18" } }),
+      ) as unknown as typeof fetch;
 
     await act(async () => {
       await result.current.submit();

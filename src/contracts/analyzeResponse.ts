@@ -1,10 +1,5 @@
 import { z } from "zod";
-import {
-  InputKindSchema,
-  RiskLevelSchema,
-  ScamTypeSchema,
-  SignalFamilySchema,
-} from "@/core/types";
+import { InputKindSchema, RiskLevelSchema, ScamTypeSchema, SignalFamilySchema } from "@/core/types";
 
 export const TRANSLATION_LANGUAGES = [
   "hi",

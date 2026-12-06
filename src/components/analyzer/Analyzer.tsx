@@ -168,7 +168,10 @@ export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerPr
     const errorMessage = resolveErrorMessage(copy, state.error);
     return (
       <div className="space-y-6">
-        <Card role="alert" className="max-w-[680px] border-risk-likely-border bg-risk-likely-bg/40 space-y-4">
+        <Card
+          role="alert"
+          className="max-w-[680px] border-risk-likely-border bg-risk-likely-bg/40 space-y-4"
+        >
           <div className="flex items-start gap-3">
             <AlertTriangleIcon className="h-6 w-6 shrink-0 text-risk-likely-text mt-0.5" />
             <div className="space-y-1.5">

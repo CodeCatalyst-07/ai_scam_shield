@@ -5,11 +5,7 @@ import {
   type TranslationLanguage,
 } from "@/contracts/analyzeResponse";
 
-export {
-  TRANSLATION_LANGUAGES,
-  type SupportedRequestLanguage,
-  type TranslationLanguage,
-};
+export { TRANSLATION_LANGUAGES, type SupportedRequestLanguage, type TranslationLanguage };
 
 export type LlmProviderName = "jarvis" | "gemini";
 export type LlmFallbackProviderName = "none" | LlmProviderName;

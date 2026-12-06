@@ -37,14 +37,15 @@ test.describe("analyzer end-to-end flows", () => {
 
     // Switch action chip and verify tailored India helpline
     await page.getByRole("button", { name: "Sent money" }).click();
-    await expect(page.getByRole("link", { name: /Call 1930/i })).toHaveAttribute("href", "tel:1930");
+    await expect(page.getByRole("link", { name: /Call 1930/i })).toHaveAttribute(
+      "href",
+      "tel:1930",
+    );
 
     // Highlight marks exist and defanged link is non-clickable
     await expect(page.locator("mark")).toHaveCount(3);
     await expect(page.getByText("hxxps://sbi-kyc-update[.]example/verify")).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /sbi-kyc-update/i }),
-    ).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /sbi-kyc-update/i })).toHaveCount(0);
     await expect(page.getByText("Advisory provided by Google")).toBeVisible();
 
     const axeDesktop = await new AxeBuilder({ page }).analyze();

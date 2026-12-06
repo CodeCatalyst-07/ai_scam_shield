@@ -141,7 +141,12 @@ describe("India-first advice engine and report summary", () => {
         spans: f.spans,
       })),
     };
-    const fromResponse = buildReportSummary(responseLikeSource, redactedText, "paid_money", fixedNow);
+    const fromResponse = buildReportSummary(
+      responseLikeSource,
+      redactedText,
+      "paid_money",
+      fixedNow,
+    );
     expect(fromResponse).toBe(summary);
   });
 });

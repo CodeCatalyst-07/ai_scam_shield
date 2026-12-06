@@ -5,13 +5,7 @@ import {
 } from "@/contracts/analyzeResponse";
 
 export type AnalyzeClientErrorCode =
-  | "validation"
-  | "too_long"
-  | "rate_limit"
-  | "forbidden"
-  | "server"
-  | "network"
-  | "aborted";
+  "validation" | "too_long" | "rate_limit" | "forbidden" | "server" | "network" | "aborted";
 
 export type AnalyzeClientResult =
   | { readonly ok: true; readonly data: AnalyzeResponse }

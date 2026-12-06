@@ -7,14 +7,21 @@ AI Scam Shield: Detect, Explain & Prevent Digital Scams. Build an AI-powered sol
 ## What it does
 
 - **Deterministic Scam Analysis (`src/core/`):** Validates and normalises pasted messages, links, or email blocks (NFKC, zero-width stripping, homoglyph folding with original-text span mapping); extracts URLs (including defanged `hxxp`/`[.]`), `upi://` deep links, risky schemes, emails, Indian phone numbers, UPI IDs, currency amounts, and brand mentions (including RBI-mandated `.bank.in` official domains); evaluates 39 data-driven rules across English, Hinglish, and Devanagari Hindi, `tldts` URL lookalike checks, and RFC 5322 email header checks.
-- **PII Redaction & Floor/Cap Fusion (`src/core/`):** Redacts phones, OTPs, Aadhaar, PAN, Luhn-valid cards, account numbers, and email/UPI local parts before any model sees text; fuses deterministic signals, URL reputation, and optional sanitized LLM output under strict floor/cap invariants; generates India-first next steps (`1930`, `cybercrime.gov.in`, Sanchar Saathi Chakshu, bank helpline).
+- **PII Redaction & Floor/Cap Fusion (`src/core/`):** Redacts phones, OTPs, Aadhaar, PAN, Luhn-valid cards, account numbers, and email/UPI local parts before any model sees text; fuses deterministic signals, URL reputation, and optional sanitized LLM output under strict floor/cap invariants; generates India-first next steps (`1930`, `cybercrime.gov.in`, Sanchar Saathi Chakshu, bank helpline) and client-side masked report/family share summaries (`src/core/advice/share.ts`, `summary.ts`).
 - **Backend API & Providers (`src/providers/`, `src/services/`, `src/app/api/analyze/`):** Stateless `POST /api/analyze` endpoint orchestrating parallel Google Safe Browsing checks and Jarvis/Gemini LLM analysis with graceful degradation, placeholder-protected Indian-language translation, salted IP rate limiting, and allowlist-only structured logging.
+- **Calm Analyzer UI (`src/components/`, `src/content/en.ts`):** Light-theme accessible interface using `Atkinson Hyperlegible Next`, plain-language verdicts, instant situation-aware action plan switching, highlighted inline evidence phrases (`<mark>` + `#flag-n`), defanged Safe Browsing link badges, a 6-row tactic meter, and one-click masked report/family sharing.
 
-The interactive web analyzer UI (`src/components/`) is coming in the next phase.
+![AI Scam Shield home input view](docs/screenshots/idle.png)
 
-## Live demo
+![AI Scam Shield critical scam assessment view](docs/screenshots/critical.png)
 
-Coming in a later phase.
+## How to use it
+
+1. Paste a suspicious SMS, WhatsApp text, email with headers, or website address into the input box (or click one of the 4 sample chips).
+2. Leave format on **Auto-detect** (or pick SMS, Website link, or Email) and optionally enter who the message claims to be from.
+3. Select **Check this** to run local scam rules, URL reputation lookup, and AI explanation.
+4. Select what you have already done under **What to do right now** (`Nothing yet`, `Shared OTP`, `Sent money`, etc.) to reorder steps and surface immediate India helplines (`1930`, `cybercrime.gov.in`, Sanchar Saathi Chakshu).
+5. Use **Copy report summary** (PII-masked) or **Copy message for family** to report or warn relatives without sharing sensitive OTPs or phone numbers.
 
 ### API Example (`POST /api/analyze`)
 
@@ -53,9 +60,12 @@ This project uses **no Google Cloud billing services** (no Cloud Translation, Fi
 
 Stateless Next.js server with no database, no user accounts, and no stored user input. See [docs/SECURITY.md](docs/SECURITY.md) for the threat model, SSRF avoidance, key handling, rate limiting, Origin checks, and allowlist logging policy.
 
-## Accessibility
+## Accessibility highlights
 
-Baseline accessible layout (`<html lang="en">`, skip link, semantic landmarks, visible keyboard focus, high-contrast color tokens, responsive at 320px width and 200% zoom) verified with `@axe-core/playwright`. Full details will be tracked in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+- Light-only high-contrast palette verified mathematically in [tests/unit/styles/contrast.test.ts](tests/unit/styles/contrast.test.ts) (`#1B1F24` on `#F7F8FA` / `#FFFFFF`, `44px+` touch targets, `#767E89` interactive control borders).
+- Self-hosted **Atkinson Hyperlegible Next** font via `next/font/google`, `18px` body text, `1.6` line height, and `3px` high-contrast `:focus-visible` outlines.
+- Keyboard-only flow from `"Skip to main content"` through form submission, focus moving automatically to the verdict heading, `<mark>` + `[n]` evidence anchors, and `"Sent money"` action chip updates announced via polite ARIA live regions.
+- Verified with zero `@axe-core/playwright` violations across `idle`, `critical`, `low`, `degraded`, and `error` states, and tested at `320px` width and `640px` (`200%` zoom equivalent) with zero horizontal overflow. See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
 
 ## Evaluation results
 
@@ -79,6 +89,7 @@ Outputs are guidance only, not a guarantee, and this project is strictly non-com
 | `npm test`              | Run Vitest unit tests offline                                            |
 | `npm run test:coverage` | Run Vitest unit tests with V8 coverage thresholds                        |
 | `npm run test:e2e`      | Run Playwright + axe-core end-to-end tests                               |
+| `npm run screenshots`   | Capture light-theme UI screenshots into `docs/screenshots/`              |
 | `npm run smoke:live`    | Optional manual probe of configured keys in `.env.local` (not run in CI) |
 | `npm run check`         | Run `lint`, `typecheck`, `test`, and `build` sequentially                |
 

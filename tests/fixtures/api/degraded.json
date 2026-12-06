@@ -31,12 +31,8 @@
       "secrecy": { "score": 0, "level": "none" },
       "payment": { "score": 0, "level": "none" }
     },
-    "whatWouldChangeThis": [
-      "An identical notice inside your bank's official mobile app inbox."
-    ],
-    "missingInfo": [
-      "AI explanation helper was unavailable for this check."
-    ]
+    "whatWouldChangeThis": ["An identical notice inside your bank's official mobile app inbox."],
+    "missingInfo": ["AI explanation helper was unavailable for this check."]
   },
   "evidence": [],
   "modelSummary": null,

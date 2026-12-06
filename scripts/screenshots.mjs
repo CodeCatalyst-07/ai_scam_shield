@@ -66,9 +66,7 @@ async function main() {
     if (releasePending) releasePending();
 
     // 3. Critical result (desktop 1280x900)
-    await page
-      .getByRole("heading", { level: 1, name: "Almost certainly a scam" })
-      .waitFor();
+    await page.getByRole("heading", { level: 1, name: "Almost certainly a scam" }).waitFor();
     await page.getByRole("button", { name: "Sent money" }).click();
     await page.screenshot({ path: path.join(OUT_DIR, "critical.png"), fullPage: true });
 
@@ -103,9 +101,7 @@ async function main() {
     await mobilePage.evaluate(() => document.fonts?.ready);
     await mobilePage.getByRole("button", { name: "Bank KYC SMS" }).click();
     await mobilePage.getByRole("button", { name: "Check this" }).click();
-    await mobilePage
-      .getByRole("heading", { level: 1, name: "Almost certainly a scam" })
-      .waitFor();
+    await mobilePage.getByRole("heading", { level: 1, name: "Almost certainly a scam" }).waitFor();
     await mobilePage.screenshot({
       path: path.join(OUT_DIR, "mobile-critical.png"),
       fullPage: true,
@@ -118,6 +114,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  process.stderr.write(`${err instanceof Error ? err.stack ?? err.message : String(err)}\n`);
+  process.stderr.write(`${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`);
   process.exit(1);
 });

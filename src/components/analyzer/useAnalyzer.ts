@@ -21,10 +21,7 @@ export interface UseAnalyzerOptions {
 
 const DEFAULT_TIMEOUT_MS = 25_000;
 
-export function useAnalyzer({
-  maxInputChars,
-  timeoutMs = DEFAULT_TIMEOUT_MS,
-}: UseAnalyzerOptions) {
+export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: UseAnalyzerOptions) {
   const [text, setTextState] = useState("");
   const [kindChoice, setKindChoice] = useState<KindChoice>("auto");
   const [senderHint, setSenderHint] = useState("");

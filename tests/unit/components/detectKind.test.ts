@@ -24,9 +24,7 @@ describe("detectKind", () => {
       ),
     ).toBe("email");
     expect(
-      detectKind(
-        "Authentication-Results: spf=fail dmarc=fail\nSubject: Hold\n\nParcel detained.",
-      ),
+      detectKind("Authentication-Results: spf=fail dmarc=fail\nSubject: Hold\n\nParcel detained."),
     ).toBe("email");
   });
 });

@@ -10,7 +10,11 @@ const BANNED_CERTAINTY_PATTERNS: readonly RegExp[] = [
   /\bcertainly\s+legitimate\b/i,
 ];
 
-function collectStrings(value: unknown, path: string, out: Array<{ path: string; text: string }>): void {
+function collectStrings(
+  value: unknown,
+  path: string,
+  out: Array<{ path: string; text: string }>,
+): void {
   if (typeof value === "string") {
     out.push({ path, text: value });
     return;

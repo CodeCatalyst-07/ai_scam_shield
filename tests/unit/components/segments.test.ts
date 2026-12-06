@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildSegments, getHighlightableFindings, type HighlightableFinding } from "@/components/analyzer/segments";
+import {
+  buildSegments,
+  getHighlightableFindings,
+  type HighlightableFinding,
+} from "@/components/analyzer/segments";
 
 describe("evidence text segmentation", () => {
   it("returns empty array for empty text and a single unhighlighted segment when no findings match", () => {

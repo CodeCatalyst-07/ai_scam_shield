@@ -1,22 +1,24 @@
 # Architecture
 
-> **Phase 2.2 Status:** `src/core/`, `src/providers/`, `src/services/`, and `POST /api/analyze` are implemented and verified offline with `msw` and fakes. The interactive analyzer UI (`src/components/`) will be built in the next phase.
+> **Phase 2.3 Status:** `src/core/`, `src/contracts/`, `src/providers/`, `src/services/`, `POST /api/analyze`, `src/content/en.ts`, `src/lib/analyzeClient.ts`, and the full light-theme English UI (`src/components/`) are implemented and verified offline with Vitest, `msw`, Testing Library, and Playwright + `@axe-core/playwright`.
 
 ## Layers & Dependency Rule
 
 ```text
-src/app (Route handlers + pages)
-   │
-   ▼
-src/services (Orchestration, DTOs, translation protection, rate limit, allowlist logger)
+src/app (Route handlers + pages)  ── & ── src/components / src/lib
+   │                                          │
+   ▼                                          ▼ (contracts + pure core helpers only; never services/providers)
+src/services (Orchestration, translation protection, rate limit, allowlist logger)
    │
    ├──▶ src/providers (JarvisLlm, GeminiLlm, GeminiTranslate, SafeBrowsingUrlReputation)
    │         │
    │         ▼ (types & ports only)
-   └──▶ src/core (Framework-free pure engine: rules, url, email, redact, fusion, model, advice)
+   └──▶ src/contracts ──▶ src/core (Framework-free pure engine: rules, url, email, redact, fusion, model, advice)
 ```
 
 - `src/core` imports nothing from `next`, `react`, `src/providers`, `src/services`, `src/app`, or `src/config`.
+- `src/contracts` contains shared Zod/TS API contracts (`AnalyzeResponseSchema`) importing only `zod` and `@/core/types`.
+- `src/components` and `src/lib` may import `src/contracts` and specific pure modules from `src/core` (e.g., `redact`, `advice/plan`, `advice/summary`, `advice/share`), never `src/services`, `src/providers`, or `src/config/env`.
 - `src/providers` implements `src/core/ports.ts` (`LlmPort`, `UrlReputationPort`, `TranslatePort`) using native `fetch` and never imports `src/services` or `src/app`.
 - `src/services` depends on `src/core` port interfaces via dependency injection (`createProviders(env)` builds concrete adapters at the boundary) and never imports `src/app`.
 - Enforced by ESLint `no-restricted-imports` + `no-console` in `eslint.config.mjs` and `tests/unit/architecture-boundary.test.ts`.
