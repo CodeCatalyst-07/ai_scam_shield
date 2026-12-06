@@ -29,9 +29,14 @@ const eslintConfig = defineConfig([
               group: ["@/components", "@/components/*", "../components*", "../../components*"],
               message: "src/core must not import from src/components.",
             },
+            {
+              group: ["@/config", "@/config/*", "../config*", "../../config*"],
+              message: "src/core must not import from src/config.",
+            },
           ],
         },
       ],
+      "no-console": "error",
     },
   },
   {
