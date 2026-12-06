@@ -116,10 +116,13 @@ describe("server environment validation", () => {
 
   it("preserves non-empty arbitrary secret keys without throwing", () => {
     fc.assert(
-      fc.property(fc.string({ minLength: 1 }).filter((s) => s.trim().length > 0), (key) => {
-        const env = parseEnv({ JARVISLABS_API_KEY: key });
-        expect(env.jarvis.credentials).toEqual({ status: "configured", apiKey: key.trim() });
-      }),
+      fc.property(
+        fc.string({ minLength: 1 }).filter((s) => s.trim().length > 0),
+        (key) => {
+          const env = parseEnv({ JARVISLABS_API_KEY: key });
+          expect(env.jarvis.credentials).toEqual({ status: "configured", apiKey: key.trim() });
+        },
+      ),
     );
   });
 

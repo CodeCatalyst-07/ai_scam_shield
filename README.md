@@ -42,45 +42,45 @@ Coming in a later phase. Note: Outputs are guidance only, not a guarantee, and t
 
 ## Run/test commands
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start local Next.js development server |
-| `npm run build` | Build production bundle (works with no env vars set) |
-| `npm run start` | Start production Next.js server |
-| `npm run lint` | Run ESLint (including `src/core` boundary rules) |
-| `npm run typecheck` | Generate Next.js route types and run strict `tsc --noEmit` |
-| `npm run format` | Format codebase with Prettier |
-| `npm run format:check` | Verify Prettier formatting |
-| `npm test` | Run Vitest unit tests offline |
-| `npm run test:coverage` | Run Vitest unit tests with V8 coverage report |
-| `npm run test:e2e` | Run Playwright + axe-core end-to-end tests |
-| `npm run check` | Run `lint`, `typecheck`, `test`, and `build` sequentially |
+| Command                 | Description                                                |
+| ----------------------- | ---------------------------------------------------------- |
+| `npm run dev`           | Start local Next.js development server                     |
+| `npm run build`         | Build production bundle (works with no env vars set)       |
+| `npm run start`         | Start production Next.js server                            |
+| `npm run lint`          | Run ESLint (including `src/core` boundary rules)           |
+| `npm run typecheck`     | Generate Next.js route types and run strict `tsc --noEmit` |
+| `npm run format`        | Format codebase with Prettier                              |
+| `npm run format:check`  | Verify Prettier formatting                                 |
+| `npm test`              | Run Vitest unit tests offline                              |
+| `npm run test:coverage` | Run Vitest unit tests with V8 coverage report              |
+| `npm run test:e2e`      | Run Playwright + axe-core end-to-end tests                 |
+| `npm run check`         | Run `lint`, `typecheck`, `test`, and `build` sequentially  |
 
 ## Environment variables
 
 All variables are server-side only (none use `NEXT_PUBLIC_`). Missing API keys do not crash builds or startup; services report `"not configured"` cleanly. See [.env.example](.env.example) for templates.
 
-| Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| `JARVISLABS_API_KEY` | Optional | — | API key for Jarvis Labs OpenAI-compatible Gemma endpoint |
-| `JARVISLABS_BASE_URL` | Optional | `https://models.jarvislabs.net/v1` | Base URL for Jarvis Labs LLM API |
-| `JARVISLABS_MODEL` | Optional | `gemma-4-31b-it` | Model ID on Jarvis Labs |
-| `GOOGLE_SAFE_BROWSING_API_KEY` | Optional | — | API key for Google Safe Browsing Lookup API |
-| `GEMINI_API_KEY` | Optional | — | Google AI Studio key for Gemini fallback and translation |
-| `GEMINI_MODEL` | Optional | `gemini-3-flash-preview` | Gemini Flash model ID |
-| `LLM_PROVIDER` | Optional | `jarvis` | Active primary LLM provider (`jarvis` \| `gemini`) |
-| `LLM_TIMEOUT_MS` | Optional | `20000` | Upstream LLM request timeout in milliseconds |
-| `MAX_INPUT_CHARS` | Optional | `5000` | Maximum allowed user submission characters |
-| `MAX_URLS` | Optional | `10` | Maximum URLs extracted and checked per submission |
+| Variable                       | Required | Default                            | Purpose                                                  |
+| ------------------------------ | -------- | ---------------------------------- | -------------------------------------------------------- |
+| `JARVISLABS_API_KEY`           | Optional | —                                  | API key for Jarvis Labs OpenAI-compatible Gemma endpoint |
+| `JARVISLABS_BASE_URL`          | Optional | `https://models.jarvislabs.net/v1` | Base URL for Jarvis Labs LLM API                         |
+| `JARVISLABS_MODEL`             | Optional | `gemma-4-31b-it`                   | Model ID on Jarvis Labs                                  |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | Optional | —                                  | API key for Google Safe Browsing Lookup API              |
+| `GEMINI_API_KEY`               | Optional | —                                  | Google AI Studio key for Gemini fallback and translation |
+| `GEMINI_MODEL`                 | Optional | `gemini-3-flash-preview`           | Gemini Flash model ID                                    |
+| `LLM_PROVIDER`                 | Optional | `jarvis`                           | Active primary LLM provider (`jarvis` \| `gemini`)       |
+| `LLM_TIMEOUT_MS`               | Optional | `20000`                            | Upstream LLM request timeout in milliseconds             |
+| `MAX_INPUT_CHARS`              | Optional | `5000`                             | Maximum allowed user submission characters               |
+| `MAX_URLS`                     | Optional | `10`                               | Maximum URLs extracted and checked per submission        |
 
 ## Grading criterion -> where to look in the code
 
-| Grading criterion | Where to look in the code |
-| --- | --- |
-| Code Quality | `tsconfig.json`, `eslint.config.mjs`, `.prettierrc`, `src/core/README.md`, `docs/ARCHITECTURE.md` |
-| Security | `src/config/env.ts`, `next.config.ts`, `src/app/api/health/route.ts`, `.github/workflows/ci.yml`, `docs/SECURITY.md` |
-| Efficiency | `src/config/env.ts` (`LLM_TIMEOUT_MS`, `MAX_INPUT_CHARS`, `MAX_URLS`), stateless server architecture |
-| Testing | `vitest.config.ts`, `playwright.config.ts`, `tests/unit/`, `tests/e2e/`, `.github/workflows/ci.yml` |
-| Accessibility | `src/styles/tokens.css`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `tests/e2e/home.spec.ts`, `docs/ACCESSIBILITY.md` |
-| Google Services usage | `src/config/env.ts`, `.env.example`, `src/providers/README.md`, `src/app/api/health/route.ts` |
-| Problem Statement Alignment | `README.md`, `src/app/page.tsx`, `docs/ARCHITECTURE.md`, `src/core/README.md` |
+| Grading criterion           | Where to look in the code                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Code Quality                | `tsconfig.json`, `eslint.config.mjs`, `.prettierrc`, `src/core/README.md`, `docs/ARCHITECTURE.md`                                           |
+| Security                    | `src/config/env.ts`, `next.config.ts`, `src/app/api/health/route.ts`, `.github/workflows/ci.yml`, `docs/SECURITY.md`                        |
+| Efficiency                  | `src/config/env.ts` (`LLM_TIMEOUT_MS`, `MAX_INPUT_CHARS`, `MAX_URLS`), stateless server architecture                                        |
+| Testing                     | `vitest.config.ts`, `playwright.config.ts`, `tests/unit/`, `tests/e2e/`, `.github/workflows/ci.yml`                                         |
+| Accessibility               | `src/styles/tokens.css`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `tests/e2e/home.spec.ts`, `docs/ACCESSIBILITY.md` |
+| Google Services usage       | `src/config/env.ts`, `.env.example`, `src/providers/README.md`, `src/app/api/health/route.ts`                                               |
+| Problem Statement Alignment | `README.md`, `src/app/page.tsx`, `docs/ARCHITECTURE.md`, `src/core/README.md`                                                               |

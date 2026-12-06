@@ -30,20 +30,16 @@ function emptyToUndefined(value: unknown): unknown {
   return value;
 }
 
-const optionalSecretSchema = z.preprocess(
-  emptyToUndefined,
-  z.string().trim().min(1).optional(),
-);
+const optionalSecretSchema = z.preprocess(emptyToUndefined, z.string().trim().min(1).optional());
 
 const httpUrlSchema = (defaultValue: string) =>
   z.preprocess(
     emptyToUndefined,
     z
       .url()
-      .refine(
-        (value) => value.startsWith("https://") || value.startsWith("http://"),
-        { message: "Must use http:// or https:// protocol" },
-      )
+      .refine((value) => value.startsWith("https://") || value.startsWith("http://"), {
+        message: "Must use http:// or https:// protocol",
+      })
       .default(defaultValue),
   );
 
@@ -51,10 +47,7 @@ const nonEmptyStringSchema = (defaultValue: string) =>
   z.preprocess(emptyToUndefined, z.string().trim().min(1).default(defaultValue));
 
 const boundedIntSchema = (defaultValue: number, min: number, max: number) =>
-  z.preprocess(
-    emptyToUndefined,
-    z.coerce.number().int().min(min).max(max).default(defaultValue),
-  );
+  z.preprocess(emptyToUndefined, z.coerce.number().int().min(min).max(max).default(defaultValue));
 
 const envSchema = z.object({
   JARVISLABS_API_KEY: optionalSecretSchema,
@@ -63,10 +56,7 @@ const envSchema = z.object({
   GOOGLE_SAFE_BROWSING_API_KEY: optionalSecretSchema,
   GEMINI_API_KEY: optionalSecretSchema,
   GEMINI_MODEL: nonEmptyStringSchema("gemini-3-flash-preview"),
-  LLM_PROVIDER: z.preprocess(
-    emptyToUndefined,
-    z.enum(["jarvis", "gemini"]).default("jarvis"),
-  ),
+  LLM_PROVIDER: z.preprocess(emptyToUndefined, z.enum(["jarvis", "gemini"]).default("jarvis")),
   LLM_TIMEOUT_MS: boundedIntSchema(20_000, 100, 120_000),
   MAX_INPUT_CHARS: boundedIntSchema(5_000, 1, 100_000),
   MAX_URLS: boundedIntSchema(10, 1, 100),
