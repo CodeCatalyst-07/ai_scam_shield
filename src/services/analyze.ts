@@ -22,7 +22,11 @@ import {
 import { defangUrl } from "@/core/url/parse";
 import type { ProviderSlot } from "@/providers";
 import { stripUrlQueryAndFragment } from "@/providers/safeBrowsing";
-import type { AnalyzeRequestBody, AnalyzeResponse, DegradedReason } from "./dto";
+import type {
+  AnalyzeRequestBody,
+  AnalyzeResponse,
+  DegradedReason,
+} from "@/contracts/analyzeResponse";
 import { executeLlmWithFallback } from "./llmOrchestrator";
 import type { StructuredLogger } from "./logger";
 import { translateExplanation } from "./translate";

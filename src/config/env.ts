@@ -1,20 +1,15 @@
 import { z } from "zod";
+import {
+  TRANSLATION_LANGUAGES,
+  type SupportedRequestLanguage,
+  type TranslationLanguage,
+} from "@/contracts/analyzeResponse";
 
-export const TRANSLATION_LANGUAGES = [
-  "hi",
-  "mr",
-  "bn",
-  "ta",
-  "te",
-  "gu",
-  "kn",
-  "ml",
-  "pa",
-] as const;
-
-export type TranslationLanguage = (typeof TRANSLATION_LANGUAGES)[number];
-
-export type SupportedRequestLanguage = "en" | TranslationLanguage;
+export {
+  TRANSLATION_LANGUAGES,
+  type SupportedRequestLanguage,
+  type TranslationLanguage,
+};
 
 export type LlmProviderName = "jarvis" | "gemini";
 export type LlmFallbackProviderName = "none" | LlmProviderName;

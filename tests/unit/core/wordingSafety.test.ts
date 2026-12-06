@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   analyzeDeterministic,
   buildActionPlan,
+  buildFamilyShareText,
   fuse,
   RISK_LEVEL_LABELS,
   SCAM_TYPES,
@@ -57,6 +58,14 @@ describe("user-facing wording safety across src/core", () => {
     }
 
     for (const scamType of SCAM_TYPES) {
+      assertNoBannedWording(
+        buildFamilyShareText({ level: "likely", scamType }),
+        `share.${scamType}.likely`,
+      );
+      assertNoBannedWording(
+        buildFamilyShareText({ level: "low", scamType }),
+        `share.${scamType}.low`,
+      );
       for (const action of USER_ACTIONS) {
         const plan = buildActionPlan({ level: "likely", scamType, action, mode: "standard" });
         assertNoBannedWording(plan.headline, `plan.${scamType}.${action}.headline`);

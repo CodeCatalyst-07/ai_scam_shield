@@ -131,5 +131,17 @@ describe("India-first advice engine and report summary", () => {
     );
     expect(cleanSummary).toContain("None highlighted");
     expect(cleanSummary).toContain("Links Found (Defanged): None");
+
+    const responseLikeSource = {
+      level: finalAnalysis.level,
+      scamType: finalAnalysis.scamType,
+      findings: finalAnalysis.findings.map((f) => ({
+        family: f.family,
+        label: f.label,
+        spans: f.spans,
+      })),
+    };
+    const fromResponse = buildReportSummary(responseLikeSource, redactedText, "paid_money", fixedNow);
+    expect(fromResponse).toBe(summary);
   });
 });

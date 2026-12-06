@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { getServerEnv, type AppEnv } from "@/config/env";
+import { AnalyzeRequestSchema } from "@/contracts/analyzeResponse";
 import { createProviders, type ProviderRegistry } from "@/providers";
 import { createAnalyzeService } from "./analyze";
-import { AnalyzeRequestSchema } from "./dto";
 import { createLogger, type StructuredLogger } from "./logger";
 import { extractClientIp, InMemoryRateLimiter } from "./rateLimit";
 

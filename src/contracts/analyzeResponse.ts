@@ -1,6 +1,25 @@
 import { z } from "zod";
-import { TRANSLATION_LANGUAGES, type LlmProviderName } from "@/config/env";
-import { InputKindSchema, RiskLevelSchema, ScamTypeSchema, SignalFamilySchema } from "@/core";
+import {
+  InputKindSchema,
+  RiskLevelSchema,
+  ScamTypeSchema,
+  SignalFamilySchema,
+} from "@/core/types";
+
+export const TRANSLATION_LANGUAGES = [
+  "hi",
+  "mr",
+  "bn",
+  "ta",
+  "te",
+  "gu",
+  "kn",
+  "ml",
+  "pa",
+] as const;
+
+export type TranslationLanguage = (typeof TRANSLATION_LANGUAGES)[number];
+export type SupportedRequestLanguage = "en" | TranslationLanguage;
 
 export const AnalyzeRequestSchema = z.strictObject({
   kind: InputKindSchema,
@@ -87,5 +106,3 @@ export const AnalyzeResponseSchema = z.strictObject({
 });
 
 export type AnalyzeResponse = z.infer<typeof AnalyzeResponseSchema>;
-
-export type ModelProviderMeta = LlmProviderName | null;

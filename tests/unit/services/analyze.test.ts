@@ -3,7 +3,7 @@ import type { LlmProviderName } from "@/config/env";
 import { type LlmPort, type TranslatePort, type UrlReputationPort } from "@/core";
 import { ProviderError, type ProviderSlot } from "@/providers";
 import { createAnalyzeService } from "@/services/analyze";
-import { AnalyzeResponseSchema } from "@/services/dto";
+import { AnalyzeResponseSchema } from "@/contracts/analyzeResponse";
 import { createLogger } from "@/services/logger";
 
 function makeDeps(overrides: {
@@ -420,5 +420,26 @@ describe("analysis service orchestration and graceful degradation", () => {
     });
     const r3 = await alwaysUnusable.analyze({ kind: "message", text: "Share the OTP now." });
     expect(r3.ok && r3.response.meta.usedModel).toBe(false);
+    if (r3.ok) {
+      expect(r3.response.analysis.findings.length).toBeGreaterThan(0);
+      for (const finding of r3.response.analysis.findings) {
+        expect(typeof finding.label).toBe("string");
+        expect(finding.label.length).toBeGreaterThan(0);
+        expect(typeof finding.why).toBe("string");
+        expect(finding.why.length).toBeGreaterThan(0);
+      }
+      expect(Object.keys(r3.response.analysis.tacticMeter).sort()).toEqual([
+        "authority",
+        "fear",
+        "payment",
+        "reward",
+        "secrecy",
+        "urgency",
+      ]);
+      for (const entry of Object.values(r3.response.analysis.tacticMeter)) {
+        expect(typeof entry.score).toBe("number");
+        expect(["none", "some", "strong"]).toContain(entry.level);
+      }
+    }
   });
 });
