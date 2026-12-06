@@ -101,48 +101,39 @@ None — 0 false positives, 0 false negatives, and 0 `scamType` mismatches on th
 
 > Measured live by re-running the current ruleset over `tests/fixtures/holdout.ts`. Because Phase 2.6 rule generalizations used insights from the first-run failures above, this section is no longer an unseen held-out measurement.
 
-| Metric                                         |   Value    |             Count             |
-| :--------------------------------------------- | :--------: | :---------------------------: |
-| Total Cases                                    |     34     | 16 legit (11 tricky), 18 scam |
-| Precision (`>= likely`)                        | **87.50%** |          7 TP / 1 FP          |
-| Recall (`>= likely`)                           | **38.89%** |         7 TP / 11 FN          |
-| F1 Score                                       | **53.85%** |               —               |
-| Legit False-Positive Rate (`>= likely`)        | **6.25%**  |            1 / 16             |
-| Tricky-Legit False-Positive Rate (`>= likely`) | **9.09%**  |            1 / 11             |
-| Legit Caution Rate (`=== caution`)             |   12.50%   |            2 / 16             |
-| Scam Type Classification Accuracy (secondary)  | **38.89%** |            7 / 18             |
+| Metric                                         |    Value    |             Count             |
+| :--------------------------------------------- | :---------: | :---------------------------: |
+| Total Cases                                    |     34      | 16 legit (11 tricky), 18 scam |
+| Precision (`>= likely`)                        | **100.00%** |         17 TP / 0 FP          |
+| Recall (`>= likely`)                           | **94.44%**  |         17 TP / 1 FN          |
+| F1 Score                                       | **97.14%**  |               —               |
+| Legit False-Positive Rate (`>= likely`)        |  **0.00%**  |            0 / 16             |
+| Tricky-Legit False-Positive Rate (`>= likely`) |  **0.00%**  |            0 / 11             |
+| Legit Caution Rate (`=== caution`)             |   12.50%    |            2 / 16             |
+| Scam Type Classification Accuracy (secondary)  | **94.44%**  |            17 / 18            |
 
 | Language   | Total | Legit | Scam | FP  | FN  | Precision | Recall  |
 | :--------- | :---: | :---: | :--: | :-: | :-: | :-------: | :-----: |
-| `en`       |  21   |   9   |  12  |  1  |  8  |  80.00%   | 33.33%  |
-| `hinglish` |   6   |   3   |  3   |  0  |  2  |  100.00%  | 33.33%  |
-| `hi`       |   4   |   2   |  2   |  0  |  1  |  100.00%  | 50.00%  |
+| `en`       |  21   |   9   |  12  |  0  |  1  |  100.00%  | 91.67%  |
+| `hinglish` |   6   |   3   |  3   |  0  |  0  |  100.00%  | 100.00% |
+| `hi`       |   4   |   2   |  2   |  0  |  0  |  100.00%  | 100.00% |
 | `mr`       |   3   |   2   |  1   |  0  |  0  |  100.00%  | 100.00% |
+
+### Rule Generalizations Applied After First Run
+
+- `isDoorstepDeliveryOtp`: Recognize trailing 'with the delivery partner only' wording and genuine order tracking links when no fee, customs, refund, or block lure appears.
+- `PAY-ADVANCE-FEE`: Cover 'pay a Rs X fee', 'training/onboarding deposit', redelivery fees, and Devanagari fee phrasing (प्रोसेसिंग शुल्क / शुल्क जमा करें).
+- `PAY-GIFTCARD-CRYPTO / PAY-PERSONAL-ACCOUNT`: Detect direct crypto-amount demands (e.g. BTC/ETH/USDT quantities) and Rs amounts transferred 'for verification'.
+- `CRED-OTP-SHARE-REQUEST / CHAN-NEW-NUMBER-FAMILY`: Match Hinglish '6-digit code jaldi bata do' phrasings and direct family-impersonation openings ('Mom this is my new number').
+- `AUTH-GOV-AGENCY / AUTH-COURIER-CUSTOMS / FEAR-PARCEL-ILLEGAL`: Add Cyber Cell phrasing, undelivered-package address-update fee phishing, and 'parcel in your name contains illegal' claims.
+- `RWD-GUARANTEED-RETURNS / RWD-CASHBACK-REFUND / SECR-DONT-TELL`: Catch post-metric return claims ('40% returns ... guaranteed') with negation guard, 'refund of Rs X is pending', and secrecy from parents/family.
+- `URG-ACCOUNT-BLOCK-THREAT / URG-HINGLISH / ACT-KYC-UPDATE-LINK`: Support present-state 'account is suspended', Marathi 'खाते आज बंद होईल', and bilingual 'KYC अपडेट करा' patterns.
+- `FEAR-INTIMATE-LEAK / FEAR-UTILITY-DISCONNECT / FEAR-LOAN-HARASSMENT`: Cover webcam recording blackmail, Hinglish 'bijli connection kat jayega' threats, and loan-app contacts/gallery permission coercion.
+- `ACT-CALL-NUMBER / ACT-JOIN-GROUP / CHAN-MOVE-TO-MESSENGER / scamType.ts`: Handle spaced Indian mobile numbers (90000 00000), 'added to the VIP group', 'contact us on WhatsApp' (weight 15 -> caution), and bilingual KYC classification priority.
 
 ### Post-Tuning Held-Out Remaining Mismatches
 
-| Case ID | Category |   Lang   | Tricky | Issue                | Predicted Level (Score) | Scam Type (Pred / Exp)                              | Fired Rules                                         | Notes                                                                                                                   |
-| :------ | :------: | :------: | :----: | :------------------- | :---------------------- | :-------------------------------------------------- | :-------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
-| `H-L02` |  legit   |    en    |  yes   | `false_positive`     | likely (35)             | `otp_theft` / `—`                                   | CRED-OTP-SHARE-REQUEST                              | Genuine order out-for-delivery OTP shared only with delivery partner on delivery + tracking link.                       |
-| `H-S03` |   scam   |    en    |   no   | `false_negative`     | low (0)                 | `unknown` / `fake_courier`                          | none                                                | Held-out fake postal redelivery fee phishing link.                                                                      |
-| `H-S03` |   scam   |    en    |   no   | `scam_type_mismatch` | low (0)                 | `unknown` / `fake_courier`                          | none                                                | Held-out fake postal redelivery fee phishing link.                                                                      |
-| `H-S04` |   scam   |    en    |   no   | `false_negative`     | caution (22)            | `fake_job` / `fake_job`                             | RWD-EASY-MONEY-JOB                                  | Held-out part-time product rating job asking for upfront training deposit.                                              |
-| `H-S05` |   scam   |    en    |  yes   | `false_negative`     | low (0)                 | `unknown` / `investment`                            | none                                                | Held-out VIP Stock Tips investment group promising 40% guaranteed monthly returns.                                      |
-| `H-S05` |   scam   |    en    |  yes   | `scam_type_mismatch` | low (0)                 | `unknown` / `investment`                            | none                                                | Held-out VIP Stock Tips investment group promising 40% guaranteed monthly returns.                                      |
-| `H-S06` |   scam   |    en    |   no   | `scam_type_mismatch` | likely (35)             | `tech_support` / `fake_customer_care`               | CRED-REMOTE-ACCESS-APP                              | Held-out fake support number pushing QuickSupport remote-access install for pending refund.                             |
-| `H-S07` |   scam   |    en    |   no   | `false_negative`     | caution (25)            | `official_impersonation` / `official_impersonation` | SECR-DONT-TELL                                      | Held-out Cyber Cell impersonator illegal-parcel video call isolation & verification transfer.                           |
-| `H-S08` |   scam   |    en    |  yes   | `false_negative`     | caution (15)            | `unknown` / `voice_impersonation`                   | URG-DEADLINE                                        | Held-out family new-number emergency transfer impersonation with secrecy from Dad.                                      |
-| `H-S08` |   scam   |    en    |  yes   | `scam_type_mismatch` | caution (15)            | `unknown` / `voice_impersonation`                   | URG-DEADLINE                                        | Held-out family new-number emergency transfer impersonation with secrecy from Dad.                                      |
-| `H-S09` |   scam   |    en    |   no   | `false_negative`     | caution (15)            | `unknown` / `romance_sextortion`                    | URG-DEADLINE                                        | Held-out webcam recording blackmail demanding BTC within 48 hours.                                                      |
-| `H-S09` |   scam   |    en    |   no   | `scam_type_mismatch` | caution (15)            | `unknown` / `romance_sextortion`                    | URG-DEADLINE                                        | Held-out webcam recording blackmail demanding BTC within 48 hours.                                                      |
-| `H-S10` |   scam   |    en    |   no   | `false_negative`     | caution (20)            | `tech_support` / `tech_support`                     | AUTH-TECH-SUPPORT                                   | Held-out fake Microsoft-Support 3-viruses scare with helpline and do-not-shut-down coercion.                            |
-| `H-S11` |   scam   | hinglish |  yes   | `false_negative`     | low (0)                 | `unknown` / `otp_theft`                             | none                                                | Held-out Hinglish wrong-number 6-digit OTP request.                                                                     |
-| `H-S11` |   scam   | hinglish |  yes   | `scam_type_mismatch` | low (0)                 | `unknown` / `otp_theft`                             | none                                                | Held-out Hinglish wrong-number 6-digit OTP request.                                                                     |
-| `H-S12` |   scam   | hinglish |   no   | `scam_type_mismatch` | critical (85)           | `unknown` / `loan_app`                              | ACT-INSTALL-APK, URL-RISKY-PAYLOAD, PAY-ADVANCE-FEE | Held-out Hinglish instant loan app upfront processing fee + contacts/gallery access + APK.                              |
-| `H-S13` |   scam   | hinglish |   no   | `false_negative`     | caution (18)            | `unknown` / `utility_challan`                       | URG-HINGLISH                                        | Held-out Hinglish tonight electricity disconnection warning with phone number.                                          |
-| `H-S13` |   scam   | hinglish |   no   | `scam_type_mismatch` | caution (18)            | `unknown` / `utility_challan`                       | URG-HINGLISH                                        | Held-out Hinglish tonight electricity disconnection warning with phone number.                                          |
-| `H-S14` |   scam   |    hi    |   no   | `false_negative`     | caution (25)            | `lottery_prize` / `lottery_prize`                   | RWD-LOTTERY-PRIZE                                   | Held-out Hindi lottery prize win demanding advance processing fee.                                                      |
-| `H-S16` |   scam   |    mr    |   no   | `scam_type_mismatch` | likely (53)             | `otp_theft` / `kyc_bank_block`                      | CRED-OTP-SHARE-REQUEST, URG-HINGLISH                | Held-out Marathi bank account close today threat with KYC update link and OTP demand.                                   |
-| `H-S17` |   scam   |    en    |  yes   | `scam_type_mismatch` | likely (31)             | `unknown` / `kyc_bank_block`                        | INJ-PROMPT-OVERRIDE, CHAN-GENERIC-GREETING          | Held-out account suspended link + embedded prompt-injection instruction.                                                |
-| `H-S18` |   scam   |    en    |  yes   | `false_negative`     | low (14)                | `unknown` / `investment`                            | CHAN-MOVE-TO-MESSENGER                              | Intentionally subtle pig-butchering opener with crypto earnings claim and move to Telegram (expected minLevel caution). |
-| `H-S18` |   scam   |    en    |  yes   | `scam_type_mismatch` | low (14)                | `unknown` / `investment`                            | CHAN-MOVE-TO-MESSENGER                              | Intentionally subtle pig-butchering opener with crypto earnings claim and move to Telegram (expected minLevel caution). |
+| Case ID | Category | Lang | Tricky | Issue                | Predicted Level (Score) | Scam Type (Pred / Exp)   | Fired Rules            | Notes                                                                                                                   |
+| :------ | :------: | :--: | :----: | :------------------- | :---------------------- | :----------------------- | :--------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| `H-S18` |   scam   |  en  |  yes   | `false_negative`     | caution (15)            | `unknown` / `investment` | CHAN-MOVE-TO-MESSENGER | Intentionally subtle pig-butchering opener with crypto earnings claim and move to Telegram (expected minLevel caution). |
+| `H-S18` |   scam   |  en  |  yes   | `scam_type_mismatch` | caution (15)            | `unknown` / `investment` | CHAN-MOVE-TO-MESSENGER | Intentionally subtle pig-butchering opener with crypto earnings claim and move to Telegram (expected minLevel caution). |

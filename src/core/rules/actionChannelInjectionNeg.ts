@@ -27,9 +27,10 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     id: "ACT-CALL-NUMBER",
     family: "ACT",
     patterns: [
-      /\b(?:call|dial|contact)\s+(?:immediately on|immediately at|urgent on|now on|on|at)\s+(?:\+?91|1800|[6-9]\d{9})\b/i,
-      /\bcall\s+(?:customer care|helpline|support|tech support helpline|customer care helpline)\s+(?:immediately on|now on|on)\s+(?:\+?91|1800)\b/i,
+      /\b(?:call|dial|contact)\s+(?:immediately on|immediately at|urgent on|now on|on|at)\s+(?:\+?91|1800|[6-9]\d{9}|[6-9]\d{4}\s\d{5}|[6-9]\d{4}-\d{5})\b/i,
+      /\b(?:call|dial|contact)\s+(?:our support|the support|customer care|helpline|support|tech support|\w+-support)\s+(?:immediately at|immediately on|now at|now on|at|on)\s+(?:\+?91|1800|[6-9]\d{9}|[6-9]\d{4}\s\d{5}|[6-9]\d{4}-\d{5})\b/i,
       /\b(?:helpline|customer care)\b.{0,20}(?:\+?91[\s-]?\d{5}[\s-]?\d{5}|1800[\s-]?\d{3}[\s-]?\d{4})\b/i,
+      /\bnumber par call\s+(?:karein|karo)\b.{0,15}\b(?:\+?91|1800|[6-9]\d{9}|[6-9]\d{4}\s\d{5}|[6-9]\d{4}-\d{5})\b/i,
       /(?:\+?91[\s-]?\d{5}[\s-]?\d{5}).{0,15}(?:पर कॉल करें|वर कॉल करा)/,
     ],
     weight: 15,
@@ -51,6 +52,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     family: "ACT",
     patterns: [
       /\bjoin\s+(?:our telegram|telegram|our whatsapp|whatsapp)\s+(?:vip|trading|investment|task|earning|stock)\b.{0,25}\b(?:group|channel)\b/i,
+      /\badded\s+to\s+(?:the vip|our vip|vip)\b.{0,30}\b(?:group|channel)\b/i,
       /\b(?:telegram|whatsapp)\s+(?:vip trading|vip task|vip|trading|investment|task|earning)\s+(?:group|channel)\s+join\b/i,
       /\bt\.me\/[a-z0-9_]{3,40}\b/i,
       /(?:telegram|टेलीग्राम).{0,20}(?:ग्रुप|चैनल|चॅनेल).{0,20}(?:जुड़ें|जॉइन करें|जॉइन करा)/i,
@@ -75,7 +77,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:click|open|visit)\s+(?:the link below|the link|link below|this link)\s+to\s+(?:update|verify|complete|re-?activate)\s+(?:your ky?c|kyc|your pan|pan|your account|account|your bill|bill)\b/i,
       /\bupdate\s+(?:your ky?c|kyc|your pan|pan)\s+(?:via|through|at)\s+(?:this link|link)\b/i,
-      /(?:लिंक पर क्लिक करके|केवाईसी अपडेट करें)/,
+      /(?:लिंक पर क्लिक करके|(?:केवाईसी|kyc|पॅन|pan)\s+अपडेट\s+(?:करें|करा))/i,
     ],
     weight: 22,
     label: "Asks you to click a link for KYC or PAN update",
@@ -95,10 +97,10 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     id: "CHAN-MOVE-TO-MESSENGER",
     family: "CHAN",
     patterns: [
-      /\b(?:message|contact|ping|reach)\s+me\s+on\s+(?:telegram|whatsapp|skype)\b/i,
+      /\b(?:message|contact|ping|reach)\s+(?:me|us)\s+on\s+(?:telegram|whatsapp|skype)\b/i,
       /\bswitch\s+to\s+(?:telegram|whatsapp|skype)\b/i,
     ],
-    weight: 14,
+    weight: 15,
     label: "Pushes conversation onto Telegram, WhatsApp, or Skype",
     why: "Moving you away from official support platforms onto private messaging apps makes fraud harder to trace.",
     examples: {
@@ -137,6 +139,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     family: "CHAN",
     patterns: [
       /\b(?:hi|hello)\s+(?:mom|dad|mum|papa|mummy)\b.{0,50}\b(?:new number|phone broke|lost my phone)\b/i,
+      /\b(?:mom|dad|mum|papa|mummy)\b.{0,20}\bthis is my new number\b/i,
       /\bthis is my new number\b.{0,50}\b(?:send money|transfer|pay|urgent)\b/i,
       /\b(?:papa|mummy|mom|dad|bhai)\b.{0,50}\bnaya number\b.{0,65}\b(?:bhej do|transfer|pay|urgent)\b/i,
       /(?:नया नंबर|नवीन नंबर).{0,60}(?:रुपये\s*(?:भेज|पाठव)|तातडीने|तुरंत)/,

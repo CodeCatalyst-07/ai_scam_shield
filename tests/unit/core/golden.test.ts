@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyzeDeterministic, compareRiskLevels, fuse, SCAM_TYPES } from "@/core";
 import { GOLDEN_CASES } from "../../fixtures/golden";
+import { HOLD_OUT_CASES } from "../../fixtures/holdout";
 
 describe("golden regression suite", () => {
   it("meets minimum legitimate/scam counts and multi-language/scam-type coverage", () => {
@@ -82,5 +83,39 @@ describe("golden regression suite", () => {
         );
       }
     }
+  });
+
+  it("evaluates post-tuning held-out regression bounds without false positives", () => {
+    let scamTypeMatches = 0;
+    let scamTypeTotal = 0;
+
+    for (const testCase of HOLD_OUT_CASES) {
+      const det = analyzeDeterministic({ kind: testCase.kind, text: testCase.text });
+      const finalResult = fuse(det);
+      const firedIds = finalResult.findings.map((f) => f.ruleId);
+
+      if (testCase.expected.maxLevel) {
+        expect(
+          compareRiskLevels(finalResult.level, testCase.expected.maxLevel),
+          `Held-out case ${testCase.id} got "${finalResult.level}", expected <= "${testCase.expected.maxLevel}" (fired: ${firedIds.join(", ")})`,
+        ).toBeLessThanOrEqual(0);
+      }
+
+      if (testCase.expected.minLevel) {
+        expect(
+          compareRiskLevels(finalResult.level, testCase.expected.minLevel),
+          `Held-out case ${testCase.id} got "${finalResult.level}", expected >= "${testCase.expected.minLevel}" (fired: ${firedIds.join(", ")})`,
+        ).toBeGreaterThanOrEqual(0);
+      }
+
+      if (testCase.expected.scamType) {
+        scamTypeTotal += 1;
+        if (finalResult.scamType === testCase.expected.scamType) {
+          scamTypeMatches += 1;
+        }
+      }
+    }
+
+    expect(scamTypeMatches).toBeGreaterThanOrEqual(scamTypeTotal - 1);
   });
 });

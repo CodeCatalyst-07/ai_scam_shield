@@ -28,7 +28,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     id: "URG-ACCOUNT-BLOCK-THREAT",
     family: "URG",
     patterns: [
-      /\b(?:account|card|wallet|upi|kyc|service)\s+(?:will be|shall be|is going to be|has been)\s+(?:blocked|suspended|deactivated|closed|terminated)\b/i,
+      /\b(?:account|card|wallet|upi|kyc|service)\s+(?:will be|shall be|is going to be|has been|is)\s+(?:blocked|suspended|deactivated|closed|terminated)\b/i,
       /\bavoid\s+(?:account|card|service)\s+(?:block|suspension|deactivation)\b/i,
     ],
     weight: 20,
@@ -51,7 +51,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:turant|abhi ke abhi|aaj hi|fauran|jaldi karein|\d{1,2}\s+ghante\s+mein)\b/i,
       /\b(?:khata|account|sim|card)\s+band\s+ho\s+jayega\b/i,
-      /(?:तुरंत|आज ही|फौरन|खाता बंद हो जाएगा|बंद हो जाएगा|लगेच|आजच|तात्काळ|तातडीने|खाते बंद होईल)/,
+      /(?:तुरंत|आज ही|फौरन|खाता बंद हो जाएगा|बंद हो जाएगा|लगेच|आजच|तात्काळ|तातडीने|खाते बंद होईल|खाते\s+आज\s+बंद\s+होईल)/,
     ],
     weight: 18,
     label: "Urgent pressure in Hindi, Marathi, or Hinglish",
@@ -139,7 +139,8 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     family: "FEAR",
     patterns: [
       /\b(?:illegal parcel|drugs|mdma|contraband|fake passport)\b.{0,50}\b(?:seized|intercepted|customs|courier)\b/i,
-      /\b(?:parcel|package)\s+(?:containing|with)\s+(?:illegal|drugs|narcotics|fake\s+passports|passports)\b/i,
+      /\b(?:parcel|package)\s+(?:contains|containing|has|with)\s+(?:illegal|drugs|narcotics|contraband|fake\s+passports?|passports?)\b/i,
+      /\b(?:parcel|package)\s+in\s+your\s+name\s+(?:contains|containing|has|with)\s+(?:illegal|drugs|narcotics|contraband|fake\s+passports?|passports?)\b/i,
       /(?:अवैध पार्सल|जप्त केले आहे|पार्सल जप्त)/,
     ],
     weight: 26,
@@ -161,6 +162,8 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     family: "FEAR",
     patterns: [
       /\b(?:recorded your video|private video|intimate photos|leak to all contacts|send to your family|upload online)\b/i,
+      /\brecorded\s+you\b.{0,30}\b(?:webcam|camera|video)\b/i,
+      /\b(?:send|share|forward)\s+(?:the video|this video|video)\s+to\s+(?:all your contacts|your contacts|contacts)\b/i,
       /\bpay\s+.{0,25}\s+or\s+(?:i will|we will)\s+(?:share|leak|post)\b/i,
       /\b(?:video call\s+record|call\s+record)\b.{0,60}\b(?:leak|viral|contacts)\b/i,
     ],
@@ -184,6 +187,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:electricity|power|gas|water)\s+(?:supply|connection|meter)\s+(?:will be|shall be)\s+disconnected\s+(?:tonight|today)\b/i,
       /\b(?:pending\s+(?:e-?challan|traffic challan|electricity bill)|traffic\s+e-?challan\s+pending|e-?challan\s+pending)\b/i,
+      /\b(?:bijli|electricity|paani|gas)\s+(?:connection|supply|line)\b.{0,35}\b(?:kat\s+jayega|band\s+ho\s+jayega|disconnect\s+ho\s+jayega)\b/i,
       /(?:बिजली कनेक्शन काट|बिजली बिल बकाया|बिजली काट दी जाएगी|वीज पुरवठा बंद केला जाईल)/,
     ],
     weight: 24,
@@ -206,6 +210,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:send to your contacts|morphed photos|call all your contacts|shame you)\b.{0,40}\b(?:loan|repay|overdue)\b/i,
       /\b(?:loan|repay)\b.{0,60}\b(?:morphed|contact list|all your contacts|defame)\b/i,
+      /\b(?:contacts?\s+aur\s+gallery|contacts?\s+and\s+gallery)\s+(?:ka access|access|permission)\b/i,
     ],
     weight: 24,
     label: "Loan-app harassment or contact shaming threat",

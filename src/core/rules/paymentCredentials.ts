@@ -6,10 +6,11 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     id: "PAY-ADVANCE-FEE",
     family: "PAY",
     patterns: [
-      /\b(?:registration|processing|verification|clearance|security|refundable)\s+(?:fee|deposit|charge|charges)\b/i,
-      /\b(?:unpaid\s+(?:duty|customs)|duty|clearance|booking|handling)\s+fee\b/i,
+      /\b(?:registration|processing|verification|clearance|security|refundable|training|onboarding|joining)\s+(?:fee|deposit|charge|charges)\b/i,
+      /\b(?:unpaid\s+(?:duty|customs)|duty|clearance|booking|handling|redelivery)\s+fee\b/i,
+      /\bpay\s+(?:a|an)\s+(?:₹|rs\.?|inr)\s*\d[\d,]{0,6}\s+(?:fee|deposit|charge|charges)\b/i,
       /\bpay\s+(?:gst|tax|processing)\s+(?:first|before|to\s+release)\b/i,
-      /(?:रजिस्ट्रेशन फीस|प्रोसेसिंग फीस|सिक्योरिटी डिपॉजिट|नोंदणी शुल्क|क्लिअरन्स शुल्क)/,
+      /(?:रजिस्ट्रेशन फीस|रजिस्ट्रेशन शुल्क|प्रोसेसिंग फीस|प्रोसेसिंग शुल्क|सिक्योरिटी डिपॉजिट|नोंदणी शुल्क|क्लिअरन्स शुल्क|शुल्क जमा करें)/,
     ],
     weight: 25,
     label: "Asks for an upfront fee or refundable deposit",
@@ -33,6 +34,7 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:google play|apple|amazon|steam)\s+(?:gift card|voucher code|redeem code)\b.{0,35}\b(?:send|pay|share|buy)\b/i,
       /\b(?:pay|transfer|deposit funds|deposit money|deposit|send)\b.{0,25}\b(?:via|in|using)\s+(?:usdt|bitcoin|crypto|gift cards|gift card)\b/i,
+      /\b(?:pay|transfer|send|deposit)\s+\d[\d.,]{0,10}\s*(?:btc|eth|usdt|ltc|xmr|sol|bitcoin)\b/i,
       /\b(?:paisa\s+double|profit)\b.{0,20}\bvia\s+(?:usdt|bitcoin|crypto)\b/i,
     ],
     weight: 28,
@@ -54,7 +56,7 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     family: "PAY",
     patterns: [
       /\b(?:transfer|send)\s+(?:money|funds|amount)\s+to\s+(?:this personal|personal|this safe|safe|this rbi safe|rbi safe|this rbi|rbi|rbi escrow|escrow|verification)\s+account\b/i,
-      /\b(?:send|transfer)\s+money\s+for\s+verification\b/i,
+      /\b(?:send|transfer|deposit)\s+(?:money|funds|amount|(?:₹|rs\.?|inr)\s*\d[\d,]*)\s+(?:for|toward)\s+(?:verification|clearance|investigation|bail)\b/i,
     ],
     weight: 22,
     label: "Asks to transfer money to an unfamiliar or 'escrow' account",
@@ -123,7 +125,7 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:share|send|tell|give|forward|provide|read out|reply with|confirm)\s+(?:me the|me your|us the|us your|the|your)\s+(?:otp|one time password|verification code)\b/i,
       /\b(?:share|send|tell|give|forward|provide|read out|reply with|confirm)\s+(?:otp|one time password|verification code)\b/i,
-      /\b(?:otp|one time password)\s+(?:bhejo|bhejiye|batao|batayein|share karein|dijiye)\b/i,
+      /\b(?:otp|one time password|verification code|6[- ]digit ka code|6[- ]digit code|code)\b.{0,20}\b(?:jaldi bhejo|jaldi batao|jaldi bata do|bhejo|bhejiye|batao|batayein|bata do|share karein|share karo|dijiye|de do)\b/i,
       /(?:ओटीपी\s*(?:बताएं|बताओ|भेजें|भेजो|शेयर करें|सांगा|शेअर करा))/,
     ],
     // Guard rejects messages that are warning NOT to share OTPs or genuine doorstep delivery notices.

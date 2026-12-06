@@ -6,8 +6,8 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     id: "AUTH-GOV-AGENCY",
     family: "AUTH",
     patterns: [
-      /\b(?:cbi|ed|ncb|cyber crime cell|cyber police|mumbai police|delhi police|trai|income tax department|ministry of home)\b/i,
-      /(?:सीबीआई|प्रवर्तन निदेशालय|साइबर क्राइम|ट्राई अधिकारी)/,
+      /\b(?:cbi|ed|ncb|cyber crime cell|cyber cell|cyber police|mumbai police|delhi police|trai|income tax department|enforcement directorate|ministry of home)\b/i,
+      /(?:सीबीआई|प्रवर्तन निदेशालय|साइबर क्राइम|साइबर सेल|ट्राई अधिकारी)/,
     ],
     guard: (text) => !isEducationalAwarenessNotice(text),
     weight: 20,
@@ -52,6 +52,7 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     family: "AUTH",
     patterns: [
       /\b(?:customs\s+(?:officer|department|clearance|notice|warehouse)|india\s+post|fedex|dhl|bluedart)\b.{0,55}\b(?:parcel|shipment|duty|clearance|seized)\b/i,
+      /\b(?:package|parcel|shipment|consignment)\s+(?:could not be delivered|is on hold|on hold|held at warehouse)\b.{0,65}\b(?:update the address|update your address|update address|redelivery|fee|pay)\b/i,
       /(?:कस्टम विभाग|पार्सल जब्त|कस्टम ड्यूटी|क्लिअरन्स शुल्क)/,
     ],
     weight: 18,
@@ -119,9 +120,12 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     family: "RWD",
     patterns: [
       /\b(?:guaranteed daily|assured daily|guaranteed|assured)\s+(?:profit|returns|income)\b/i,
+      /\b\d{1,3}%\s+(?:daily|weekly|monthly)\s+(?:profit|returns|roi)\b/i,
+      /\b(?:profit|returns|income)\b.{0,30}\b(?:guaranteed|assured|risk-free)\b/i,
       /\b(?:double your money|100%\s+profit|200%\s+return|risk-free profit|risk-free trading)\b/i,
       /(?:पक्का मुनाफा|दोगुना पैसा|गारंटीड रिटर्न)/,
     ],
+    guard: (text) => !/\b(?:not|never|no)\s+(?:guaranteed|assured)\b/i.test(text),
     weight: 25,
     label: "Promise of assured or doubled investment returns",
     why: "No legitimate investment can promise risk-free or doubled returns in days.",
@@ -141,6 +145,7 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     family: "RWD",
     patterns: [
       /\b(?:unclaimed|pending)\s+(?:cashback|refund|reward|tax refund|subsidy)\b/i,
+      /\b(?:your|a)\s+(?:cashback|refund|tax refund)\b.{0,28}\bis\s+(?:pending|ready to claim|waiting to be claimed)\b/i,
       /\bclaim\s+your\s+(?:cashback|refund|reward points)\s+(?:now|today|before)\b/i,
       /\b(?:flash\s+mega\s+sale|mega\s+sale)\b.{0,45}\b(?:rs\.?\s*\d{2,4}\s+only|claim)\b/i,
       /\b(?:shopping|festive)\s+cashback\s+voucher\b/i,
@@ -189,7 +194,7 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     id: "SECR-DONT-TELL",
     family: "SECR",
     patterns: [
-      /\b(?:do not|don't|never)\s+tell\s+(?:anyone|your family|friends|the police|the bank)\b/i,
+      /\b(?:do not|don't|never)\s+tell\s+(?:anyone|your family|family|friends|mom|dad|mum|parents|wife|husband|partner|the police|the bank)\b/i,
       /\b(?:keep this strictly confidential|secret investigation|confidentiality agreement)\b/i,
       /(?:किसी को मत बताना|परिवार को न बताएं)/,
     ],

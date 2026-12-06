@@ -43,7 +43,53 @@ export interface RuleChangeNote {
   readonly reason: string;
 }
 
-const RULE_REFINEMENT_NOTES: readonly RuleChangeNote[] = [];
+const RULE_REFINEMENT_NOTES: readonly RuleChangeNote[] = [
+  {
+    ruleId: "isDoorstepDeliveryOtp",
+    reason:
+      "Recognize trailing 'with the delivery partner only' wording and genuine order tracking links when no fee, customs, refund, or block lure appears.",
+  },
+  {
+    ruleId: "PAY-ADVANCE-FEE",
+    reason:
+      "Cover 'pay a Rs X fee', 'training/onboarding deposit', redelivery fees, and Devanagari fee phrasing (प्रोसेसिंग शुल्क / शुल्क जमा करें).",
+  },
+  {
+    ruleId: "PAY-GIFTCARD-CRYPTO / PAY-PERSONAL-ACCOUNT",
+    reason:
+      "Detect direct crypto-amount demands (e.g. BTC/ETH/USDT quantities) and Rs amounts transferred 'for verification'.",
+  },
+  {
+    ruleId: "CRED-OTP-SHARE-REQUEST / CHAN-NEW-NUMBER-FAMILY",
+    reason:
+      "Match Hinglish '6-digit code jaldi bata do' phrasings and direct family-impersonation openings ('Mom this is my new number').",
+  },
+  {
+    ruleId: "AUTH-GOV-AGENCY / AUTH-COURIER-CUSTOMS / FEAR-PARCEL-ILLEGAL",
+    reason:
+      "Add Cyber Cell phrasing, undelivered-package address-update fee phishing, and 'parcel in your name contains illegal' claims.",
+  },
+  {
+    ruleId: "RWD-GUARANTEED-RETURNS / RWD-CASHBACK-REFUND / SECR-DONT-TELL",
+    reason:
+      "Catch post-metric return claims ('40% returns ... guaranteed') with negation guard, 'refund of Rs X is pending', and secrecy from parents/family.",
+  },
+  {
+    ruleId: "URG-ACCOUNT-BLOCK-THREAT / URG-HINGLISH / ACT-KYC-UPDATE-LINK",
+    reason:
+      "Support present-state 'account is suspended', Marathi 'खाते आज बंद होईल', and bilingual 'KYC अपडेट करा' patterns.",
+  },
+  {
+    ruleId: "FEAR-INTIMATE-LEAK / FEAR-UTILITY-DISCONNECT / FEAR-LOAN-HARASSMENT",
+    reason:
+      "Cover webcam recording blackmail, Hinglish 'bijli connection kat jayega' threats, and loan-app contacts/gallery permission coercion.",
+  },
+  {
+    ruleId: "ACT-CALL-NUMBER / ACT-JOIN-GROUP / CHAN-MOVE-TO-MESSENGER / scamType.ts",
+    reason:
+      "Handle spaced Indian mobile numbers (90000 00000), 'added to the VIP group', 'contact us on WhatsApp' (weight 15 -> caution), and bilingual KYC classification priority.",
+  },
+];
 
 function pct(value: number): string {
   return `${(value * 100).toFixed(2)}%`;

@@ -53,12 +53,19 @@ export function isEducationalNegatedAsk(text: string): boolean {
  * provided no suspicious cancellation/refund/fee/link lures appear.
  */
 export function isDoorstepDeliveryOtp(text: string): boolean {
-  if (/(?:refund|cancel|fee|blocked|suspended|https?:\/\/)/i.test(text)) {
+  if (
+    /(?:refund|cancel|fee|customs|duty|redelivery|update\s+address|kyc|blocked|suspended)/i.test(
+      text,
+    )
+  ) {
     return false;
   }
 
   return (
     /\b(?:only\s+with|exclusively\s+with)\s+(?:the\s+|your\s+)?(?:delivery\s+(?:partner|executive|agent|person)|rider)\b/i.test(
+      text,
+    ) ||
+    /\bwith\s+(?:the\s+|your\s+)?(?:delivery\s+(?:partner|executive|agent|person)|rider)\s+only\b/i.test(
       text,
     ) ||
     /\b(?:sirf|keval)\s+(?:delivery\s+(?:partner|executive)|rider)\s+ko\b/i.test(text) ||

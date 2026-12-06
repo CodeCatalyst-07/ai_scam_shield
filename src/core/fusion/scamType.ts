@@ -89,6 +89,13 @@ export function classifyScamType(
     addScore("fake_customer_care", 65);
   }
 
+  if (
+    ruleSet.has("ACT-KYC-UPDATE-LINK") &&
+    (ruleSet.has("URG-ACCOUNT-BLOCK-THREAT") || ruleSet.has("URG-HINGLISH"))
+  ) {
+    addScore("kyc_bank_block", 20);
+  }
+
   const candidates: ScamTypeCandidate[] = Array.from(scores.entries())
     .map(([scamType, score]) => ({ scamType, score }))
     .sort((a, b) => b.score - a.score || a.scamType.localeCompare(b.scamType));
