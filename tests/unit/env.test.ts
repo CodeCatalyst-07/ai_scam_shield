@@ -29,9 +29,15 @@ describe("server environment validation", () => {
     const env = parseEnv({});
 
     expect(env.llmProvider).toBe("jarvis");
+    expect(env.llmFallbackProvider).toBe("none");
     expect(env.llmTimeoutMs).toBe(20_000);
+    expect(env.llmMaxTokens).toBe(1_200);
+    expect(env.safeBrowsingTimeoutMs).toBe(4_000);
+    expect(env.translateTimeoutMs).toBe(6_000);
     expect(env.maxInputChars).toBe(5_000);
     expect(env.maxUrls).toBe(10);
+    expect(env.rateLimitPerMinute).toBe(15);
+    expect(env.rateLimitSalt).toBe("");
 
     expect(env.jarvis.baseUrl).toBe("https://models.jarvislabs.net/v1");
     expect(env.jarvis.model).toBe("gemma-4-31b-it");
@@ -39,7 +45,8 @@ describe("server environment validation", () => {
 
     expect(env.safeBrowsing.credentials).toEqual({ status: "not_configured" });
 
-    expect(env.gemini.model).toBe("gemini-3-flash-preview");
+    expect(env.gemini.model).toBe("gemini-3.5-flash-lite");
+    expect(env.gemini.translateModel).toBe("gemini-3.5-flash-lite");
     expect(env.gemini.credentials).toEqual({ status: "not_configured" });
   });
 
@@ -72,16 +79,29 @@ describe("server environment validation", () => {
       GOOGLE_SAFE_BROWSING_API_KEY: "gsb-test-key",
       GEMINI_API_KEY: "gem-test-key",
       GEMINI_MODEL: "gemini-custom",
+      GEMINI_TRANSLATE_MODEL: "gemini-translate-custom",
       LLM_PROVIDER: "gemini",
+      LLM_FALLBACK_PROVIDER: "jarvis",
       LLM_TIMEOUT_MS: "15000",
+      LLM_MAX_TOKENS: "2400",
+      SAFE_BROWSING_TIMEOUT_MS: "3500",
+      TRANSLATE_TIMEOUT_MS: "5500",
       MAX_INPUT_CHARS: "3000",
       MAX_URLS: "5",
+      RATE_LIMIT_PER_MINUTE: "30",
+      RATE_LIMIT_SALT: "salt-value",
     });
 
     expect(env.llmProvider).toBe("gemini");
+    expect(env.llmFallbackProvider).toBe("jarvis");
     expect(env.llmTimeoutMs).toBe(15_000);
+    expect(env.llmMaxTokens).toBe(2_400);
+    expect(env.safeBrowsingTimeoutMs).toBe(3_500);
+    expect(env.translateTimeoutMs).toBe(5_500);
     expect(env.maxInputChars).toBe(3_000);
     expect(env.maxUrls).toBe(5);
+    expect(env.rateLimitPerMinute).toBe(30);
+    expect(env.rateLimitSalt).toBe("salt-value");
     expect(env.jarvis).toEqual({
       baseUrl: "https://example.test/v1",
       model: "gemma-custom",
@@ -93,6 +113,7 @@ describe("server environment validation", () => {
     });
     expect(env.gemini).toEqual({
       model: "gemini-custom",
+      translateModel: "gemini-translate-custom",
       credentials: { status: "configured", apiKey: "gem-test-key" },
     });
   });
@@ -103,8 +124,14 @@ describe("server environment validation", () => {
       /JARVISLABS_BASE_URL/,
     );
     expect(() => parseEnv({ LLM_PROVIDER: "openai" })).toThrow(/LLM_PROVIDER/);
+    expect(() => parseEnv({ LLM_FALLBACK_PROVIDER: "anthropic" })).toThrow(/LLM_FALLBACK_PROVIDER/);
     expect(() => parseEnv({ LLM_TIMEOUT_MS: "abc" })).toThrow(/LLM_TIMEOUT_MS/);
     expect(() => parseEnv({ LLM_TIMEOUT_MS: "-10" })).toThrow(/LLM_TIMEOUT_MS/);
+    expect(() => parseEnv({ LLM_MAX_TOKENS: "100" })).toThrow(/LLM_MAX_TOKENS/);
+    expect(() => parseEnv({ LLM_MAX_TOKENS: "5000" })).toThrow(/LLM_MAX_TOKENS/);
+    expect(() => parseEnv({ SAFE_BROWSING_TIMEOUT_MS: "50" })).toThrow(/SAFE_BROWSING_TIMEOUT_MS/);
+    expect(() => parseEnv({ TRANSLATE_TIMEOUT_MS: "50" })).toThrow(/TRANSLATE_TIMEOUT_MS/);
+    expect(() => parseEnv({ RATE_LIMIT_PER_MINUTE: "0" })).toThrow(/RATE_LIMIT_PER_MINUTE/);
     expect(() => parseEnv({ MAX_INPUT_CHARS: "0" })).toThrow(/MAX_INPUT_CHARS/);
     expect(() => parseEnv({ MAX_URLS: "2.5" })).toThrow(/MAX_URLS/);
   });

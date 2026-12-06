@@ -29,6 +29,8 @@ describe("GET /api/health", () => {
     expect(body).toEqual({
       status: "ok",
       version: packageJson.version,
+      llmProvider: "jarvis",
+      llmFallback: "none",
       services: {
         jarvis: false,
         safeBrowsing: false,
