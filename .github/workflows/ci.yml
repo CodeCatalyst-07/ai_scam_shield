@@ -44,7 +44,7 @@ jobs:
         run: npm run size
 
       - name: Verify i18n review doc is up to date
-        run: npm run i18n:export && git diff --exit-code docs/i18n-review.md
+        run: npm run i18n:export && npx prettier --write docs/i18n-review.md && git diff --exit-code docs/i18n-review.md
 
       - name: Check unused code with knip (informational)
         run: npm run deadcode
