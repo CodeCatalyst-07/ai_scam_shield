@@ -54,6 +54,19 @@ body {
   padding: 0;
 }
 
+html[lang="hi"],
+html[lang="hi"] body,
+html[lang="mr"],
+html[lang="mr"] body {
+  line-height: 1.7;
+}
+
+html[data-simple-mode="true"],
+html[data-simple-mode="true"] body {
+  font-size: 20px;
+  line-height: 1.7;
+}
+
 h1,
 h2,
 h3,

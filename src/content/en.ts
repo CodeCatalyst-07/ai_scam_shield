@@ -1,174 +1,6 @@
-import type { InputKind, RiskLevel, ScamType, UserAction } from "@/core/types";
+import type { Copy } from "./types";
 
-export type KindChoice = "auto" | InputKind;
-
-export interface ExamplePrompt {
-  readonly id: string;
-  readonly label: string;
-  readonly kind: InputKind;
-  readonly senderHint?: string;
-  readonly text: string;
-}
-
-export interface Copy {
-  readonly header: {
-    readonly wordmark: string;
-    readonly tagline: string;
-    readonly howItWorksLink: string;
-    readonly privacyLink: string;
-  };
-  readonly hero: {
-    readonly heading: string;
-    readonly lead: string;
-  };
-  readonly form: {
-    readonly textLabel: string;
-    readonly textHint: string;
-    readonly textPlaceholder: string;
-    readonly clearButton: string;
-    readonly counterFormat: string;
-    readonly nearLimitNote: string;
-    readonly overLimitError: string;
-    readonly emptyError: string;
-    readonly kindLabel: string;
-    readonly kindOptions: readonly { readonly value: KindChoice; readonly label: string }[];
-    readonly senderLabel: string;
-    readonly senderPlaceholder: string;
-    readonly senderHint: string;
-    readonly submitButton: string;
-    readonly submittingButton: string;
-  };
-  readonly examples: {
-    readonly heading: string;
-    readonly intro: string;
-    readonly items: readonly ExamplePrompt[];
-  };
-  readonly howItWorks: {
-    readonly heading: string;
-    readonly steps: readonly {
-      readonly title: string;
-      readonly body: string;
-    }[];
-  };
-  readonly loading: {
-    readonly heading: string;
-    readonly body: string;
-    readonly cancelButton: string;
-  };
-  readonly verdict: {
-    readonly regionLabel: string;
-    readonly criticalPill: string;
-    readonly levelSubtitles: Record<RiskLevel, string>;
-    readonly confidenceLabel: string;
-    readonly confidenceNames: Record<"low" | "medium" | "high", string>;
-    readonly scamTypeLabels: Readonly<Record<ScamType, string>>;
-    readonly categoryPrefix: string;
-    readonly degradedBannerTitle: string;
-    readonly degradedMessages: {
-      readonly model_unavailable: string;
-      readonly reputation_unavailable: string;
-      readonly translation_unavailable: string;
-    };
-  };
-  readonly actions: {
-    readonly heading: string;
-    readonly startHereBadge: string;
-    readonly situationLegend: string;
-    readonly situationOptions: readonly { readonly value: UserAction; readonly label: string }[];
-    readonly liveUpdatedAnnouncement: string;
-    readonly callLabelPrefix: string;
-    readonly openLabelPrefix: string;
-    readonly officialWarningNote: string;
-  };
-  readonly yourMessage: {
-    readonly heading: string;
-    readonly legend: string;
-    readonly noHighlightsNote: string;
-    readonly flagPrefix: string;
-    readonly editAgainButton: string;
-    readonly checkAnotherButton: string;
-  };
-  readonly why: {
-    readonly heading: string;
-    readonly aiHeading: string;
-    readonly aiUnavailableNote: string;
-    readonly noFindingsNote: string;
-    readonly showAllLabel: string;
-    readonly hideAllLabel: string;
-    readonly quotedLabel: string;
-    readonly calmingHeading: string;
-    readonly whatWouldChangeHeading: string;
-    readonly missingInfoHeading: string;
-  };
-  readonly tacticMeter: {
-    readonly heading: string;
-    readonly intro: string;
-    readonly labels: {
-      readonly urgency: string;
-      readonly fear: string;
-      readonly authority: string;
-      readonly reward: string;
-      readonly secrecy: string;
-      readonly payment: string;
-    };
-    readonly descriptions: {
-      readonly urgency: string;
-      readonly fear: string;
-      readonly authority: string;
-      readonly reward: string;
-      readonly secrecy: string;
-      readonly payment: string;
-    };
-    readonly levels: {
-      readonly none: string;
-      readonly some: string;
-      readonly strong: string;
-    };
-  };
-  readonly linksChecked: {
-    readonly heading: string;
-    readonly subtitle: string;
-    readonly emptyNote: string;
-    readonly googleAttribution: string;
-    readonly listedBadge: string;
-    readonly notListedBadge: string;
-    readonly notListedCaveat: string;
-    readonly unknownBadge: string;
-    readonly disclaimer: string;
-  };
-  readonly shareReport: {
-    readonly heading: string;
-    readonly intro: string;
-    readonly copySummaryButton: string;
-    readonly copyFamilyButton: string;
-    readonly copiedSummaryConfirmation: string;
-    readonly copiedFamilyConfirmation: string;
-    readonly fallbackIntro: string;
-    readonly fallbackLabel: string;
-    readonly hideFallbackButton: string;
-  };
-  readonly errorState: {
-    readonly heading: string;
-    readonly retryButton: string;
-    readonly editButton: string;
-    readonly messages: {
-      readonly validation: string;
-      readonly tooLong: string;
-      readonly rateLimit: string;
-      readonly forbidden: string;
-      readonly server: string;
-      readonly network: string;
-      readonly aborted: string;
-    };
-  };
-  readonly footer: {
-    readonly guidanceLine: string;
-    readonly privacyLine: string;
-    readonly aboutSummary: string;
-    readonly aboutPoints: readonly string[];
-    readonly sourceCodeLabel: string;
-  };
-}
+export type { Copy, ExamplePrompt, KindChoice, UiLanguage, ViewMode } from "./types";
 
 export const enCopy: Copy = {
   header: {
@@ -176,6 +8,13 @@ export const enCopy: Copy = {
     tagline: "Calm scam checks and clear next steps",
     howItWorksLink: "How it works",
     privacyLink: "Privacy",
+    languageLabel: "Language",
+    simpleViewLabel: "Simple view",
+    languageNames: {
+      en: "English",
+      hi: "हिन्दी",
+      mr: "मराठी",
+    },
   },
   hero: {
     heading: "Got a suspicious message, link or email?",
@@ -184,13 +23,15 @@ export const enCopy: Copy = {
   form: {
     textLabel: "Paste the message, link or email",
     textHint: "You can paste an SMS, WhatsApp text, email or website address.",
-    textPlaceholder: "Example: Your bank account will be closed today unless you update KYC at...",
+    textPlaceholder:
+      "Example: Your bank account will be closed today unless you update KYC at...",
     clearButton: "Clear",
     counterFormat: "{count} / {max} characters",
     nearLimitNote: "Almost at the character limit.",
     overLimitError: "This text is over the {max}-character limit. Shorten it before checking.",
     emptyError: "Paste a message, link or email first before checking.",
     kindLabel: "What kind of item is this?",
+    detectedLabel: "Detected format:",
     kindOptions: [
       { value: "auto", label: "Auto-detect" },
       { value: "message", label: "Text / SMS" },
@@ -261,12 +102,16 @@ export const enCopy: Copy = {
   verdict: {
     regionLabel: "Check result",
     criticalPill: "High risk alert",
+    levelTitles: {
+      low: "Low concern",
+      caution: "Be careful",
+      likely: "Likely a scam",
+      critical: "Almost certainly a scam",
+    },
     levelSubtitles: {
       low: "We did not see major scam indicators here, though staying careful is always wise.",
-      caution:
-        "Some details look unusual or rushed. Verify independently before replying or clicking.",
-      likely:
-        "Several strong scam patterns appeared here. Pause and check using official channels.",
+      caution: "Some details look unusual or rushed. Verify independently before replying or clicking.",
+      likely: "Several strong scam patterns appeared here. Pause and check using official channels.",
       critical:
         "Critical warning signs found. Do not pay, share codes or tap links in this message.",
     },
@@ -295,6 +140,21 @@ export const enCopy: Copy = {
       utility_challan: "Fake electricity, challan or bill disconnect",
       unknown: "General message pattern",
     },
+    familyNames: {
+      URG: "Time pressure",
+      FEAR: "Fear or threat",
+      AUTH: "Claimed authority",
+      RWD: "Prize or gain",
+      SECR: "Secrecy",
+      PAY: "Payment request",
+      CRED: "Code or ID request",
+      ACT: "Urgent action",
+      CHAN: "Unusual channel",
+      INJ: "Prompt manipulation",
+      NEG: "Calming indicator",
+      URL: "Link check",
+      EMAIL: "Email header check",
+    },
     categoryPrefix: "Pattern type:",
     degradedBannerTitle: "Checking with offline rules only for part of this request",
     degradedMessages: {
@@ -305,10 +165,25 @@ export const enCopy: Copy = {
       translation_unavailable:
         "Translation is temporarily unavailable. Results are shown in English.",
     },
+    readAloudButton: "Read aloud",
+    stopAloudButton: "Stop",
   },
   actions: {
     heading: "What to do right now",
+    headlineByLevel: {
+      low: "No strong warning signs found—here is how to stay cautious",
+      caution: "Pause and verify before taking action",
+      likely: "Pause and do not share details or money",
+      critical: "Strong scam indicators detected—act carefully using these steps",
+    },
+    headlineSimpleByLevel: {
+      low: "Be careful",
+      caution: "Stop and check first",
+      likely: "Pause before acting",
+      critical: "Do this right away",
+    },
     startHereBadge: "Start here",
+    simpleFirstBadge: "Do this first",
     situationLegend: "Have you already done any of these?",
     situationOptions: [
       { value: "nothing_yet", label: "Nothing yet" },
@@ -321,6 +196,18 @@ export const enCopy: Copy = {
       { value: "on_call_now", label: "On a call now" },
     ],
     liveUpdatedAnnouncement: "Action steps updated for your current situation.",
+    reassuranceByAction: {
+      shared_otp:
+        "Stay calm—acting fast helps protect your account. Follow these steps one by one right now.",
+      shared_card_or_pin:
+        "Stay calm—freezing your card or UPI right away is the most effective step you can take.",
+      paid_money:
+        "You are not alone—many people are targeted by these tactics. Focus on the steps below to alert your bank and authorities.",
+      installed_app:
+        "Stay calm—disconnecting from the internet and removing the app stops remote access.",
+      on_call_now:
+        "You are in control—hang up right away. No legitimate caller can punish you for ending a call to verify.",
+    },
     callLabelPrefix: "Call",
     openLabelPrefix: "Open official site",
     officialWarningNote:
@@ -328,6 +215,7 @@ export const enCopy: Copy = {
   },
   yourMessage: {
     heading: "What we checked",
+    simpleToggleSummary: "Show the message with warning signs marked",
     legend: "Highlighted phrases match the warning cards shown alongside.",
     noHighlightsNote: "No specific phrases were highlighted inside this message text.",
     flagPrefix: "Warning {n}:",
@@ -337,11 +225,17 @@ export const enCopy: Copy = {
   why: {
     heading: "Why we flagged this",
     aiHeading: "Plain-language explanation",
+    machineTranslatedBadge: "Machine-translated",
+    showOriginalEnglishLabel: "Show original English",
+    translatingNotice: "Translating the explanation...",
+    translationErrorNotice:
+      "Translation could not be loaded. Showing the original English explanation.",
     aiUnavailableNote: "Built-in rules completed the check cleanly without the AI summary.",
     noFindingsNote: "Our deterministic rules did not spot known scam warning signs in this text.",
     showAllLabel: "Show all ({count})",
     hideAllLabel: "Show fewer",
     quotedLabel: "Matched text",
+    showQuotesLabel: "Show matched phrase",
     calmingHeading: "Signs that point the other way",
     whatWouldChangeHeading: "What could change this assessment",
     missingInfoHeading: "Details that could not be checked from text alone",
@@ -373,6 +267,7 @@ export const enCopy: Copy = {
   },
   linksChecked: {
     heading: "Links checked",
+    simpleToggleSummary: "Show links checked ({count})",
     subtitle: "Web addresses below are locked so they cannot open by mistake.",
     emptyNote: "No web links were found inside what you pasted.",
     googleAttribution: "Advisory provided by Google",
@@ -388,6 +283,8 @@ export const enCopy: Copy = {
     heading: "Report or warn someone",
     intro:
       "Create a complaint summary with OTPs, UPI IDs and phone numbers masked, or copy a calm note for a relative.",
+    englishSummaryNote:
+      "The complaint summary stays in English so it works on cybercrime.gov.in and bank forms.",
     copySummaryButton: "Copy report summary",
     copyFamilyButton: "Copy message for family",
     copiedSummaryConfirmation: "Masked report summary copied to clipboard.",
@@ -415,14 +312,17 @@ export const enCopy: Copy = {
     guidanceLine: "This is guidance, not a guarantee.",
     privacyLine:
       "Phone numbers, OTPs, account numbers and UPI handles are masked before external model checks and never stored on our servers.",
+    devicePrefsNote: "Only your language and display choices are remembered on your device.",
     aboutSummary: "About how your data is handled",
     aboutPoints: [
       "What you paste stays only in your browser tab memory and is cleared when you leave or clear the box.",
+      "Only your language and display choices are remembered on your device.",
       "Deterministic scam rules and OTP or phone redaction run locally before any AI explanation call.",
-      "Only redacted text and extracted website links are checked through external APIs when enabled.",
+      "Only redacted text and extracted website links are checked through external APIs; AI explanations are translated via Gemini without raw user input.",
       "Server logs keep only rule IDs, status codes and timings, never your raw message text.",
     ],
     sourceCodeLabel: "Source code on GitHub",
+    translationReviewNote: "Hindi and Marathi translations are machine-drafted and awaiting native review.",
   },
 };
 
