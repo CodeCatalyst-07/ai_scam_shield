@@ -40,6 +40,58 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    files: ["src/providers/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["next", "next/*", "react", "react/*", "react-dom", "react-dom/*"],
+              message: "src/providers must not depend on next or react.",
+            },
+            {
+              group: ["@/services", "@/services/*", "../services*", "../../services*"],
+              message: "src/providers must not import from src/services.",
+            },
+            {
+              group: ["@/app", "@/app/*", "../app*", "../../app*"],
+              message: "src/providers must not import from src/app.",
+            },
+            {
+              group: ["@/components", "@/components/*", "../components*", "../../components*"],
+              message: "src/providers must not import from src/components.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/services/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["next", "next/*", "react", "react/*", "react-dom", "react-dom/*"],
+              message: "src/services must not depend on next or react.",
+            },
+            {
+              group: ["@/app", "@/app/*", "../app*", "../../app*"],
+              message: "src/services must not import from src/app.",
+            },
+            {
+              group: ["@/components", "@/components/*", "../components*", "../../components*"],
+              message: "src/services must not import from src/components.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["src/components/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
