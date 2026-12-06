@@ -2,10 +2,12 @@
 
 import type { RefObject } from "react";
 import type { AnalyzeResponse, DegradedReason } from "@/contracts/analyzeResponse";
-import type { Copy } from "@/content/en";
+import type { Copy, UiLanguage, ViewMode } from "@/content/types";
 import type { RiskLevel } from "@/core/types";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { AlertOctagonIcon, AlertTriangleIcon, InfoCircleIcon } from "@/components/ui/Icons";
+import { useReadAloud } from "./useReadAloud";
 
 export interface DegradedBannerProps {
   copy: Copy;
@@ -35,6 +37,9 @@ export interface VerdictCardProps {
   analysis: AnalyzeResponse["analysis"];
   headingRef: RefObject<HTMLHeadingElement | null>;
   degraded?: readonly DegradedReason[];
+  language?: UiLanguage;
+  mode?: ViewMode;
+  speechText?: string;
 }
 
 const CONTAINER_CLASSES: Record<RiskLevel, string> = {
@@ -54,8 +59,22 @@ function RiskIcon({ level }: { level: RiskLevel }) {
   return <AlertOctagonIcon className="h-7 w-7 shrink-0" />;
 }
 
-export function VerdictCard({ copy, analysis, headingRef, degraded = [] }: VerdictCardProps) {
-  const { level, label, confidence, scamType } = analysis;
+export function VerdictCard({
+  copy,
+  analysis,
+  headingRef,
+  degraded = [],
+  language = "en",
+  mode = "standard",
+  speechText = "",
+}: VerdictCardProps) {
+  const { level, confidence, scamType } = analysis;
+  const title = copy.verdict.levelTitles[level] ?? analysis.label;
+  const subtitle = copy.verdict.levelSubtitles[level];
+  const readAloud = useReadAloud({
+    language,
+    speechText: speechText || `${title}. ${subtitle}`,
+  });
 
   return (
     <section aria-labelledby="verdict-heading" className="space-y-3">
@@ -83,13 +102,23 @@ export function VerdictCard({ copy, analysis, headingRef, degraded = [] }: Verdi
                 tabIndex={-1}
                 className="text-[clamp(1.6rem,2.5vw,2.1rem)] font-bold text-text focus:outline-none"
               >
-                {label}
+                {title}
               </h1>
-              <p className="max-w-[65ch] text-[1.02rem] font-medium text-text">
-                {copy.verdict.levelSubtitles[level]}
-              </p>
+              <p className="max-w-[65ch] text-[1.02rem] font-medium text-text">{subtitle}</p>
             </div>
           </div>
+
+          {readAloud.supported && (
+            <Button
+              variant="secondary"
+              size={mode === "simple" ? "lg" : "md"}
+              aria-pressed={readAloud.speaking}
+              onClick={readAloud.toggle}
+              className="shrink-0"
+            >
+              {readAloud.speaking ? copy.verdict.stopAloudButton : copy.verdict.readAloudButton}
+            </Button>
+          )}
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">

@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalyzeResponse } from "@/contracts/analyzeResponse";
-import type { KindChoice, ExamplePrompt } from "@/content/en";
-import type { UserAction } from "@/core/types";
+import type { ExamplePrompt, KindChoice, UiLanguage } from "@/content/types";
+import type { InputKind, UserAction } from "@/core/types";
 import type { AnalyzeClientErrorCode } from "@/lib/analyzeClient";
 import { detectKind } from "./detectKind";
 
@@ -14,30 +14,51 @@ export interface AnalyzerErrorState {
   readonly retryAfterSeconds?: number;
 }
 
+export interface TranslationCacheEntry {
+  readonly translated: AnalyzeResponse["translated"];
+  readonly degraded: boolean;
+}
+
 export interface UseAnalyzerOptions {
   readonly maxInputChars: number;
+  readonly language?: UiLanguage;
   readonly timeoutMs?: number;
 }
 
 const DEFAULT_TIMEOUT_MS = 25_000;
 
-export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: UseAnalyzerOptions) {
+export function useAnalyzer({
+  maxInputChars,
+  language = "en",
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+}: UseAnalyzerOptions) {
   const [text, setTextState] = useState("");
   const [kindChoice, setKindChoice] = useState<KindChoice>("auto");
   const [senderHint, setSenderHint] = useState("");
   const [status, setStatus] = useState<AnalyzerStatus>("idle");
   const [response, setResponse] = useState<AnalyzeResponse | null>(null);
   const [checkedText, setCheckedText] = useState("");
+  const [checkedKind, setCheckedKind] = useState<InputKind>("message");
+  const [checkedSenderHint, setCheckedSenderHint] = useState("");
   const [error, setError] = useState<AnalyzerErrorState | null>(null);
   const [validationError, setValidationError] = useState<"empty" | "too_long" | null>(null);
   const [selectedAction, setSelectedAction] = useState<UserAction>("nothing_yet");
+  const [translationCache, setTranslationCache] = useState<
+    Partial<Record<UiLanguage, TranslationCacheEntry>>
+  >({});
+  const [translationErrorLang, setTranslationErrorLang] = useState<UiLanguage | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const translateAbortRef = useRef<AbortController | null>(null);
 
   const abortActive = useCallback(() => {
     if (abortRef.current) {
       abortRef.current.abort();
       abortRef.current = null;
+    }
+    if (translateAbortRef.current) {
+      translateAbortRef.current.abort();
+      translateAbortRef.current = null;
     }
   }, []);
 
@@ -46,6 +67,67 @@ export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: U
       abortActive();
     };
   }, [abortActive]);
+
+  // Fetch and merge ONLY `translated` when switching to a new language after results arrive.
+  useEffect(() => {
+    if (
+      status !== "success" ||
+      !response ||
+      response.modelSummary === null ||
+      language === "en" ||
+      translationCache[language] ||
+      translationErrorLang === language
+    ) {
+      return;
+    }
+
+    if (translateAbortRef.current) {
+      translateAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    translateAbortRef.current = controller;
+
+    void (async () => {
+      const { checkText } = await import("@/lib/analyzeClient");
+      const result = await checkText(
+        {
+          kind: checkedKind,
+          text: checkedText,
+          ...(checkedSenderHint ? { senderHint: checkedSenderHint } : {}),
+          language,
+        },
+        { signal: controller.signal },
+      );
+
+      if (controller.signal.aborted) return;
+
+      if (result.ok) {
+        setTranslationErrorLang(null);
+        setTranslationCache((prev) => ({
+          ...prev,
+          [language]: {
+            translated: result.data.translated,
+            degraded: result.data.meta.degraded.includes("translation_unavailable"),
+          },
+        }));
+      } else {
+        setTranslationErrorLang(language);
+      }
+    })();
+
+    return () => {
+      controller.abort();
+    };
+  }, [
+    checkedKind,
+    checkedSenderHint,
+    checkedText,
+    language,
+    response,
+    status,
+    translationCache,
+    translationErrorLang,
+  ]);
 
   const setText = useCallback(
     (next: string) => {
@@ -68,7 +150,10 @@ export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: U
     setError(null);
     setResponse(null);
     setCheckedText("");
+    setCheckedSenderHint("");
     setSelectedAction("nothing_yet");
+    setTranslationCache({});
+    setTranslationErrorLang(null);
     setStatus("idle");
   }, [abortActive]);
 
@@ -104,6 +189,8 @@ export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: U
     setError(null);
     setStatus("loading");
     setSelectedAction("nothing_yet");
+    setTranslationCache({});
+    setTranslationErrorLang(null);
 
     const resolvedKind = kindChoice === "auto" ? detectKind(text) : kindChoice;
     const trimmedSender = senderHint.trim();
@@ -115,7 +202,7 @@ export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: U
         kind: resolvedKind,
         text,
         ...(trimmedSender ? { senderHint: trimmedSender } : {}),
-        language: "en",
+        language,
       },
       { signal: controller.signal },
     );
@@ -125,7 +212,6 @@ export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: U
       abortRef.current = null;
     }
 
-    // Ignore stale response if the user cancelled or started a new request.
     if (controller.signal.aborted && !result.ok && result.code === "aborted") {
       setError({ code: "aborted" });
       setStatus("error");
@@ -134,7 +220,17 @@ export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: U
 
     if (result.ok) {
       setCheckedText(text);
+      setCheckedKind(resolvedKind);
+      setCheckedSenderHint(trimmedSender);
       setResponse(result.data);
+      if (language !== "en") {
+        setTranslationCache({
+          [language]: {
+            translated: result.data.translated,
+            degraded: result.data.meta.degraded.includes("translation_unavailable"),
+          },
+        });
+      }
       setError(null);
       setStatus("success");
       return "ok";
@@ -148,7 +244,7 @@ export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: U
     });
     setStatus("error");
     return "error";
-  }, [abortActive, kindChoice, maxInputChars, senderHint, text, timeoutMs]);
+  }, [abortActive, kindChoice, language, maxInputChars, senderHint, text, timeoutMs]);
 
   const cancel = useCallback(() => {
     abortActive();
@@ -165,6 +261,18 @@ export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: U
     clearAll();
   }, [clearAll]);
 
+  const cachedEntry = language === "en" ? undefined : translationCache[language];
+  const activeTranslated = cachedEntry?.translated ?? null;
+  const activeTranslationDegraded = Boolean(cachedEntry?.degraded);
+  const translationError = language !== "en" && translationErrorLang === language;
+  const isTranslating =
+    status === "success" &&
+    response !== null &&
+    response.modelSummary !== null &&
+    language !== "en" &&
+    !cachedEntry &&
+    !translationError;
+
   return {
     text,
     kindChoice,
@@ -175,6 +283,10 @@ export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: U
     error,
     validationError,
     selectedAction,
+    activeTranslated,
+    activeTranslationDegraded,
+    isTranslating,
+    translationError,
     setText,
     setKindChoice,
     setSenderHint,

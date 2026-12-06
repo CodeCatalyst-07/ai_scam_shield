@@ -1,4 +1,4 @@
-import type { Copy } from "@/content/en";
+import type { Copy } from "@/content/types";
 
 const REPO_URL = "https://github.com/CodeCatalyst-07/ai_scam_shield.git";
 
@@ -12,6 +12,7 @@ export function Footer({ copy }: { copy: Copy }) {
         <div className="space-y-1">
           <p className="font-semibold text-text">{copy.footer.guidanceLine}</p>
           <p>{copy.footer.privacyLine}</p>
+          <p>{copy.footer.devicePrefsNote}</p>
         </div>
 
         <details className="rounded-[var(--radius-control)] border border-border bg-bg px-4 py-3">
@@ -23,6 +24,9 @@ export function Footer({ copy }: { copy: Copy }) {
               <li key={point}>{point}</li>
             ))}
           </ul>
+          <p className="mt-2 text-[0.86rem] text-text-secondary">
+            {copy.footer.translationReviewNote}
+          </p>
         </details>
 
         <p className="text-[0.88rem]">

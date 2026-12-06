@@ -1,6 +1,7 @@
 "use client";
 
-import type { Copy } from "@/content/en";
+import { pickLocalized } from "@/content/loader";
+import type { Copy, LocalizedNotes, LocalizedSteps, ViewMode } from "@/content/types";
 import { buildActionPlan } from "@/core/advice/plan";
 import type { RiskLevel, ScamType, UserAction } from "@/core/types";
 import { Badge } from "@/components/ui/Badge";
@@ -14,8 +15,10 @@ export interface ActionPanelProps {
   scamType: ScamType;
   selectedAction: UserAction;
   onSelectAction: (action: UserAction) => void;
-  mode?: "standard" | "simple";
+  mode?: ViewMode;
   hasBankBrand?: boolean;
+  localizedSteps?: LocalizedSteps | undefined;
+  channelNames?: LocalizedNotes["channelNames"] | undefined;
 }
 
 export function ActionPanel({
@@ -26,6 +29,8 @@ export function ActionPanel({
   onSelectAction,
   mode = "standard",
   hasBankBrand = false,
+  localizedSteps,
+  channelNames,
 }: ActionPanelProps) {
   const plan = buildActionPlan({
     level,
@@ -35,6 +40,13 @@ export function ActionPanel({
     hasBankBrand,
   });
 
+  const headline =
+    mode === "simple"
+      ? copy.actions.headlineSimpleByLevel[level]
+      : copy.actions.headlineByLevel[level];
+
+  const reassurance = copy.actions.reassuranceByAction[selectedAction];
+
   const selectedLabel =
     copy.actions.situationOptions.find((opt) => opt.value === selectedAction)?.label ??
     selectedAction;
@@ -43,7 +55,7 @@ export function ActionPanel({
     <Card className="space-y-5">
       <div className="space-y-1.5">
         <h2 className="text-[1.3rem] font-bold text-text">{copy.actions.heading}</h2>
-        <p className="text-[0.98rem] font-medium text-text-secondary">{plan.headline}</p>
+        <p className="text-[0.98rem] font-medium text-text-secondary">{headline}</p>
       </div>
 
       <fieldset className="m-0 border-0 p-0 space-y-2.5">
@@ -69,22 +81,32 @@ export function ActionPanel({
           : ""}
       </div>
 
-      {plan.reassurance && (
+      {reassurance && (
         <div className="rounded-[var(--radius-control)] border border-border bg-surface-muted px-4 py-3 text-[0.95rem] font-medium text-text">
-          {plan.reassurance}
+          {reassurance}
         </div>
       )}
 
       <ol className="space-y-3 list-none p-0 m-0">
         {plan.steps.map((step) => {
           const isFirst = step.order === 1;
+          const localized = pickLocalized(localizedSteps, step.stepId, {
+            standard: step.text,
+            simple: step.text,
+          });
+          const stepText =
+            mode === "simple" ? localized.value.simple : localized.value.standard;
+
+          const resolvedChannelName =
+            step.channel && channelNames
+              ? pickLocalized(channelNames, step.channel.id, step.channel.name).value
+              : step.channel?.name;
+
           return (
             <li
               key={step.stepId}
               className={`flex items-start gap-3.5 rounded-[var(--radius-control)] border p-3.5 sm:p-4 ${
-                isFirst
-                  ? "border-primary bg-surface shadow-xs"
-                  : "border-border bg-bg"
+                isFirst ? "border-primary bg-surface shadow-xs" : "border-border bg-bg"
               }`}
             >
               <span
@@ -97,25 +119,30 @@ export function ActionPanel({
                 {isFirst && (
                   <div>
                     <Badge tone="neutral" className="border-primary/40 text-primary">
-                      {copy.actions.startHereBadge}
+                      {mode === "simple"
+                        ? copy.actions.simpleFirstBadge
+                        : copy.actions.startHereBadge}
                     </Badge>
                   </div>
                 )}
                 <p
+                  lang={localized.isFallbackEn ? "en" : undefined}
                   className={
                     isFirst
-                      ? "text-[1.06rem] font-semibold text-text leading-[1.5]"
-                      : "text-[0.98rem] font-medium text-text leading-[1.5]"
+                      ? "text-[1.06rem] font-semibold text-text leading-[1.55]"
+                      : "text-[0.98rem] font-medium text-text leading-[1.55]"
                   }
                 >
-                  {step.text}
+                  {stepText}
                 </p>
                 {step.channel && (
                   <div className="flex flex-wrap items-center gap-2.5 text-[0.9rem]">
                     {step.channel.phone && (
                       <a
                         href={`tel:${step.channel.phone.replace(/\s+/g, "")}`}
-                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-[var(--radius-pill)] border border-control-border bg-surface px-3.5 py-1.5 font-semibold text-primary hover:bg-surface-muted no-underline"
+                        className={`inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-control-border bg-surface px-4 py-2 font-semibold text-primary hover:bg-surface-muted no-underline ${
+                          mode === "simple" ? "min-h-[56px]" : "min-h-[44px]"
+                        }`}
                       >
                         <PhoneIcon />
                         <span>
@@ -128,11 +155,13 @@ export function ActionPanel({
                         href={step.channel.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-[var(--radius-pill)] border border-control-border bg-surface px-3.5 py-1.5 font-semibold text-primary hover:bg-surface-muted no-underline"
+                        className={`inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-control-border bg-surface px-4 py-2 font-semibold text-primary hover:bg-surface-muted no-underline ${
+                          mode === "simple" ? "min-h-[56px]" : "min-h-[44px]"
+                        }`}
                       >
                         <ExternalLinkIcon />
                         <span>
-                          {copy.actions.openLabelPrefix}: {step.channel.name}
+                          {copy.actions.openLabelPrefix}: {resolvedChannelName}
                         </span>
                       </a>
                     )}

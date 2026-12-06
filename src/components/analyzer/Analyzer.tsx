@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
-import { getCopy } from "@/content/en";
+import { enCopy } from "@/content/en";
+import type { Copy, UiLanguage, ViewMode } from "@/content/types";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AlertTriangleIcon } from "@/components/ui/Icons";
@@ -16,10 +17,12 @@ const LazyResultsView = dynamic(() => import("./ResultsView"), {
 
 export interface AnalyzerProps {
   maxInputChars?: number;
-  mode?: "standard" | "simple";
+  mode?: ViewMode;
+  language?: UiLanguage;
+  copy?: Copy;
 }
 
-function resolveErrorMessage(copy: ReturnType<typeof getCopy>, error: AnalyzerErrorState): string {
+function resolveErrorMessage(copy: Copy, error: AnalyzerErrorState): string {
   switch (error.code) {
     case "validation":
       return copy.errorState.messages.validation;
@@ -42,9 +45,13 @@ function resolveErrorMessage(copy: ReturnType<typeof getCopy>, error: AnalyzerEr
   }
 }
 
-export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerProps) {
-  const copy = getCopy();
-  const state = useAnalyzer({ maxInputChars });
+export function Analyzer({
+  maxInputChars = 5000,
+  mode = "standard",
+  language = "en",
+  copy = enCopy,
+}: AnalyzerProps) {
+  const state = useAnalyzer({ maxInputChars, language });
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const loadingRef = useRef<HTMLDivElement | null>(null);
@@ -98,14 +105,21 @@ export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerPr
     focusTextarea();
   }
 
+  const buttonSize = mode === "simple" ? "lg" : "md";
+
   if (state.status === "success" && state.response) {
     return (
       <LazyResultsView
         copy={copy}
+        language={language}
         response={state.response}
         checkedText={state.checkedText}
         selectedAction={state.selectedAction}
         mode={mode}
+        activeTranslated={state.activeTranslated}
+        activeTranslationDegraded={state.activeTranslationDegraded}
+        isTranslating={state.isTranslating}
+        translationError={state.translationError}
         verdictHeadingRef={verdictHeadingRef}
         onSelectAction={state.setSelectedAction}
         onEditAgain={handleEditAgain}
@@ -137,10 +151,10 @@ export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerPr
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Button variant="primary" size="md" onClick={handleSubmit}>
+            <Button variant="primary" size={buttonSize} onClick={handleSubmit}>
               {copy.errorState.retryButton}
             </Button>
-            <Button variant="secondary" size="md" onClick={handleEditAgain}>
+            <Button variant="secondary" size={buttonSize} onClick={handleEditAgain}>
               {copy.errorState.editButton}
             </Button>
           </div>
@@ -164,6 +178,7 @@ export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerPr
         senderHint={state.senderHint}
         maxInputChars={maxInputChars}
         isLoading={state.status === "loading"}
+        mode={mode}
         validationError={state.validationError}
         textareaRef={textareaRef}
         onTextChange={state.setText}

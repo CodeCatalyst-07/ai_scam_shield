@@ -1,7 +1,7 @@
 "use client";
 
 import type { AnalyzeResponse } from "@/contracts/analyzeResponse";
-import type { Copy } from "@/content/en";
+import type { Copy, ViewMode } from "@/content/types";
 import type { TacticLevel } from "@/core/types";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -9,9 +9,17 @@ import { Card } from "@/components/ui/Card";
 export interface TacticMeterProps {
   copy: Copy;
   tacticMeter: AnalyzeResponse["analysis"]["tacticMeter"];
+  mode?: ViewMode;
 }
 
-const TACTIC_KEYS = ["urgency", "fear", "authority", "reward", "secrecy", "payment"] as const;
+const TACTIC_KEYS = [
+  "urgency",
+  "fear",
+  "authority",
+  "reward",
+  "secrecy",
+  "payment",
+] as const;
 
 const ACTIVE_BARS: Record<TacticLevel, number> = {
   none: 0,
@@ -31,7 +39,11 @@ const BAR_ACTIVE_COLOR: Record<TacticLevel, string> = {
   strong: "bg-risk-likely-text",
 };
 
-export function TacticMeter({ copy, tacticMeter }: TacticMeterProps) {
+export function TacticMeter({ copy, tacticMeter, mode = "standard" }: TacticMeterProps) {
+  if (mode === "simple") {
+    return null;
+  }
+
   return (
     <Card className="space-y-4">
       <div className="space-y-1">
@@ -58,7 +70,8 @@ export function TacticMeter({ copy, tacticMeter }: TacticMeterProps) {
                     {[1, 2, 3].map((slot) => (
                       <span
                         key={slot}
-                        className={`h-2.5 w-6 rounded-full ${
+                        data-active={slot <= filledBars ? "true" : "false"}
+                        className={`h-2.5 w-6 rounded-full meter-bar ${
                           slot <= filledBars ? BAR_ACTIVE_COLOR[item.level] : "bg-border"
                         }`}
                       />

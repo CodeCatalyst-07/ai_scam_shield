@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Analyzer } from "@/components/analyzer/Analyzer";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
-import { getCopy } from "@/content/en";
+import { AppShell } from "@/components/layout/AppShell";
 
 export const metadata: Metadata = {
   title: "AI Scam Shield: check a suspicious message, link or email",
@@ -21,19 +18,5 @@ export const viewport: Viewport = {
 };
 
 export default function HomePage() {
-  const copy = getCopy();
-
-  return (
-    <div className="min-h-screen flex flex-col">
-      <Header copy={copy} />
-      <main
-        id="main"
-        tabIndex={-1}
-        className="flex-1 mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-6 sm:py-10 focus:outline-none"
-      >
-        <Analyzer maxInputChars={5000} />
-      </main>
-      <Footer copy={copy} />
-    </div>
-  );
+  return <AppShell maxInputChars={5000} />;
 }

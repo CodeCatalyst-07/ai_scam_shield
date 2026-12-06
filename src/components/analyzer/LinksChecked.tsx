@@ -1,20 +1,22 @@
 "use client";
 
 import type { AnalyzeResponse } from "@/contracts/analyzeResponse";
-import type { Copy } from "@/content/en";
+import type { Copy, ViewMode } from "@/content/types";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 
 export interface LinksCheckedProps {
   copy: Copy;
   linksChecked: AnalyzeResponse["linksChecked"];
+  mode?: ViewMode;
 }
 
-export function LinksChecked({ copy, linksChecked }: LinksCheckedProps) {
+export function LinksChecked({ copy, linksChecked, mode = "standard" }: LinksCheckedProps) {
   const hasGoogleAttribution = linksChecked.some((link) => link.googleDerived);
+  const hasListedLink = linksChecked.some((link) => link.verdict === "listed");
 
-  return (
-    <Card className="space-y-4">
+  const content = (
+    <div className="space-y-4">
       <div className="space-y-1">
         <h2 className="text-[1.2rem] font-bold text-text">{copy.linksChecked.heading}</h2>
         <p className="text-[0.9rem] text-text-secondary">{copy.linksChecked.subtitle}</p>
@@ -61,12 +63,30 @@ export function LinksChecked({ copy, linksChecked }: LinksCheckedProps) {
       )}
 
       {hasGoogleAttribution && (
-        <p className="text-[0.86rem] font-semibold text-text-secondary">
+        <p lang="en" className="text-[0.86rem] font-semibold text-text-secondary">
           {copy.linksChecked.googleAttribution}
         </p>
       )}
 
       <p className="text-[0.86rem] text-text-secondary">{copy.linksChecked.disclaimer}</p>
-    </Card>
+    </div>
   );
+
+  if (mode === "simple") {
+    return (
+      <Card>
+        <details open={hasListedLink}>
+          <summary className="cursor-pointer font-semibold text-primary min-h-[44px] flex items-center">
+            {copy.linksChecked.simpleToggleSummary.replace(
+              "{count}",
+              String(linksChecked.length),
+            )}
+          </summary>
+          <div className="mt-4">{content}</div>
+        </details>
+      </Card>
+    );
+  }
+
+  return <Card>{content}</Card>;
 }

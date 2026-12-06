@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type FormEvent, type RefObject } from "react";
-import type { Copy, ExamplePrompt, KindChoice } from "@/content/en";
+import type { Copy, ExamplePrompt, KindChoice, ViewMode } from "@/content/types";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
@@ -15,6 +15,7 @@ export interface AnalyzerFormProps {
   senderHint: string;
   maxInputChars: number;
   isLoading: boolean;
+  mode?: ViewMode;
   validationError: "empty" | "too_long" | null;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   onTextChange: (value: string) => void;
@@ -32,6 +33,7 @@ export function AnalyzerForm({
   senderHint,
   maxInputChars,
   isLoading,
+  mode = "standard",
   validationError,
   textareaRef,
   onTextChange,
@@ -97,7 +99,7 @@ export function AnalyzerForm({
               {text.length > 0 && (
                 <Button
                   variant="ghost"
-                  size="md"
+                  size={mode === "simple" ? "lg" : "md"}
                   onClick={onClear}
                   disabled={isLoading}
                   className="px-3 min-h-[44px] text-[0.9rem]"
@@ -159,7 +161,7 @@ export function AnalyzerForm({
             />
             {detectedLabel && (
               <p className="text-[0.88rem] text-text-secondary">
-                Detected format: <span className="font-semibold text-text">{detectedLabel}</span>
+                {copy.form.detectedLabel} <span className="font-semibold text-text">{detectedLabel}</span>
               </p>
             )}
           </div>
