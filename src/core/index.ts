@@ -16,6 +16,7 @@ export {
   USER_ACTIONS,
   INPUT_KINDS,
   AnalysisInputSchema,
+  InputKindSchema,
   RiskLevelSchema,
   ScamTypeSchema,
   SignalFamilySchema,

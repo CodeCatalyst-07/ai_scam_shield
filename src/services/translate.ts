@@ -140,7 +140,8 @@ async function translateSingleText(
 export async function translateExplanation(
   input: TranslateExplanationInput,
 ): Promise<TranslateExplanationResult> {
-  if (input.targetLang === "en" || !isAllowedTranslationLanguage(input.targetLang)) {
+  const targetLang = input.targetLang;
+  if (targetLang === "en" || !isAllowedTranslationLanguage(targetLang)) {
     return {
       plainSummary: input.plainSummary,
       evidenceWhys: input.evidenceWhys,
@@ -161,8 +162,8 @@ export async function translateExplanation(
   try {
     const translator = input.translateSlot.provider;
     const [translatedSummary, ...translatedWhys] = await Promise.all([
-      translateSingleText(input.plainSummary, input.targetLang, translator),
-      ...input.evidenceWhys.map((why) => translateSingleText(why, input.targetLang, translator)),
+      translateSingleText(input.plainSummary, targetLang, translator),
+      ...input.evidenceWhys.map((why) => translateSingleText(why, targetLang, translator)),
     ]);
 
     if (translatedSummary === null || translatedWhys.some((item) => item === null)) {
