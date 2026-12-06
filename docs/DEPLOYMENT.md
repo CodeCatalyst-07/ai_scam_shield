@@ -4,7 +4,7 @@ This checklist prepares AI Scam Shield for deployment on **Vercel Hobby**.
 
 ## Prerequisites
 
-- Repository pushed to GitHub.
+- Repository pushed to GitHub (`main` only; see [docs/REPO-SETTINGS.md](./REPO-SETTINGS.md) for recommended GitHub UI branch ruleset and Dependabot settings).
 - `npm run check` passing locally and in GitHub Actions CI.
 - Note: `npm run build` succeeds with no environment variables configured, and all external integrations degrade gracefully when keys are absent.
 
