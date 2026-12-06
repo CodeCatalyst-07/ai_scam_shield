@@ -98,7 +98,7 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     id: "PAY-QR-TO-RECEIVE",
     family: "PAY",
     patterns: [
-      /\bscan\s+(?:this|the)\s+qr\s*(?:code)?\s+to\s+(?:receive|get|claim|accept)\b/i,
+      /\b(?:scan\s+this|scan\s+the|scan)\s+(?:qr\s+code|qr)\s+to\s+(?:receive|get|claim|accept)\b/i,
       /\b(?:receive|paise\s+receive)\b.{0,40}\bqr\s+code\s+scan\b/i,
       /(?:(?:पैसे|रुपये|कैशबैक|रिफंड)\s+(?:लेने|पाने|प्राप्त करने)\s+के\s+लिए).{0,40}(?:qr|क्यूआर कोड)/i,
     ],

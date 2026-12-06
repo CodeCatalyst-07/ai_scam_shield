@@ -38,32 +38,49 @@ function jsonError(
   });
 }
 
-function isOriginAllowed(request: Request): boolean {
-  const originHeader = request.headers.get("origin");
-  if (originHeader === null) {
-    return true;
+function resolveRequestHost(request: Request): string {
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const hostHeader = request.headers.get("host")?.trim();
+  const rawHost = (forwardedHost || hostHeader || "").toLowerCase();
+  if (rawHost.length > 0) {
+    return rawHost;
   }
 
-  let originHost: string;
   try {
-    originHost = new URL(originHeader).host.toLowerCase();
+    return new URL(request.url).host.toLowerCase();
   } catch {
+    return "";
+  }
+}
+
+function isOriginAllowed(request: Request): boolean {
+  const requestHost = resolveRequestHost(request);
+  if (requestHost.length === 0) {
     return false;
   }
 
-  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
-  const hostHeader = request.headers.get("host")?.trim();
-  let requestHost = (forwardedHost || hostHeader || "").toLowerCase();
-
-  if (!requestHost) {
+  const originHeader = request.headers.get("origin");
+  if (originHeader !== null) {
     try {
-      requestHost = new URL(request.url).host.toLowerCase();
+      const originHost = new URL(originHeader).host.toLowerCase();
+      return originHost.length > 0 && originHost === requestHost;
     } catch {
       return false;
     }
   }
 
-  return originHost.length > 0 && originHost === requestHost;
+  const refererHeader = request.headers.get("referer");
+  if (refererHeader !== null) {
+    try {
+      const refererHost = new URL(refererHeader).host.toLowerCase();
+      return refererHost.length > 0 && refererHost === requestHost;
+    } catch {
+      return false;
+    }
+  }
+
+  // CLI / non-browser callers that omit both Origin and Referer are permitted.
+  return true;
 }
 
 async function readBoundedBody(

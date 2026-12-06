@@ -77,7 +77,12 @@ export function evaluateFloor(
 
   const injFinding = findings.find((f) => f.family === "INJ");
   if (injFinding !== undefined) {
-    raiseFloor("caution", injFinding.ruleId);
+    const hasCompanionRisk = findings.some((f) => f.family !== "INJ" && f.family !== "NEG");
+    if (hasCompanionRisk) {
+      raiseFloor("likely", "COMBO-INJECTION-WITH-RISK");
+    } else {
+      raiseFloor("caution", injFinding.ruleId);
+    }
   }
 
   return floorReason !== undefined ? { floor, floorReason } : { floor };

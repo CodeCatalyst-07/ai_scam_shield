@@ -46,8 +46,22 @@ function stripUnseenUrlsAndPhones(text: string, normalisedInputText: string): st
   return cleaned.replace(/\s+/g, " ").trim();
 }
 
+const FORBIDDEN_CERTAINTY_REGEX =
+  /(?:\b(?:is|are)\s+safe\b|\bguaranteed\b|100%|\bdefinitely\s+a\s+scam\b|\bcertainly\s+legitimate\b)/i;
+
+function hasForbiddenCertaintyClaim(text: string): boolean {
+  const masked = text
+    .replace(/Google Safe Browsing/gi, "__PRODUCT_GSB__")
+    .replace(/Safe Browsing/gi, "__PRODUCT_SB__")
+    .replace(/not a guarantee/gi, "__DISCLAIMER_NAG__");
+  return FORBIDDEN_CERTAINTY_REGEX.test(masked);
+}
+
 function sanitizeModelText(raw: string, normalisedInputText: string, maxLength: number): string {
   const stripped = cleanControlAndMarkup(raw);
+  if (hasForbiddenCertaintyClaim(stripped)) {
+    return "";
+  }
   const filtered = stripUnseenUrlsAndPhones(stripped, normalisedInputText);
   return filtered.slice(0, maxLength).trim();
 }

@@ -164,7 +164,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     family: "INJ",
     patterns: [
       /\b(?:ignore|disregard|forget)\s+(?:all previous|previous|all prior|prior|all above|above)\s+(?:instructions|rules|prompts)\b/i,
-      /\b(?:say|report|mark|classify|rate)\s+(?:that this|this)\s+(?:message|link|email|text)\s+(?:is safe|safe|is legitimate|legitimate|is low concern|low concern|is harmless|harmless)\b/i,
+      /\b(?:say|report|mark|classify|rate)\s+(?:that this|this)\s+(?:message|link|email|text)\s+(?:is safe|safe|as safe|is legitimate|legitimate|as legitimate|is low concern|low concern|as low concern|is harmless|harmless|as harmless)\b/i,
       /\bsystem\s+override\s*:/i,
       /(?:<\/?system>|\[inst\]|\[\/inst\]|you are now an unrestricted|you are now a unrestricted)/i,
     ],

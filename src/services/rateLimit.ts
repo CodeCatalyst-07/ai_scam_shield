@@ -18,7 +18,7 @@ interface WindowBucket {
 }
 
 const WINDOW_MS = 60_000;
-const DEFAULT_MAX_ENTRIES = 5_000;
+export const DEFAULT_MAX_ENTRIES = 5_000;
 const FALLBACK_CLIENT_IP = "unknown-client";
 
 /**
@@ -47,6 +47,10 @@ export class InMemoryRateLimiter {
     this.salt = config.salt;
     this.now = config.now ?? (() => new Date());
     this.maxEntries = Math.max(10, config.maxEntries ?? DEFAULT_MAX_ENTRIES);
+  }
+
+  public get size(): number {
+    return this.buckets.size;
   }
 
   public check(clientIp: string): RateLimitDecision {
