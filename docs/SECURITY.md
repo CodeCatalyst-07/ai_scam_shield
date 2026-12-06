@@ -61,5 +61,5 @@ All 12 API abuse scenarios are verified deterministically in [`tests/unit/api-ab
 
 - `.gitignore` excludes `.env*` except `.env.example`.
 - `.gitleaks.toml` configures repository secret scanning and allowlists obviously fake reserved test fixtures (`sk-test-*`, `90000 00000`, `example.com`).
-- `.github/dependabot.yml` checks `npm` and `github-actions` weekly for security and version updates.
+- `.github/dependabot.yml` checks `npm` and `github-actions` monthly for grouped minor/patch updates (ignoring semver-major updates for manual review).
 - `npm audit --omit=dev`: `0` production runtime vulnerabilities (verified offline on lockfile). Any future dev-only transitive advisories in build/test tooling (Next/ESLint/Playwright) are tracked via Dependabot without blocking runtime safety.
