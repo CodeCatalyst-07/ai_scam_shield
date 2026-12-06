@@ -136,7 +136,7 @@ export type ValidateInputResult =
 
 // Linear non-backtracking matcher for URL counting during input validation.
 const VALIDATE_URL_PATTERN =
-  /(?:https?|hxxps?):\/\/[^\s<>"{}|\\^`[\]]+|www\.[^\s<>"{}|\\^`[\]]+|\b[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\[\.\]|\(\.\)|\.[a-z]{2,15})+\/[^\s<>"{}|\\^`[\]]*/gi;
+  /(?:https?|hxxps?):\/\/[^\s<>"{}|\\^`]+|www\.[^\s<>"{}|\\^`]+|\b(?:[a-z0-9-]{1,63}(?:\[\.\]|\(\.\)|\.))+[a-z]{2,15}\/[^\s<>"{}|\\^`]*/gi;
 
 /**
  * Validates raw analysis input without destructively trimming `text`.
@@ -209,6 +209,7 @@ export interface ExtractedEntities {
   readonly totalUrlsFound: number;
   readonly urlsTruncated: boolean;
   readonly upiLinks: readonly ExtractedItem[];
+  readonly schemeUris: readonly ExtractedItem[];
   readonly emails: readonly ExtractedItem[];
   readonly phones: readonly ExtractedItem[];
   readonly upiIds: readonly ExtractedItem[];
