@@ -92,7 +92,38 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["src/components/**/*.{ts,tsx}"],
+    files: ["src/contracts/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["next", "next/*", "react", "react/*", "react-dom", "react-dom/*"],
+              message: "src/contracts must remain pure (no next or react imports).",
+            },
+            {
+              group: [
+                "@/services",
+                "@/services/*",
+                "@/providers",
+                "@/providers/*",
+                "@/app",
+                "@/app/*",
+                "@/components",
+                "@/components/*",
+                "@/config",
+                "@/config/*",
+              ],
+              message: "src/contracts may only import zod and src/core types.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/components/**/*.{ts,tsx}", "src/lib/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -100,7 +131,15 @@ const eslintConfig = defineConfig([
           patterns: [
             {
               group: ["@/config/env", "../config/env", "../../config/env"],
-              message: "UI components must never import server-side env config.",
+              message: "UI components and client libs must never import server-side env config.",
+            },
+            {
+              group: ["@/services", "@/services/*", "../services*", "../../services*"],
+              message: "UI components and client libs must not import src/services.",
+            },
+            {
+              group: ["@/providers", "@/providers/*", "../providers*", "../../providers*"],
+              message: "UI components and client libs must not import src/providers.",
             },
           ],
         },

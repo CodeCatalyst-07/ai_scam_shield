@@ -7,6 +7,8 @@ const REPO_ROOT = path.resolve(__dirname, "../..");
 const CORE_DIR = path.join(REPO_ROOT, "src/core");
 const PROVIDERS_DIR = path.join(REPO_ROOT, "src/providers");
 const SERVICES_DIR = path.join(REPO_ROOT, "src/services");
+const CONTRACTS_DIR = path.join(REPO_ROOT, "src/contracts");
+const COMPONENTS_DIR = path.join(REPO_ROOT, "src/components");
 
 function collectTsFiles(dir: string): string[] {
   if (!fs.existsSync(dir)) {
@@ -84,6 +86,18 @@ describe("architecture boundaries (core -> nothing, providers -> core, services 
       {
         filePath: path.join(SERVICES_DIR, "boundary-probe.ts"),
         code: 'import { POST } from "@/app/api/analyze/route";\nexport const x = POST;\n',
+      },
+      {
+        filePath: path.join(CONTRACTS_DIR, "boundary-probe.ts"),
+        code: 'import { createAnalyzeService } from "@/services/analyze";\nexport const x = createAnalyzeService;\n',
+      },
+      {
+        filePath: path.join(COMPONENTS_DIR, "boundary-probe.tsx"),
+        code: 'import { createAnalyzeService } from "@/services/analyze";\nexport const x = createAnalyzeService;\n',
+      },
+      {
+        filePath: path.join(COMPONENTS_DIR, "boundary-probe.tsx"),
+        code: 'import { getServerEnv } from "@/config/env";\nexport const x = getServerEnv;\n',
       },
     ];
 
