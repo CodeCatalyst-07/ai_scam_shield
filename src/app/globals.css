@@ -1,26 +1,63 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "../styles/tokens.css";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-surface: var(--color-surface);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-border: var(--color-border);
+  --color-primary: var(--color-primary);
+  --color-primary-fg: var(--color-primary-fg);
+  --color-focus: var(--color-focus);
+
+  --color-risk-low-fg: var(--color-risk-low-fg);
+  --color-risk-low-bg: var(--color-risk-low-bg);
+  --color-risk-caution-fg: var(--color-risk-caution-fg);
+  --color-risk-caution-bg: var(--color-risk-caution-bg);
+  --color-risk-likely-fg: var(--color-risk-likely-fg);
+  --color-risk-likely-bg: var(--color-risk-likely-bg);
+  --color-risk-critical-fg: var(--color-risk-critical-fg);
+  --color-risk-critical-bg: var(--color-risk-critical-bg);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100dvh;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-primary);
+  color: var(--color-primary-fg);
+  font-weight: 600;
+  text-decoration: underline;
+  border-radius: 0.375rem;
+}
+
+.skip-link:focus {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
 }
