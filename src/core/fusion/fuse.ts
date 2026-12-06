@@ -8,6 +8,7 @@ import {
   type ReputationResult,
   type RiskLevel,
   type ScamType,
+  type StatedNote,
 } from "../types";
 import { BANK_BRAND_IDS, BANK_IN_ADVISORY_TEXT } from "../url/data/brands";
 import { evaluateCap, evaluateFloor } from "./combos";
@@ -48,33 +49,41 @@ function buildWhatWouldChangeThis(
   deterministic: DeterministicAnalysis,
   reputation: readonly ReputationResult[],
   scamType: ScamType,
-): string[] {
-  const notes: string[] = [];
+): StatedNote[] {
+  const notes: StatedNote[] = [];
   const hasUrls = deterministic.entities.urls.length > 0;
   const hasBankBrand = deterministic.entities.brandMentions.some((b) =>
     BANK_BRAND_IDS.has(b.brandId),
   );
 
   if (scamType === "kyc_bank_block" || hasBankBrand) {
-    notes.push(BANK_IN_ADVISORY_TEXT);
+    notes.push({ id: "WWCT_BANK_IN_ADVISORY", text: BANK_IN_ADVISORY_TEXT });
   }
 
   if (hasUrls && reputation.length === 0) {
-    notes.push("Checking links with Google Safe Browsing could raise or refine this assessment.");
+    notes.push({
+      id: "WWCT_CHECK_LINKS_REPUTATION",
+      text: "Checking links with Google Safe Browsing could raise or refine this assessment.",
+    });
   } else if (hasUrls && reputation.some((r) => r.verdict === "unknown")) {
-    notes.push(
-      "One or more link reputation lookups were unavailable, so link checks remain incomplete.",
-    );
+    notes.push({
+      id: "WWCT_REPUTATION_INCOMPLETE",
+      text: "One or more link reputation lookups were unavailable, so link checks remain incomplete.",
+    });
   }
 
   if (deterministic.input.kind === "email") {
-    notes.push("Full raw email headers from the original message could reveal sender spoofing.");
+    notes.push({
+      id: "WWCT_RAW_EMAIL_HEADERS",
+      text: "Full raw email headers from the original message could reveal sender spoofing.",
+    });
   }
 
   if (notes.length === 0) {
-    notes.push(
-      "Additional context—such as how the sender contacted you or whether they asked for money or a code—could change this assessment.",
-    );
+    notes.push({
+      id: "WWCT_MORE_CONTEXT",
+      text: "Additional context—such as how the sender contacted you or whether they asked for money or a code—could change this assessment.",
+    });
   }
 
   return notes;
@@ -118,15 +127,21 @@ export function fuse(
   const confidence = computeConfidence(deterministic, floor, reputation);
   const whatWouldChangeThis = buildWhatWouldChangeThis(deterministic, reputation, scamType);
 
-  const deterministicMissing: string[] = [];
+  const deterministicMissing: StatedNote[] = [];
   if (deterministic.entities.urlsTruncated) {
-    deterministicMissing.push(
-      `Only the first ${deterministic.entities.urls.length} of ${deterministic.entities.totalUrlsFound} links were checked.`,
-    );
+    deterministicMissing.push({
+      id: "MISSING_URLS_TRUNCATED",
+      text: `Only the first ${deterministic.entities.urls.length} of ${deterministic.entities.totalUrlsFound} links were checked.`,
+    });
   }
-  const missingInfo = Array.from(
-    new Set([...deterministicMissing, ...(modelOpinion?.missingInfo ?? [])]),
-  );
+  const seenTexts = new Set(deterministicMissing.map((m) => m.text));
+  const missingInfo: StatedNote[] = [...deterministicMissing];
+  (modelOpinion?.missingInfo ?? []).forEach((text, idx) => {
+    if (!seenTexts.has(text)) {
+      seenTexts.add(text);
+      missingInfo.push({ id: `MODEL_MISSING_${idx + 1}`, text });
+    }
+  });
 
   return {
     level,

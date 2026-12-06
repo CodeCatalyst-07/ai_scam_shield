@@ -34,8 +34,18 @@ export function makeMockAnalyzeResponse(overrides: Partial<AnalyzeResponse> = {}
         secrecy: { score: 0, level: "none" },
         payment: { score: 8, level: "some" },
       },
-      whatWouldChangeThis: ["An official message from your bank branch or verified app inbox."],
-      missingInfo: ["We cannot verify the sender phone number from text alone."],
+      whatWouldChangeThis: [
+        {
+          id: "WWCT_BANK_IN_ADVISORY",
+          text: "An official message from your bank branch or verified app inbox.",
+        },
+      ],
+      missingInfo: [
+        {
+          id: "MODEL_MISSING_1",
+          text: "We cannot verify the sender phone number from text alone.",
+        },
+      ],
     },
     evidence: [
       {
@@ -55,6 +65,7 @@ export function makeMockAnalyzeResponse(overrides: Partial<AnalyzeResponse> = {}
       },
     ],
     translation: { language: "en", translated: false },
+    translated: null,
     meta: {
       usedModel: true,
       modelProvider: "gemini",

@@ -83,7 +83,7 @@ describe("user-facing wording safety across src/core", () => {
       assertNoBannedWording(f.why, `urlFinding.${f.ruleId}.why`);
     }
     for (const note of sampleFinal.whatWouldChangeThis) {
-      assertNoBannedWording(note, "fusion.whatWouldChangeThis");
+      assertNoBannedWording(note.text, "fusion.whatWouldChangeThis");
     }
   });
 });

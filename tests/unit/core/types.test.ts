@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
+  ALL_RULE_IDS,
+  DETERMINISTIC_MISSING_INFO_IDS,
   RISK_LEVELS,
   RISK_LEVEL_LABELS,
+  STEP_IDS,
+  TEXT_RULE_IDS,
+  WHAT_WOULD_CHANGE_IDS,
   clampRiskLevel,
   compareRiskLevels,
   maxRiskLevel,
   minRiskLevel,
   validateInput,
 } from "@/core";
+import { STEPS } from "@/core/advice/steps";
+import { ALL_RULES } from "@/core/rules";
 
 describe("core types and input validation", () => {
   it("orders risk levels properly and never includes 'safe'", () => {
@@ -68,5 +75,13 @@ describe("core types and input validation", () => {
     );
     expect(tooManyUrls.ok).toBe(false);
     if (!tooManyUrls.ok) expect(tooManyUrls.error.code).toBe("too_many_urls");
+  });
+
+  it("keeps typed STEP_IDS, ALL_RULE_IDS, and note IDs in sync with data modules", () => {
+    expect([...STEP_IDS].sort()).toEqual(Object.keys(STEPS).sort());
+    expect([...TEXT_RULE_IDS].sort()).toEqual(ALL_RULES.map((r) => r.id).sort());
+    expect(ALL_RULE_IDS.length).toBe(59);
+    expect(WHAT_WOULD_CHANGE_IDS.length).toBe(5);
+    expect(DETERMINISTIC_MISSING_INFO_IDS).toEqual(["MISSING_URLS_TRUNCATED"]);
   });
 });

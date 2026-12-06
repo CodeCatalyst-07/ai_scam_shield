@@ -42,6 +42,11 @@ const TacticScoreSchema = z.strictObject({
   level: z.enum(["none", "some", "strong"]),
 });
 
+const StatedNoteSchema = z.strictObject({
+  id: z.string(),
+  text: z.string(),
+});
+
 export const AnalyzeResponseSchema = z.strictObject({
   schemaVersion: z.literal(1),
   analysis: z.strictObject({
@@ -67,8 +72,8 @@ export const AnalyzeResponseSchema = z.strictObject({
       secrecy: TacticScoreSchema,
       payment: TacticScoreSchema,
     }),
-    whatWouldChangeThis: z.array(z.string()),
-    missingInfo: z.array(z.string()),
+    whatWouldChangeThis: z.array(StatedNoteSchema),
+    missingInfo: z.array(StatedNoteSchema),
   }),
   evidence: z.array(
     z.strictObject({
@@ -90,6 +95,13 @@ export const AnalyzeResponseSchema = z.strictObject({
     language: z.enum(["en", ...TRANSLATION_LANGUAGES]),
     translated: z.boolean(),
   }),
+  translated: z
+    .strictObject({
+      language: z.enum(TRANSLATION_LANGUAGES),
+      summary: z.string(),
+      evidenceWhys: z.array(z.string()),
+    })
+    .nullable(),
   meta: z.strictObject({
     usedModel: z.boolean(),
     modelProvider: z.enum(["jarvis", "gemini"]).nullable(),

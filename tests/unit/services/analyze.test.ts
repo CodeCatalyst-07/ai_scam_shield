@@ -314,8 +314,13 @@ describe("analysis service orchestration and graceful degradation", () => {
     expect(translated.ok).toBe(true);
     if (translated.ok) {
       expect(translated.response.translation).toEqual({ language: "hi", translated: true });
-      expect(translated.response.modelSummary).toBe("[hi] This looks like a scam.");
-      expect(translated.response.evidence[0]?.why).toBe("[hi] Never share OTP.");
+      expect(translated.response.modelSummary).toBe("This looks like a scam.");
+      expect(translated.response.evidence[0]?.why).toBe("Never share OTP.");
+      expect(translated.response.translated).toEqual({
+        language: "hi",
+        summary: "[hi] This looks like a scam.",
+        evidenceWhys: ["[hi] Never share OTP."],
+      });
     }
 
     const failedTranslateService = makeDeps({
@@ -352,6 +357,8 @@ describe("analysis service orchestration and graceful degradation", () => {
     expect(transFallback.ok).toBe(true);
     if (transFallback.ok) {
       expect(transFallback.response.translation).toEqual({ language: "hi", translated: false });
+      expect(transFallback.response.translated).toBeNull();
+      expect(transFallback.response.modelSummary).toBe("This looks like a scam.");
       expect(transFallback.response.meta.degraded).toContain("translation_unavailable");
     }
   });

@@ -24,7 +24,10 @@
       "payment": { "score": 0, "level": "none" }
     },
     "whatWouldChangeThis": [
-      "Any request asking you to share an OTP, PIN or send money would raise the risk."
+      {
+        "id": "WWCT_MORE_CONTEXT",
+        "text": "Any request asking you to share an OTP, PIN or send money would raise the risk."
+      }
     ],
     "missingInfo": []
   },
@@ -41,6 +44,7 @@
     "language": "en",
     "translated": false
   },
+  "translated": null,
   "meta": {
     "usedModel": true,
     "modelProvider": "gemini",

@@ -39,8 +39,18 @@
       "secrecy": { "score": 0, "level": "none" },
       "payment": { "score": 10, "level": "some" }
     },
-    "whatWouldChangeThis": ["An identical notice inside your bank's official mobile app inbox."],
-    "missingInfo": ["We cannot confirm the sender header of an SMS from pasted text alone."]
+    "whatWouldChangeThis": [
+      {
+        "id": "WWCT_BANK_IN_ADVISORY",
+        "text": "An identical notice inside your bank's official mobile app inbox."
+      }
+    ],
+    "missingInfo": [
+      {
+        "id": "MODEL_MISSING_1",
+        "text": "We cannot confirm the sender header of an SMS from pasted text alone."
+      }
+    ]
   },
   "evidence": [
     {
@@ -62,6 +72,7 @@
     "language": "en",
     "translated": false
   },
+  "translated": null,
   "meta": {
     "usedModel": true,
     "modelProvider": "gemini",

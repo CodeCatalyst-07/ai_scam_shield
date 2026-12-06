@@ -2,6 +2,7 @@
 
 import type { AnalyzeResponse } from "@/contracts/analyzeResponse";
 import type { Copy } from "@/content/en";
+import type { StatedNote } from "@/core/types";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 
@@ -12,8 +13,8 @@ export interface WhyCardsProps {
   positiveFindings: readonly FindingDto[];
   negativeFindings: readonly FindingDto[];
   modelEvidence: AnalyzeResponse["evidence"];
-  whatWouldChangeThis: readonly string[];
-  missingInfo: readonly string[];
+  whatWouldChangeThis: readonly StatedNote[];
+  missingInfo: readonly StatedNote[];
   modelSummary: string | null;
   usedModel: boolean;
   checkedText: string;
@@ -163,7 +164,7 @@ export function WhyCards({
               <h3 className="font-bold text-text">{copy.why.whatWouldChangeHeading}</h3>
               <ul className="list-disc pl-5 space-y-1 text-text-secondary">
                 {whatWouldChangeThis.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item.id}>{item.text}</li>
                 ))}
               </ul>
             </div>
@@ -173,7 +174,7 @@ export function WhyCards({
               <h3 className="font-bold text-text">{copy.why.missingInfoHeading}</h3>
               <ul className="list-disc pl-5 space-y-1 text-text-secondary">
                 {missingInfo.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item.id}>{item.text}</li>
                 ))}
               </ul>
             </div>

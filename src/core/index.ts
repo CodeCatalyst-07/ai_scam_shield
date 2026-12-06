@@ -15,6 +15,8 @@ export {
   SIGNAL_FAMILIES,
   USER_ACTIONS,
   INPUT_KINDS,
+  WHAT_WOULD_CHANGE_IDS,
+  DETERMINISTIC_MISSING_INFO_IDS,
   AnalysisInputSchema,
   InputKindSchema,
   RiskLevelSchema,
@@ -33,6 +35,7 @@ export type {
   AnalysisInput,
   ConfidenceLevel,
   DeterministicAnalysis,
+  DeterministicMissingInfoId,
   ExtractedBrandMention,
   ExtractedEntities,
   ExtractedItem,
@@ -51,12 +54,25 @@ export type {
   ScamTypeCandidate,
   SignalFamily,
   Span,
+  StatedNote,
   TacticLevel,
   TacticMeter,
   TacticScore,
   UserAction,
   ValidateInputResult,
+  WhatWouldChangeId,
 } from "./types";
+export {
+  TEXT_RULE_IDS,
+  URL_RULE_IDS,
+  EMAIL_RULE_IDS,
+  ALL_RULE_IDS,
+  type TextRuleId,
+  type UrlRuleId,
+  type EmailRuleId,
+  type RuleId,
+} from "./ruleIds";
+export { STEP_IDS, type StepId } from "./advice/steps";
 
 export type { LlmPort, TranslatePort, UrlReputationPort } from "./ports";
 export {

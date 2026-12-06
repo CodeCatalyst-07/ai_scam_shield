@@ -184,9 +184,10 @@ export function createAnalyzeService(deps: AnalyzeServiceDeps) {
       }));
 
       const requestedLang: SupportedRequestLanguage = rawRequest.language ?? "en";
-      let modelSummary: string | null = llmOutcome.opinion?.plainSummary ?? null;
+      const modelSummary: string | null = llmOutcome.opinion?.plainSummary ?? null;
       let translated = false;
       let translationDegraded = false;
+      let translatedPayload: AnalyzeResponse["translated"] = null;
 
       if (requestedLang !== "en" && modelSummary !== null) {
         const transResult = await translateExplanation({
@@ -195,13 +196,15 @@ export function createAnalyzeService(deps: AnalyzeServiceDeps) {
           targetLang: requestedLang,
           translateSlot: deps.translate,
         });
-        modelSummary = transResult.plainSummary;
         translated = transResult.translated;
         translationDegraded = transResult.degraded;
-        transResult.evidenceWhys.forEach((whyText, idx) => {
-          const item = evidencePairs[idx];
-          if (item) item.why = whyText;
-        });
+        if (transResult.translated) {
+          translatedPayload = {
+            language: requestedLang,
+            summary: transResult.plainSummary,
+            evidenceWhys: [...transResult.evidenceWhys],
+          };
+        }
       }
 
       const degraded: DegradedReason[] = [];
@@ -257,6 +260,7 @@ export function createAnalyzeService(deps: AnalyzeServiceDeps) {
           modelSummary,
           linksChecked,
           translation: { language: requestedLang, translated },
+          translated: translatedPayload,
           meta: {
             usedModel: finalAnalysis.usedModel,
             modelProvider: llmOutcome.usedProvider,

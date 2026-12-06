@@ -31,8 +31,18 @@
       "secrecy": { "score": 0, "level": "none" },
       "payment": { "score": 0, "level": "none" }
     },
-    "whatWouldChangeThis": ["An identical notice inside your bank's official mobile app inbox."],
-    "missingInfo": ["AI explanation helper was unavailable for this check."]
+    "whatWouldChangeThis": [
+      {
+        "id": "WWCT_BANK_IN_ADVISORY",
+        "text": "An identical notice inside your bank's official mobile app inbox."
+      }
+    ],
+    "missingInfo": [
+      {
+        "id": "MODEL_MISSING_1",
+        "text": "AI explanation helper was unavailable for this check."
+      }
+    ]
   },
   "evidence": [],
   "modelSummary": null,
@@ -47,6 +57,7 @@
     "language": "en",
     "translated": false
   },
+  "translated": null,
   "meta": {
     "usedModel": false,
     "modelProvider": null,

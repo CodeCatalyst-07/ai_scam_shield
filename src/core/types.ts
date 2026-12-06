@@ -294,6 +294,25 @@ export interface ScamTypeCandidate {
   readonly score: number;
 }
 
+export const WHAT_WOULD_CHANGE_IDS = [
+  "WWCT_BANK_IN_ADVISORY",
+  "WWCT_CHECK_LINKS_REPUTATION",
+  "WWCT_REPUTATION_INCOMPLETE",
+  "WWCT_RAW_EMAIL_HEADERS",
+  "WWCT_MORE_CONTEXT",
+] as const;
+
+export type WhatWouldChangeId = (typeof WHAT_WOULD_CHANGE_IDS)[number];
+
+export const DETERMINISTIC_MISSING_INFO_IDS = ["MISSING_URLS_TRUNCATED"] as const;
+
+export type DeterministicMissingInfoId = (typeof DETERMINISTIC_MISSING_INFO_IDS)[number];
+
+export interface StatedNote {
+  readonly id: string;
+  readonly text: string;
+}
+
 export interface FinalAnalysis {
   readonly level: RiskLevel;
   readonly levelLabel: string;
@@ -302,8 +321,8 @@ export interface FinalAnalysis {
   readonly scamTypeCandidates: readonly ScamTypeCandidate[];
   readonly findings: readonly Finding[];
   readonly tacticMeter: TacticMeter;
-  readonly whatWouldChangeThis: readonly string[];
-  readonly missingInfo: readonly string[];
+  readonly whatWouldChangeThis: readonly StatedNote[];
+  readonly missingInfo: readonly StatedNote[];
   readonly usedModel: boolean;
   readonly floorReason?: string;
   readonly capReason?: string;
