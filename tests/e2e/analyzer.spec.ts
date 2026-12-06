@@ -337,4 +337,78 @@ test.describe("analyzer end-to-end flows", () => {
     await expect(page.getByText("Show links checked (1)")).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
+
+  test("A3 keyboard-only flow drives Language select, Simple view toggle, focus visibility, and localized announcement", async ({
+    page,
+  }) => {
+    const baseCritical = JSON.parse(readFixture("critical.json")) as Record<string, unknown>;
+    await page.route("**/api/analyze", async (route) => {
+      const body = route.request().postDataJSON() as { language?: string };
+      if (body.language === "hi") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            ...baseCritical,
+            translation: { language: "hi", translated: true },
+            translated: {
+              language: "hi",
+              summary: "यह संदेश नकली बैंक लिंक का उपयोग करता है।",
+              evidenceWhys: ["अल्प समयसीमा से दबाव बनाता है।"],
+            },
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(baseCritical),
+      });
+    });
+
+    await page.goto("/");
+
+    // Tab cleanly through Skip Link -> How it works -> Privacy -> Language select -> Simple view
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    const langSelect = page.getByRole("combobox", { name: "Language" });
+    await expect(langSelect).toBeFocused();
+    await langSelect.selectOption("hi");
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    await expect(page.getByRole("combobox", { name: "भाषा" })).toBeFocused();
+
+    // Tab to Simple view toggle and press Space
+    await page.keyboard.press("Tab");
+    const simpleButton = page.getByRole("button", { name: "सरल दृश्य" });
+    await expect(simpleButton).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(simpleButton).toHaveAttribute("aria-pressed", "true");
+
+    // Toggle back off via Enter, switch back to English, submit via Enter, and switch language on results via keyboard
+    await page.keyboard.press("Enter");
+    await expect(simpleButton).toHaveAttribute("aria-pressed", "false");
+    await page.getByRole("combobox", { name: "भाषा" }).selectOption("en");
+
+    await page.getByRole("button", { name: "Bank KYC SMS" }).focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Check this" }).focus();
+    await page.keyboard.press("Enter");
+
+    const verdictHeading = page.getByRole("heading", { level: 1, name: "Almost certainly a scam" });
+    await expect(verdictHeading).toBeFocused();
+
+    // Switch language with keyboard ArrowDown on results page and verify localized verdict
+    const resLangSelect = page.getByRole("combobox", { name: "Language" });
+    await resLangSelect.focus();
+    await expect(resLangSelect).toBeFocused();
+    await resLangSelect.selectOption("hi");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "लगभग निश्चित रूप से स्कैम" }),
+    ).toBeVisible();
+    await expect(page.getByText("मशीन-अनुवादित")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
 });

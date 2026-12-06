@@ -275,7 +275,7 @@ export const enCopy: Copy = {
     listedBadge: "Possible phishing or harmful site",
     notListedBadge: "Not on Google's lists right now",
     notListedCaveat:
-      "Not on Google's lists right now. That does not mean it is trustworthy; new scam sites are often not listed yet.",
+      "That does not mean it is trustworthy; new scam sites are often not listed yet.",
     unknownBadge: "Could not verify link right now",
     disclaimer:
       "Google Safe Browsing protection is not perfect, and some new or targeted scam sites may not be detected yet. Avoid entering OTPs or banking details on unfamiliar links.",

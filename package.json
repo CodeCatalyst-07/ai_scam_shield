@@ -50,10 +50,12 @@
     "eslint-config-prettier": "^10.1.9",
     "fast-check": "^4.11.0",
     "jsdom": "^31.0.1",
+    "knip": "^6.52.0",
     "msw": "^3.0.9",
     "prettier": "^3.10.2",
     "safe-regex2": "^5.1.2",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

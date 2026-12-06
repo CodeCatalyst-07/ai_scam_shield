@@ -263,8 +263,7 @@ export const hiCopy: Copy = {
     googleAttribution: "Advisory provided by Google",
     listedBadge: "संभावित फ़िशिंग या नुकसानदायक साइट",
     notListedBadge: "अभी Google की सूची में नहीं है",
-    notListedCaveat:
-      "Not on Google's lists right now. That does not mean it is trustworthy; new scam sites are often not listed yet.",
+    notListedCaveat: "इसका मतलब यह नहीं है कि यह भरोसेमंद है; नई स्कैम साइटें अक्सर अभी सूची में नहीं जुड़ी होतीं।",
     unknownBadge: "अभी लिंक सत्यापित नहीं हो सका",
     disclaimer:
       "Google Safe Browsing सुरक्षा संपूर्ण नहीं है, और कई नई या लक्षित स्कैम साइटें तुरंत सूची में नहीं आतीं। अनजान लिंक पर OTP या बैंक विवरण कभी न डालें।",

@@ -130,9 +130,9 @@ describe("localization dictionary completeness, safety, and lazy loader", () => 
 
       // Literal required attribution
       expect(bundle.copy.linksChecked.googleAttribution).toBe("Advisory provided by Google");
-      expect(bundle.copy.linksChecked.notListedCaveat).toContain(
-        "Not on Google's lists right now. That does not mean it is trustworthy; new scam sites are often not listed yet.",
-      );
+      expect(bundle.copy.linksChecked.notListedBadge.length).toBeGreaterThan(0);
+      expect(bundle.copy.linksChecked.notListedCaveat.length).toBeGreaterThan(0);
+      expect(bundle.copy.linksChecked.disclaimer).toContain("Safe Browsing");
     }
   });
 

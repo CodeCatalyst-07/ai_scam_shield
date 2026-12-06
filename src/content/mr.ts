@@ -264,7 +264,7 @@ export const mrCopy: Copy = {
     listedBadge: "संभाव्य फिशिंग किंवा हानिकारक साइट",
     notListedBadge: "सध्या Google च्या यादीत नाही",
     notListedCaveat:
-      "Not on Google's lists right now. That does not mean it is trustworthy; new scam sites are often not listed yet.",
+      "याचा अर्थ ही लिंक विश्वासार्ह आहे असा होत नाही; नवीन फसव्या साइट्स अनेकदा यादीत नसतात.",
     unknownBadge: "सध्या लिंक तपासता आली नाही",
     disclaimer:
       "Google Safe Browsing संरक्षण परिपूर्ण नाही आणि नवीन किंवा ठराविक लोकांना लक्ष्य करणाऱ्या साइट्स लगेच यादीत येत नाहीत. अनोळखी लिंकवर OTP किंवा बँक माहिती देऊ नका.",
