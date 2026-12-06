@@ -1,4 +1,5 @@
 import type { RuleDefinition } from "./types";
+import { isEducationalAwarenessNotice } from "./guards";
 
 export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
   {
@@ -6,7 +7,8 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     family: "URG",
     patterns: [
       /\b(?:within|in)\s+(?:\d{1,3}\s+(?:minutes?|hours?|hrs?)|24\s*hrs)\b/i,
-      /\b(?:urgent action required|act immediately|respond immediately|last warning|final notice|expires today|last chance|only today)\b/i,
+      /\b(?:urgent action required|act immediately|respond immediately|last warning|final notice|expires today|last chance|only today|limited stock for \d{1,3} minutes)\b/i,
+      /\b(?:urgently|right now)\b.{0,25}\b(?:pay|transfer|send)\b|\b(?:pay|transfer|send)\b.{0,35}\b(?:urgently|right now)\b/i,
     ],
     weight: 15,
     label: "Short deadline pressure",
@@ -47,9 +49,9 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     id: "URG-HINGLISH",
     family: "URG",
     patterns: [
-      /\b(?:turant|abhi ke abhi|aaj hi|fauran|jaldi karein)\b/i,
+      /\b(?:turant|abhi ke abhi|aaj hi|fauran|jaldi karein|\d{1,2}\s+ghante\s+mein)\b/i,
       /\b(?:khata|account|sim|card)\s+band\s+ho\s+jayega\b/i,
-      /(?:तुरंत|आज ही|फौरन|खाता बंद हो जाएगा|बंद हो जाएगा|लगेच|आजच|तात्काळ|खाते बंद होईल)/,
+      /(?:तुरंत|आज ही|फौरन|खाता बंद हो जाएगा|बंद हो जाएगा|लगेच|आजच|तात्काळ|तातडीने|खाते बंद होईल)/,
     ],
     weight: 18,
     label: "Urgent pressure in Hindi, Marathi, or Hinglish",
@@ -74,6 +76,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
       /\b(?:digital arrest|arrest warrant|non-bailable warrant|court summons|money laundering|narcotics|fir registered|legal action within)\b/i,
       /(?:डिजिटल अरेस्ट|गिरफ्तारी वारंट|मनी लॉन्ड्रिंग|कानूनी कार्रवाई|कायदेशीर कारवाई|अटक)/,
     ],
+    guard: (text) => !isEducationalAwarenessNotice(text),
     weight: 30,
     label: "Threat of arrest or criminal case",
     why: "Real police and government agencies do not conduct a 'digital arrest' or settle criminal cases over chat or video calls.",
@@ -94,7 +97,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     id: "FEAR-SIM-DISCONNECT",
     family: "FEAR",
     patterns: [
-      /\b(?:sim|mobile number|phone number)\s+(?:will be|shall be|being)\s+(?:disconnected|blocked|deactivated|suspended)\b/i,
+      /\b(?:sim|mobile numbers?|phone numbers?)\s+(?:will be|shall be|being)\s+(?:disconnected|blocked|deactivated|suspended)\b/i,
       /\bdisconnected\s+within\s+\d{1,2}\s+hours\b/i,
       /(?:सिम कार्ड बंद|मोबाइल नंबर बंद|कनेक्शन काट दिया जाएगा)/,
     ],
@@ -137,6 +140,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:illegal parcel|drugs|mdma|contraband|fake passport)\b.{0,50}\b(?:seized|intercepted|customs|courier)\b/i,
       /\b(?:parcel|package)\s+(?:containing|with)\s+(?:illegal|drugs|narcotics|fake\s+passports|passports)\b/i,
+      /(?:अवैध पार्सल|जप्त केले आहे|पार्सल जप्त)/,
     ],
     weight: 26,
     label: "Claim of an illegal parcel in your name",
@@ -158,6 +162,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:recorded your video|private video|intimate photos|leak to all contacts|send to your family|upload online)\b/i,
       /\bpay\s+.{0,25}\s+or\s+(?:i will|we will)\s+(?:share|leak|post)\b/i,
+      /\b(?:video call\s+record|call\s+record)\b.{0,60}\b(?:leak|viral|contacts)\b/i,
     ],
     weight: 30,
     label: "Blackmail threat to share private media",
@@ -178,8 +183,8 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     family: "FEAR",
     patterns: [
       /\b(?:electricity|power|gas|water)\s+(?:supply|connection|meter)\s+(?:will be|shall be)\s+disconnected\s+(?:tonight|today)\b/i,
-      /\bpending\s+(?:e-?challan|traffic challan|electricity bill)\b.{0,40}\b(?:pay|paid|settle|disconnected)\b/i,
-      /(?:बिजली कनेक्शन काट|बिजली बिल बकाया)/,
+      /\b(?:pending\s+(?:e-?challan|traffic challan|electricity bill)|traffic\s+e-?challan\s+pending|e-?challan\s+pending)\b/i,
+      /(?:बिजली कनेक्शन काट|बिजली बिल बकाया|बिजली काट दी जाएगी|वीज पुरवठा बंद केला जाईल)/,
     ],
     weight: 24,
     label: "Threat of immediate utility disconnection or challan",
@@ -200,7 +205,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     family: "FEAR",
     patterns: [
       /\b(?:send to your contacts|morphed photos|call all your contacts|shame you)\b.{0,40}\b(?:loan|repay|overdue)\b/i,
-      /\b(?:loan|repay)\b.{0,40}\b(?:morphed|contact list|all your contacts|defame)\b/i,
+      /\b(?:loan|repay)\b.{0,60}\b(?:morphed|contact list|all your contacts|defame)\b/i,
     ],
     weight: 24,
     label: "Loan-app harassment or contact shaming threat",

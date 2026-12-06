@@ -24,6 +24,8 @@
     "size": "node scripts/size.mjs",
     "i18n:export": "node scripts/i18n-export.mjs",
     "smoke:live": "node scripts/live-smoke.ts",
+    "eval": "tsx scripts/eval.ts",
+    "eval:live": "tsx scripts/eval-live.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

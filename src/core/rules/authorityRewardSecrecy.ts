@@ -1,4 +1,5 @@
 import type { RuleDefinition } from "./types";
+import { isEducationalAwarenessNotice } from "./guards";
 
 export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
   {
@@ -8,6 +9,7 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
       /\b(?:cbi|ed|ncb|cyber crime cell|cyber police|mumbai police|delhi police|trai|income tax department|ministry of home)\b/i,
       /(?:सीबीआई|प्रवर्तन निदेशालय|साइबर क्राइम|ट्राई अधिकारी)/,
     ],
+    guard: (text) => !isEducationalAwarenessNotice(text),
     weight: 20,
     label: "Claims to be a government or police agency",
     why: "Scammers frequently impersonate police, CBI, TRAI, or tax officers to sound official and intimidating.",
@@ -30,6 +32,7 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
       /\b(?:bank\s+kyc\s+department|central\s+kyc\s+team|fraud\s+prevention\s+desk)\b/i,
       /(?:आरबीआई|रिजर्व बैंक|केवाईसी विभाग)/,
     ],
+    guard: (text) => !isEducationalAwarenessNotice(text),
     weight: 18,
     label: "Claims to be RBI, NPCI, or a bank compliance desk",
     why: "The RBI and legitimate banks do not ask you to move money to a 'safe account' or verify KYC via personal links.",
@@ -48,8 +51,8 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     id: "AUTH-COURIER-CUSTOMS",
     family: "AUTH",
     patterns: [
-      /\b(?:customs\s+(?:officer|department|clearance)|fedex|dhl|bluedart)\b.{0,45}\b(?:parcel|shipment|duty|clearance|seized)\b/i,
-      /(?:कस्टम विभाग|पार्सल जब्त|कस्टम ड्यूटी)/,
+      /\b(?:customs\s+(?:officer|department|clearance|notice|warehouse)|india\s+post|fedex|dhl|bluedart)\b.{0,55}\b(?:parcel|shipment|duty|clearance|seized)\b/i,
+      /(?:कस्टम विभाग|पार्सल जब्त|कस्टम ड्यूटी|क्लिअरन्स शुल्क)/,
     ],
     weight: 18,
     label: "Claims to be customs or a courier company",
@@ -69,8 +72,9 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     id: "AUTH-TECH-SUPPORT",
     family: "AUTH",
     patterns: [
-      /\b(?:microsoft|apple|windows)\s+(?:support|security|defender)\b.{0,40}\b(?:infected|virus|blocked|call)\b/i,
+      /\b(?:microsoft|apple|windows)\s+(?:support|security|defender|firewall)\b.{0,45}\b(?:infected|virus|blocked|hacker|call)\b/i,
       /\byour\s+(?:computer|device|pc)\s+is\s+(?:infected|hacked|compromised)\b/i,
+      /(?:सुरक्षा इशारा|सिक्योरिटी अलर्ट).{0,50}(?:हॅक झाला|इन्फेक्टेड)/,
     ],
     weight: 20,
     label: "Fake tech-support or virus warning",
@@ -138,7 +142,9 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:unclaimed|pending)\s+(?:cashback|refund|reward|tax refund|subsidy)\b/i,
       /\bclaim\s+your\s+(?:cashback|refund|reward points)\s+(?:now|today|before)\b/i,
-      /(?:कैशबैक क्लेम|रिफंड प्राप्त करें)/,
+      /\b(?:flash\s+mega\s+sale|mega\s+sale)\b.{0,45}\b(?:rs\.?\s*\d{2,4}\s+only|claim)\b/i,
+      /\b(?:shopping|festive)\s+cashback\s+voucher\b/i,
+      /(?:कैशबैक क्लेम|रिफंड प्राप्त करें|(?:कैशबैक|रिफंड).{0,15}(?:पाने|प्राप्त करने)\s+के\s+लिए|कॅशबॅक वाउचर|महाधमाका ऑफर)/,
     ],
     weight: 18,
     label: "Bait of an unclaimed cashback or refund",
@@ -163,7 +169,7 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
       /\b(?:like youtube videos|google maps review|rating tasks?|prepaid tasks?)\b.{0,40}\b(?:earn|income|salary|paid)\b/i,
       /\b(?:paid|earn|income)\b.{0,30}\b(?:like youtube videos|google maps review|rating tasks?|prepaid tasks?)\b/i,
       /\bghar\s+baithe\s+(?:roz kamao|roz kamayein|kamao|kamayein)\b/i,
-      /(?:घर बैठे कमाएं|रोज़ कमाएं)/,
+      /(?:घर बैठे.{0,30}कमाएं|रोज़ कमाएं|रोज\s+[\u0966-\u096F\d,]+\s+रुपये\s+कमाएं|घरबसल्या.{0,55}कमवा)/,
     ],
     weight: 22,
     label: "Too-good-to-be-true task or part-time job offer",
@@ -211,7 +217,7 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     family: "SECR",
     patterns: [
       /\b(?:do not|don't)\s+(?:hang up|disconnect|cut the call|leave the call)\b/i,
-      /\bstay\s+on\s+(?:the video call|video call|the skype|skype|the whatsapp call|whatsapp call|the camera|camera)\b/i,
+      /\bstay\s+on\s+(?:the\s+video\s+call|video\s+call|the\s+skype|skype|the\s+whatsapp\s+call|whatsapp\s+call|the\s+camera|camera|the\s+call|call)\b/i,
       /(?:कॉल मत काटना|वीडियो कॉल पर बने रहें)/,
     ],
     weight: 25,

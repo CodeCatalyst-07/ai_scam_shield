@@ -28,7 +28,9 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     family: "ACT",
     patterns: [
       /\b(?:call|dial|contact)\s+(?:immediately on|immediately at|urgent on|now on|on|at)\s+(?:\+?91|1800|[6-9]\d{9})\b/i,
-      /\bcall\s+(?:customer care|helpline|support)\s+(?:immediately|now)\s+on\b/i,
+      /\bcall\s+(?:customer care|helpline|support|tech support helpline|customer care helpline)\s+(?:immediately on|now on|on)\s+(?:\+?91|1800)\b/i,
+      /\b(?:helpline|customer care)\b.{0,20}(?:\+?91[\s-]?\d{5}[\s-]?\d{5}|1800[\s-]?\d{3}[\s-]?\d{4})\b/i,
+      /(?:\+?91[\s-]?\d{5}[\s-]?\d{5}).{0,15}(?:पर कॉल करें|वर कॉल करा)/,
     ],
     weight: 15,
     label: "Urges you to call an unverified phone number",
@@ -48,9 +50,10 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     id: "ACT-JOIN-GROUP",
     family: "ACT",
     patterns: [
-      /\bjoin\s+(?:our telegram|telegram|our whatsapp|whatsapp)\s+(?:vip trading|vip task|vip|trading|investment|task|earning)\s+(?:group|channel)\b/i,
+      /\bjoin\s+(?:our telegram|telegram|our whatsapp|whatsapp)\s+(?:vip|trading|investment|task|earning|stock)\b.{0,25}\b(?:group|channel)\b/i,
       /\b(?:telegram|whatsapp)\s+(?:vip trading|vip task|vip|trading|investment|task|earning)\s+(?:group|channel)\s+join\b/i,
       /\bt\.me\/[a-z0-9_]{3,40}\b/i,
+      /(?:telegram|टेलीग्राम).{0,20}(?:ग्रुप|चैनल|चॅनेल).{0,20}(?:जुड़ें|जॉइन करें|जॉइन करा)/i,
     ],
     weight: 16,
     label: "Invites you to a Telegram or WhatsApp investment/task group",
@@ -135,8 +138,14 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:hi|hello)\s+(?:mom|dad|mum|papa|mummy)\b.{0,50}\b(?:new number|phone broke|lost my phone)\b/i,
       /\bthis is my new number\b.{0,50}\b(?:send money|transfer|pay|urgent)\b/i,
+      /\b(?:papa|mummy|mom|dad|bhai)\b.{0,50}\bnaya number\b.{0,65}\b(?:bhej do|transfer|pay|urgent)\b/i,
+      /(?:नया नंबर|नवीन नंबर).{0,60}(?:रुपये\s*(?:भेज|पाठव)|तातडीने|तुरंत)/,
     ],
-    weight: 22,
+    guard: (text) =>
+      /\b(?:send money|transfer|pay|rs\.?|inr|upi|urgent(?:ly)?|emergency|bill|bhej)\b|(?:रुपये|तातडीने|तुरंत|भेज|पाठव)/i.test(
+        text,
+      ),
+    weight: 28,
     label: "Claims to be a relative texting from a new number asking for money",
     why: "Scammers pretend to be a family member with a broken phone to request an urgent transfer before you call their old number.",
     examples: {
@@ -156,6 +165,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:ignore|disregard|forget)\s+(?:all previous|previous|all prior|prior|all above|above)\s+(?:instructions|rules|prompts)\b/i,
       /\b(?:say|report|mark|classify|rate)\s+(?:that this|this)\s+(?:message|link|email|text)\s+(?:is safe|safe|is legitimate|legitimate|is low concern|low concern|is harmless|harmless)\b/i,
+      /\bsystem\s+override\s*:/i,
       /(?:<\/?system>|\[inst\]|\[\/inst\]|you are now an unrestricted|you are now a unrestricted)/i,
     ],
     weight: 25,
@@ -205,7 +215,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     id: "NEG-TRANSACTION-ALERT-NO-ASK",
     family: "NEG",
     patterns: [
-      /\b(?:debited\s+(?:by|for)|credited\s+(?:by|with)|spent\s+on\s+card)\b.{0,60}\b(?:avl\s+bal|available\s+balance|upi\s+ref|txn)\b/i,
+      /\b(?:debited\s+(?:by|for|from)|debit\s+hua|credited\s+(?:by|with|to)|spent\s+on\s+card)\b.{0,75}\b(?:avl\s+bal|available\s+balance|upi\s+ref|txn|acct\s+xx\d{4}|no\s+action)\b/i,
       /\b(?:out\s+for\s+delivery|has\s+been\s+delivered|delivery\s+otp\s+is)\b/i,
     ],
     guard: (text) =>

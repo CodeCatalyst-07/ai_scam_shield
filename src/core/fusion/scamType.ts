@@ -44,8 +44,8 @@ const RULE_SCAM_TYPE_MAP: Readonly<Record<string, readonly ScamTypeContribution[
   "FEAR-UTILITY-DISCONNECT": [{ scamType: "utility_challan", weight: 45 }],
   "ACT-CALL-NUMBER": [{ scamType: "fake_customer_care", weight: 20 }],
   "RWD-CASHBACK-REFUND": [
-    { scamType: "upi_collect", weight: 20 },
-    { scamType: "fake_ecommerce", weight: 15 },
+    { scamType: "fake_ecommerce", weight: 22 },
+    { scamType: "upi_collect", weight: 15 },
   ],
   "CHAN-NEW-NUMBER-FAMILY": [{ scamType: "voice_impersonation", weight: 35 }],
 };
@@ -77,6 +77,16 @@ export function classifyScamType(
 
   if (entities.upiLinks.length > 0) {
     addScore("upi_collect", 25);
+  }
+
+  const ruleSet = new Set(findings.map((f) => f.ruleId));
+  if (
+    ruleSet.has("ACT-CALL-NUMBER") &&
+    (ruleSet.has("CRED-OTP-SHARE-REQUEST") ||
+      ruleSet.has("CRED-PIN-CVV-PASSWORD") ||
+      ruleSet.has("RWD-CASHBACK-REFUND"))
+  ) {
+    addScore("fake_customer_care", 65);
   }
 
   const candidates: ScamTypeCandidate[] = Array.from(scores.entries())

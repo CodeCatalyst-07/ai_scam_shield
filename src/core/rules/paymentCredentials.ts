@@ -1,4 +1,5 @@
 import type { RuleDefinition } from "./types";
+import { isDoorstepDeliveryOtp, isEducationalNegatedAsk } from "./guards";
 
 export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
   {
@@ -6,8 +7,9 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     family: "PAY",
     patterns: [
       /\b(?:registration|processing|verification|clearance|security|refundable)\s+(?:fee|deposit|charge|charges)\b/i,
+      /\b(?:unpaid\s+(?:duty|customs)|duty|clearance|booking|handling)\s+fee\b/i,
       /\bpay\s+(?:gst|tax|processing)\s+(?:first|before|to\s+release)\b/i,
-      /(?:रजिस्ट्रेशन फीस|प्रोसेसिंग फीस|सिक्योरिटी डिपॉजिट|नोंदणी शुल्क)/,
+      /(?:रजिस्ट्रेशन फीस|प्रोसेसिंग फीस|सिक्योरिटी डिपॉजिट|नोंदणी शुल्क|क्लिअरन्स शुल्क)/,
     ],
     weight: 25,
     label: "Asks for an upfront fee or refundable deposit",
@@ -30,7 +32,8 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     family: "PAY",
     patterns: [
       /\b(?:google play|apple|amazon|steam)\s+(?:gift card|voucher code|redeem code)\b.{0,35}\b(?:send|pay|share|buy)\b/i,
-      /\b(?:pay|transfer|deposit funds|deposit money|deposit|send)\s+(?:via|in|using)\s+(?:usdt|bitcoin|crypto|gift cards|gift card)\b/i,
+      /\b(?:pay|transfer|deposit funds|deposit money|deposit|send)\b.{0,25}\b(?:via|in|using)\s+(?:usdt|bitcoin|crypto|gift cards|gift card)\b/i,
+      /\b(?:paisa\s+double|profit)\b.{0,20}\bvia\s+(?:usdt|bitcoin|crypto)\b/i,
     ],
     weight: 28,
     label: "Requests payment via gift cards or cryptocurrency",
@@ -73,7 +76,8 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:enter|type|put|input)\s+(?:your upi pin|upi pin|your mpin|mpin|your pin|pin)\s+to\s+(?:receive|get|claim|accept)\b/i,
       /\bapprove\s+(?:the upi collect|upi collect|the upi|upi|the collect|collect)\s+request\s+to\s+(?:receive|get)\b/i,
-      /(?:पैसे पाने के लिए|कैशबैक लेने के लिए).{0,50}(?:पिन डालें|upi pin)/i,
+      /\bpaise\s+(?:receive|milne)\s+karne\s+ke\s+liye\b.{0,45}\bpin\b/i,
+      /(?:पैसे पाने के लिए|(?:पैसे|रुपये)\s+मिळवण्यासाठी|कैशबैक लेने के लिए).{0,55}(?:पिन डालें|पिन टाका|upi pin)/i,
     ],
     weight: 35,
     hardFloor: "likely",
@@ -95,7 +99,8 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     family: "PAY",
     patterns: [
       /\bscan\s+(?:this|the)\s+qr\s*(?:code)?\s+to\s+(?:receive|get|claim|accept)\b/i,
-      /(?:पैसे लेने के लिए|रिफंड पाने के लिए).{0,25}qr/i,
+      /\b(?:receive|paise\s+receive)\b.{0,40}\bqr\s+code\s+scan\b/i,
+      /(?:(?:पैसे|रुपये|कैशबैक|रिफंड)\s+(?:लेने|पाने|प्राप्त करने)\s+के\s+लिए).{0,40}(?:qr|क्यूआर कोड)/i,
     ],
     weight: 30,
     hardFloor: "likely",
@@ -121,11 +126,8 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
       /\b(?:otp|one time password)\s+(?:bhejo|bhejiye|batao|batayein|share karein|dijiye)\b/i,
       /(?:ओटीपी\s*(?:बताएं|बताओ|भेजें|भेजो|शेयर करें|सांगा|शेअर करा))/,
     ],
-    // Guard rejects messages that are explicitly warning NOT to share an OTP.
-    guard: (text) =>
-      !/\b(?:do not|don't|never)\s+share\b/i.test(text) &&
-      !/\bkisi\s+(?:ko|ke\s+saath)\s+(?:share\s+na|na\s+batay)/i.test(text) &&
-      !/(?:किसी को न बताएं|शेयर न करें|कोणालाही सांगू नका|कोणालाही शेअर करू नका)/.test(text),
+    // Guard rejects messages that are warning NOT to share OTPs or genuine doorstep delivery notices.
+    guard: (text) => !isEducationalNegatedAsk(text) && !isDoorstepDeliveryOtp(text),
     weight: 35,
     hardFloor: "likely",
     label: "Asks you to share an OTP",
@@ -149,10 +151,11 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     id: "CRED-PIN-CVV-PASSWORD",
     family: "CRED",
     patterns: [
-      /\b(?:share|send|enter|tell|provide|confirm)\s+(?:me your|us your|your)\s+(?:atm pin|cvv|card number|netbanking password|mpin|card expiry)\b/i,
+      /\b(?:share|send|enter|tell|provide|confirm|verify)\s+(?:me your|us your|your|the)?\s*(?:atm pin|card cvv|cvv|card number|netbanking password|mpin|card expiry)\b/i,
       /\b(?:cvv|atm pin|netbanking password)\s+(?:batao|bhejo|dalein)\b/i,
+      /(?:पिन\s+व\s+ओटीपी\s+बताएं|(?:एटीएम|कार्ड)\s*पिन.{0,15}बताएं)/,
     ],
-    guard: (text) => !/\b(?:do not|don't|never)\s+share\b/i.test(text),
+    guard: (text) => !isEducationalNegatedAsk(text),
     weight: 35,
     hardFloor: "likely",
     label: "Asks for PIN, CVV, or banking password",
@@ -194,6 +197,7 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     patterns: [
       /\b(?:install|download|open|use)\s+(?:anydesk|teamviewer|quicksupport|rustdesk|airdroid|screenshare)\b/i,
       /\b(?:anydesk|teamviewer|quicksupport|rustdesk)\s+(?:code|id|number)\b/i,
+      /\b(?:anydesk|teamviewer|quicksupport|rustdesk)\b.{0,20}(?:इन्स्टॉल करा|इंस्टॉल करें|डाउनलोड करा)/i,
     ],
     weight: 35,
     hardFloor: "likely",

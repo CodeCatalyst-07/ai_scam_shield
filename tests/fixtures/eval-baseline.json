@@ -1,0 +1,18 @@
+{
+  "totalCases": 142,
+  "legitCount": 76,
+  "trickyLegitCount": 33,
+  "scamCount": 66,
+  "precision": 1,
+  "recall": 1,
+  "f1": 1,
+  "legitFalsePositiveRate": 0,
+  "trickyLegitFalsePositiveRate": 0,
+  "scamTypeAccuracy": 1,
+  "perLanguageMinRecall": {
+    "en": 1,
+    "hinglish": 1,
+    "hi": 1,
+    "mr": 1
+  }
+}

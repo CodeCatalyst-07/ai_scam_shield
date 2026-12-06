@@ -1,23 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { analyzeDeterministic, compareRiskLevels, fuse } from "@/core";
+import { analyzeDeterministic, compareRiskLevels, fuse, SCAM_TYPES } from "@/core";
 import { GOLDEN_CASES } from "../../fixtures/golden";
 
 describe("golden regression suite", () => {
   it("meets minimum legitimate/scam counts and multi-language/scam-type coverage", () => {
     const legit = GOLDEN_CASES.filter((c) => c.category === "legit");
+    const trickyLegit = legit.filter((c) => c.tricky);
     const scams = GOLDEN_CASES.filter((c) => c.category === "scam");
-    const scamTypes = new Set(
-      scams
-        .map((c) => c.expected.scamType)
-        .filter((s): s is NonNullable<typeof s> => s !== undefined),
-    );
-    const languages = new Set(GOLDEN_CASES.map((c) => c.language));
+    const byLanguage = {
+      en: GOLDEN_CASES.filter((c) => c.language === "en").length,
+      hinglish: GOLDEN_CASES.filter((c) => c.language === "hinglish").length,
+      hi: GOLDEN_CASES.filter((c) => c.language === "hi").length,
+      mr: GOLDEN_CASES.filter((c) => c.language === "mr").length,
+    };
 
-    expect(GOLDEN_CASES.length).toBeGreaterThanOrEqual(40);
-    expect(legit.length).toBeGreaterThanOrEqual(22);
-    expect(scams.length).toBeGreaterThanOrEqual(18);
-    expect(scamTypes.size).toBeGreaterThanOrEqual(10);
-    expect(languages).toEqual(new Set(["en", "hinglish", "hi", "mr"]));
+    const scamTypeCounts = new Map<string, number>();
+    for (const st of SCAM_TYPES) scamTypeCounts.set(st, 0);
+    for (const s of scams) {
+      if (s.expected.scamType) {
+        scamTypeCounts.set(s.expected.scamType, (scamTypeCounts.get(s.expected.scamType) ?? 0) + 1);
+      }
+    }
+
+    expect(GOLDEN_CASES.length).toBeGreaterThanOrEqual(130);
+    expect(legit.length).toBeGreaterThanOrEqual(70);
+    expect(trickyLegit.length).toBeGreaterThanOrEqual(25);
+    expect(scams.length).toBeGreaterThanOrEqual(60);
+    expect(byLanguage.en).toBeGreaterThanOrEqual(70);
+    expect(byLanguage.hinglish).toBeGreaterThanOrEqual(20);
+    expect(byLanguage.hi).toBeGreaterThanOrEqual(20);
+    expect(byLanguage.mr).toBeGreaterThanOrEqual(10);
+
+    for (const st of SCAM_TYPES) {
+      expect(
+        scamTypeCounts.get(st) ?? 0,
+        `Expected at least 2 golden scam cases with expected.scamType="${st}"`,
+      ).toBeGreaterThanOrEqual(2);
+    }
   });
 
   it("evaluates every golden case within expected risk bounds and rule assertions", () => {
