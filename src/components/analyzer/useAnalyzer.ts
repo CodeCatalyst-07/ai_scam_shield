@@ -84,15 +84,15 @@ export function useAnalyzer({
     setStatus("idle");
   }, []);
 
-  const submit = useCallback(async () => {
+  const submit = useCallback(async (): Promise<"ok" | "validation" | "error" | "aborted"> => {
     const trimmed = text.trim();
     if (!trimmed) {
       setValidationError("empty");
-      return false;
+      return "validation";
     }
     if (text.length > maxInputChars) {
       setValidationError("too_long");
-      return false;
+      return "validation";
     }
 
     abortActive();
@@ -127,10 +127,10 @@ export function useAnalyzer({
     }
 
     // Ignore stale response if the user cancelled or started a new request.
-    if (controller.signal.aborted && (!result.ok && result.code === "aborted")) {
+    if (controller.signal.aborted && !result.ok && result.code === "aborted") {
       setError({ code: "aborted" });
       setStatus("error");
-      return false;
+      return "aborted";
     }
 
     if (result.ok) {
@@ -138,7 +138,7 @@ export function useAnalyzer({
       setResponse(result.data);
       setError(null);
       setStatus("success");
-      return true;
+      return "ok";
     }
 
     setError({
@@ -148,7 +148,7 @@ export function useAnalyzer({
         : {}),
     });
     setStatus("error");
-    return false;
+    return "error";
   }, [abortActive, kindChoice, maxInputChars, senderHint, text, timeoutMs]);
 
   const cancel = useCallback(() => {
