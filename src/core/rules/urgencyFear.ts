@@ -5,7 +5,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     id: "URG-DEADLINE",
     family: "URG",
     patterns: [
-      /\bwithin\s+(?:\d{1,3}\s+(?:minutes?|hours?|hrs?)|24\s*hrs)\b/i,
+      /\b(?:within|in)\s+(?:\d{1,3}\s+(?:minutes?|hours?|hrs?)|24\s*hrs)\b/i,
       /\b(?:urgent action required|act immediately|respond immediately|last warning|final notice|expires today|last chance|only today)\b/i,
     ],
     weight: 15,
@@ -113,7 +113,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     family: "FEAR",
     patterns: [
       /\b(?:account|funds|balance)\s+(?:will be|has been|is)\s+(?:frozen|seized|on hold|debit-freezed)\b/i,
-      /\bfreeze\s+your\s+(?:bank\s+)?account\b/i,
+      /\bfreeze\s+your\s+(?:bank\s+account|account)\b/i,
       /(?:खाता फ्रीज|बैंक खाता सीज)/,
     ],
     weight: 22,
@@ -135,7 +135,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     family: "FEAR",
     patterns: [
       /\b(?:illegal parcel|drugs|mdma|contraband|fake passport)\b.{0,50}\b(?:seized|intercepted|customs|courier)\b/i,
-      /\b(?:parcel|package)\s+(?:containing|with)\s+(?:illegal|drugs|narcotics|passports)\b/i,
+      /\b(?:parcel|package)\s+(?:containing|with)\s+(?:illegal|drugs|narcotics|fake\s+passports|passports)\b/i,
     ],
     weight: 26,
     label: "Claim of an illegal parcel in your name",
@@ -177,7 +177,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     family: "FEAR",
     patterns: [
       /\b(?:electricity|power|gas|water)\s+(?:supply|connection|meter)\s+(?:will be|shall be)\s+disconnected\s+(?:tonight|today)\b/i,
-      /\bpending\s+(?:e-?challan|traffic challan|electricity bill)\b.{0,40}\b(?:pay|settle|disconnected)\b/i,
+      /\bpending\s+(?:e-?challan|traffic challan|electricity bill)\b.{0,40}\b(?:pay|paid|settle|disconnected)\b/i,
       /(?:बिजली कनेक्शन काट|बिजली बिल बकाया)/,
     ],
     weight: 24,
@@ -199,7 +199,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
     family: "FEAR",
     patterns: [
       /\b(?:send to your contacts|morphed photos|call all your contacts|shame you)\b.{0,40}\b(?:loan|repay|overdue)\b/i,
-      /\b(?:loan|repay)\b.{0,40}\b(?:morphed|contact list|defame)\b/i,
+      /\b(?:loan|repay)\b.{0,40}\b(?:morphed|contact list|all your contacts|defame)\b/i,
     ],
     weight: 24,
     label: "Loan-app harassment or contact shaming threat",

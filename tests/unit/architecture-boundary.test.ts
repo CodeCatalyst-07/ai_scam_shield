@@ -24,12 +24,17 @@ function collectTsFiles(dir: string): string[] {
 }
 
 describe("src/core architecture boundary", () => {
-  it("has zero existing imports from next, react, or src/providers in src/core", () => {
+  it("has zero forbidden framework, provider, config, console, or clock calls in src/core", () => {
     const files = collectTsFiles(CORE_DIR);
+    expect(files.length).toBeGreaterThan(0);
+
     for (const file of files) {
       const content = fs.readFileSync(file, "utf8");
       expect(content).not.toMatch(/from\s+["'](next|react|react-dom)(\/|["'])/);
-      expect(content).not.toMatch(/from\s+["'](@\/|\.\.\/).*providers/);
+      expect(content).not.toMatch(/from\s+["'](@\/|\.\.\/).*(providers|app|config|components)/);
+      expect(content).not.toMatch(/\bconsole\.(log|warn|error|info|debug)\b/);
+      expect(content).not.toMatch(/\bDate\.now\s*\(/);
+      expect(content).not.toMatch(/\bMath\.random\s*\(/);
     }
   });
 
@@ -41,6 +46,7 @@ describe("src/core architecture boundary", () => {
       'import { NextResponse } from "next/server";\nexport const x = NextResponse;\n',
       'import { useState } from "react";\nexport const x = useState;\n',
       'import { client } from "@/providers/llm";\nexport const x = client;\n',
+      'import { getServerEnv } from "@/config/env";\nexport const x = getServerEnv;\n',
     ];
 
     for (const code of samples) {

@@ -27,8 +27,8 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     id: "PAY-GIFTCARD-CRYPTO",
     family: "PAY",
     patterns: [
-      /\b(?:google play|apple|amazon|steam)\s+(?:gift\s+card|voucher\s+code|redeem\s+code)\b.{0,35}\b(?:send|pay|share|buy)\b/i,
-      /\b(?:pay|transfer|deposit)\s+(?:via|in|using)\s+(?:usdt|bitcoin|crypto|gift\s+cards?)\b/i,
+      /\b(?:google play|apple|amazon|steam)\s+(?:gift card|voucher code|redeem code)\b.{0,35}\b(?:send|pay|share|buy)\b/i,
+      /\b(?:pay|transfer|deposit funds|deposit money|deposit|send)\s+(?:via|in|using)\s+(?:usdt|bitcoin|crypto|gift cards|gift card)\b/i,
     ],
     weight: 28,
     label: "Requests payment via gift cards or cryptocurrency",
@@ -48,7 +48,7 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     id: "PAY-PERSONAL-ACCOUNT",
     family: "PAY",
     patterns: [
-      /\btransfer\s+(?:money|funds|amount)\s+to\s+(?:this\s+)?(?:personal|safe|rbi|escrow|verification)\s+account\b/i,
+      /\b(?:transfer|send)\s+(?:money|funds|amount)\s+to\s+(?:this personal|personal|this safe|safe|this rbi safe|rbi safe|this rbi|rbi|rbi escrow|escrow|verification)\s+account\b/i,
       /\b(?:send|transfer)\s+money\s+for\s+verification\b/i,
     ],
     weight: 22,
@@ -69,8 +69,8 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     id: "PAY-UPI-PIN-TO-RECEIVE",
     family: "PAY",
     patterns: [
-      /\b(?:enter|type|put|input)\s+(?:your\s+)?(?:upi\s+pin|mpin|pin)\s+to\s+(?:receive|get|claim|accept)\b/i,
-      /\bapprove\s+(?:the\s+)?(?:upi|collect)\s+request\s+to\s+(?:receive|get)\b/i,
+      /\b(?:enter|type|put|input)\s+(?:your upi pin|upi pin|your mpin|mpin|your pin|pin)\s+to\s+(?:receive|get|claim|accept)\b/i,
+      /\bapprove\s+(?:the upi collect|upi collect|the upi|upi|the collect|collect)\s+request\s+to\s+(?:receive|get)\b/i,
       /(?:पैसे पाने के लिए|कैशबैक लेने के लिए).{0,25}(?:पिन डालें|upi pin)/i,
     ],
     weight: 35,
@@ -114,7 +114,8 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     id: "CRED-OTP-SHARE-REQUEST",
     family: "CRED",
     patterns: [
-      /\b(?:share|send|tell|give|forward|provide|read out|reply with|confirm)\s+(?:me\s+|us\s+)?(?:the\s+|your\s+)?(?:otp|one time password|verification code)\b/i,
+      /\b(?:share|send|tell|give|forward|provide|read out|reply with|confirm)\s+(?:me the|me your|us the|us your|the|your)\s+(?:otp|one time password|verification code)\b/i,
+      /\b(?:share|send|tell|give|forward|provide|read out|reply with|confirm)\s+(?:otp|one time password|verification code)\b/i,
       /\b(?:otp|one time password)\s+(?:bhejo|bhejiye|batao|batayein|share karein|dijiye)\b/i,
       /(?:ओटीपी\s*(?:बताएं|बताओ|भेजें|भेजो|शेयर करें))/,
     ],
@@ -144,7 +145,7 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     id: "CRED-PIN-CVV-PASSWORD",
     family: "CRED",
     patterns: [
-      /\b(?:share|send|enter|tell|provide|confirm)\s+(?:me\s+|us\s+)?(?:your\s+)?(?:atm\s+pin|cvv|card\s+number|netbanking\s+password|mpin|card\s+expiry)\b/i,
+      /\b(?:share|send|enter|tell|provide|confirm)\s+(?:me your|us your|your)\s+(?:atm pin|cvv|card number|netbanking password|mpin|card expiry)\b/i,
       /\b(?:cvv|atm pin|netbanking password)\s+(?:batao|bhejo|dalein)\b/i,
     ],
     guard: (text) => !/\b(?:do not|don't|never)\s+share\b/i.test(text),
@@ -167,7 +168,7 @@ export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
     id: "CRED-AADHAAR-PAN",
     family: "CRED",
     patterns: [
-      /\b(?:send|share|upload|whatsapp)\s+(?:your\s+)?(?:aadhaar|aadhar|pan card|passport)\s+(?:photo|copy|number|front and back)\b/i,
+      /\b(?:send|share|upload|whatsapp)\s+(?:your aadhaar|your aadhar|your pan card|your passport|aadhaar|aadhar|pan card|passport)\s+(?:photo|copy|number|front and back)\b/i,
     ],
     weight: 20,
     label: "Requests Aadhaar or PAN copy over chat or an unverified link",

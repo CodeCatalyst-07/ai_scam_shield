@@ -101,10 +101,11 @@ export function extractEntities(
 
   const emails = collectMatches(normalised, EMAIL_REGEX, false);
   const emailSpans = emails.map((e) => e.span);
+  const upiLinkSpans = upiLinks.map((u) => u.span);
 
-  // Exclude UPI IDs that overlap an email address (emails have a dot in the domain).
+  // Exclude UPI IDs that overlap an email address or a upi:// deep link.
   const upiIds = collectMatches(normalised, UPI_ID_REGEX, false).filter(
-    (item) => !overlapsAny(item.span, emailSpans),
+    (item) => !overlapsAny(item.span, [...emailSpans, ...upiLinkSpans]),
   );
 
   const phones = collectMatches(normalised, PHONE_REGEX, false).map((item) => ({

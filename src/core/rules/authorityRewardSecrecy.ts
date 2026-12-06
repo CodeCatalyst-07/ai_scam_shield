@@ -90,8 +90,8 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     id: "RWD-LOTTERY-PRIZE",
     family: "RWD",
     patterns: [
-      /\b(?:won|winner of)\s+(?:a\s+)?(?:lottery|kbc|lucky draw|bumper prize|jackpot)\b/i,
-      /\bcongratulations!?\s+you\s+(?:have\s+)?won\b/i,
+      /\b(?:won a|won|winner of a|winner of our|winner of)\s+(?:lottery|kbc|lucky draw|bumper prize|jackpot)\b/i,
+      /\bcongratulations!?\s+you\s+(?:have won|won)\b/i,
       /(?:लॉटरी जीती|इनाम जीता|केबीसी लॉटरी)/,
     ],
     weight: 25,
@@ -112,8 +112,8 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     id: "RWD-GUARANTEED-RETURNS",
     family: "RWD",
     patterns: [
-      /\b(?:guaranteed|assured)\s+(?:daily\s+)?(?:profit|returns|income)\b/i,
-      /\b(?:double your money|100%\s+profit|200%\s+return|risk-free\s+(?:profit|trading))\b/i,
+      /\b(?:guaranteed daily|assured daily|guaranteed|assured)\s+(?:profit|returns|income)\b/i,
+      /\b(?:double your money|100%\s+profit|200%\s+return|risk-free profit|risk-free trading)\b/i,
       /(?:पक्का मुनाफा|दोगुना पैसा|गारंटीड रिटर्न)/,
     ],
     weight: 25,
@@ -156,8 +156,10 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     id: "RWD-EASY-MONEY-JOB",
     family: "RWD",
     patterns: [
-      /\bearn\s+(?:₹|rs\.?|inr)?\s*\d[\d,]*\s*(?:per day|daily|per task|per hour)\b/i,
+      /\bearn\s+(?:₹|rs\.?|inr)\s*\d[\d,]*\s*(?:per day|daily|per task|per hour)\b/i,
+      /\bearn\s+\d[\d,]*\s*(?:per day|daily|per task|per hour)\b/i,
       /\b(?:like youtube videos|google maps review|rating tasks?|prepaid tasks?)\b.{0,40}\b(?:earn|income|salary|paid)\b/i,
+      /\b(?:paid|earn|income)\b.{0,30}\b(?:like youtube videos|google maps review|rating tasks?|prepaid tasks?)\b/i,
       /(?:घर बैठे कमाएं|रोज़ कमाएं)/,
     ],
     weight: 22,
@@ -182,6 +184,11 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
       /\b(?:keep this strictly confidential|secret investigation|confidentiality agreement)\b/i,
       /(?:किसी को मत बताना|परिवार को न बताएं)/,
     ],
+    // Do not flag genuine bank warnings telling users not to share their OTP/PIN/CVV.
+    guard: (text) =>
+      !/\b(?:do not|don't|never)\s+tell\s+anyone\s+(?:your\s+)?(?:atm\s+pin|otp|pin|cvv|password)\b/i.test(
+        text,
+      ),
     weight: 25,
     label: "Instructs you to hide this from family or police",
     why: "Demanding secrecy keeps you isolated so no one around you can point out the scam.",
@@ -201,7 +208,7 @@ export const AUTHORITY_REWARD_SECRECY_RULES: readonly RuleDefinition[] = [
     family: "SECR",
     patterns: [
       /\b(?:do not|don't)\s+(?:hang up|disconnect|cut the call|leave the call)\b/i,
-      /\bstay\s+on\s+(?:the\s+)?(?:video\s+call|skype|whatsapp\s+call|camera)\b/i,
+      /\bstay\s+on\s+(?:the video call|video call|the skype|skype|the whatsapp call|whatsapp call|the camera|camera)\b/i,
       /(?:कॉल मत काटना|वीडियो कॉल पर बने रहें)/,
     ],
     weight: 25,

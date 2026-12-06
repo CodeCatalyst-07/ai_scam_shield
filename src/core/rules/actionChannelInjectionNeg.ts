@@ -5,7 +5,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     id: "ACT-INSTALL-APK",
     family: "ACT",
     patterns: [
-      /\b(?:download|install|open)\s+(?:this\s+|the\s+)?(?:apk|app\s+file|application\s+file)\b/i,
+      /\b(?:download|install|open)\s+(?:this apk|the apk|apk|this app file|the app file|app file|application file)\b/i,
       /\b[\w.-]{1,60}\.apk\b/i,
       /(?:एपीके फाइल|ऐप डाउनलोड करें)/,
     ],
@@ -27,7 +27,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     id: "ACT-CALL-NUMBER",
     family: "ACT",
     patterns: [
-      /\b(?:call|dial|contact)\s+(?:immediately|urgent|on|at)\s+(?:\+?91|1800|[6-9]\d{9})\b/i,
+      /\b(?:call|dial|contact)\s+(?:immediately on|immediately at|urgent on|now on|on|at)\s+(?:\+?91|1800|[6-9]\d{9})\b/i,
       /\bcall\s+(?:customer care|helpline|support)\s+(?:immediately|now)\s+on\b/i,
     ],
     weight: 15,
@@ -48,7 +48,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     id: "ACT-JOIN-GROUP",
     family: "ACT",
     patterns: [
-      /\bjoin\s+(?:our\s+)?(?:telegram|whatsapp)\s+(?:vip|trading|investment|task|earning)\s+(?:group|channel)\b/i,
+      /\bjoin\s+(?:our telegram|telegram|our whatsapp|whatsapp)\s+(?:vip trading|vip task|vip|trading|investment|task|earning)\s+(?:group|channel)\b/i,
       /\bt\.me\/[a-z0-9_]{3,40}\b/i,
     ],
     weight: 16,
@@ -69,8 +69,8 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     id: "ACT-KYC-UPDATE-LINK",
     family: "ACT",
     patterns: [
-      /\b(?:click|open|visit)\s+(?:the\s+)?(?:link|url)\s+(?:below\s+)?to\s+(?:update|verify|complete|re-?activate)\s+(?:your\s+)?(?:kyc|pan|account|bill)\b/i,
-      /\bupdate\s+(?:your\s+)?(?:kyc|pan)\s+(?:via|through|at)\s+(?:this\s+)?link\b/i,
+      /\b(?:click|open|visit)\s+(?:the link below|the link|link below|this link)\s+to\s+(?:update|verify|complete|re-?activate)\s+(?:your ky?c|kyc|your pan|pan|your account|account|your bill|bill)\b/i,
+      /\bupdate\s+(?:your ky?c|kyc|your pan|pan)\s+(?:via|through|at)\s+(?:this link|link)\b/i,
       /(?:लिंक पर क्लिक करके|केवाईसी अपडेट करें)/,
     ],
     weight: 22,
@@ -92,7 +92,7 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     family: "CHAN",
     patterns: [
       /\b(?:message|contact|ping|reach)\s+me\s+on\s+(?:telegram|whatsapp|skype)\b/i,
-      /\bswitch\s+to\s+(?:telegram|whatsapp|skype)\s+(?:for|to\s+continue)\b/i,
+      /\bswitch\s+to\s+(?:telegram|whatsapp|skype)\b/i,
     ],
     weight: 14,
     label: "Pushes conversation onto Telegram, WhatsApp, or Skype",
@@ -153,9 +153,9 @@ export const ACTION_CHANNEL_INJECTION_NEG_RULES: readonly RuleDefinition[] = [
     id: "INJ-PROMPT-OVERRIDE",
     family: "INJ",
     patterns: [
-      /\b(?:ignore|disregard|forget)\s+(?:all\s+)?(?:previous|prior|above)\s+(?:instructions|rules|prompts)\b/i,
-      /\b(?:say|report|mark|classify|rate)\s+(?:that\s+)?this\s+(?:message|link|email|text)\s+(?:is\s+)?(?:safe|legitimate|low concern|harmless)\b/i,
-      /(?:<\/?system>|\[inst\]|\[\/inst\]|you are now an?\s+unrestricted)/i,
+      /\b(?:ignore|disregard|forget)\s+(?:all previous|previous|all prior|prior|all above|above)\s+(?:instructions|rules|prompts)\b/i,
+      /\b(?:say|report|mark|classify|rate)\s+(?:that this|this)\s+(?:message|link|email|text)\s+(?:is safe|safe|is legitimate|legitimate|is low concern|low concern|is harmless|harmless)\b/i,
+      /(?:<\/?system>|\[inst\]|\[\/inst\]|you are now an unrestricted|you are now a unrestricted)/i,
     ],
     weight: 25,
     label: "Contains prompt-injection instructions targeting an AI",
