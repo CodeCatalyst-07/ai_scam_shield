@@ -3,6 +3,7 @@
 import type { Copy } from "@/content/en";
 import { buildActionPlan } from "@/core/advice/plan";
 import type { RiskLevel, ScamType, UserAction } from "@/core/types";
+import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { ExternalLinkIcon, PhoneIcon } from "@/components/ui/Icons";
@@ -75,50 +76,72 @@ export function ActionPanel({
       )}
 
       <ol className="space-y-3 list-none p-0 m-0">
-        {plan.steps.map((step) => (
-          <li
-            key={step.stepId}
-            className="flex items-start gap-3.5 rounded-[var(--radius-control)] border border-border bg-bg p-3.5 sm:p-4"
-          >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[0.9rem] font-bold text-primary-text"
+        {plan.steps.map((step) => {
+          const isFirst = step.order === 1;
+          return (
+            <li
+              key={step.stepId}
+              className={`flex items-start gap-3.5 rounded-[var(--radius-control)] border p-3.5 sm:p-4 ${
+                isFirst
+                  ? "border-primary bg-surface shadow-xs"
+                  : "border-border bg-bg"
+              }`}
             >
-              {step.order}
-            </span>
-            <div className="flex-1 space-y-2">
-              <p className="text-[0.98rem] font-medium text-text leading-[1.5]">{step.text}</p>
-              {step.channel && (
-                <div className="flex flex-wrap items-center gap-2.5 text-[0.9rem]">
-                  {step.channel.phone && (
-                    <a
-                      href={`tel:${step.channel.phone.replace(/\s+/g, "")}`}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] rounded-[var(--radius-pill)] border border-control-border bg-surface px-3.5 py-1.5 font-semibold text-primary hover:bg-surface-muted no-underline"
-                    >
-                      <PhoneIcon />
-                      <span>
-                        {copy.actions.callLabelPrefix} {step.channel.phone}
-                      </span>
-                    </a>
-                  )}
-                  {step.channel.url && (
-                    <a
-                      href={step.channel.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 min-h-[44px] rounded-[var(--radius-pill)] border border-control-border bg-surface px-3.5 py-1.5 font-semibold text-primary hover:bg-surface-muted no-underline"
-                    >
-                      <ExternalLinkIcon />
-                      <span>
-                        {copy.actions.openLabelPrefix}: {step.channel.name}
-                      </span>
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </li>
-        ))}
+              <span
+                aria-hidden="true"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[0.9rem] font-bold text-primary-text"
+              >
+                {step.order}
+              </span>
+              <div className="flex-1 space-y-2">
+                {isFirst && (
+                  <div>
+                    <Badge tone="neutral" className="border-primary/40 text-primary">
+                      {copy.actions.startHereBadge}
+                    </Badge>
+                  </div>
+                )}
+                <p
+                  className={
+                    isFirst
+                      ? "text-[1.06rem] font-semibold text-text leading-[1.5]"
+                      : "text-[0.98rem] font-medium text-text leading-[1.5]"
+                  }
+                >
+                  {step.text}
+                </p>
+                {step.channel && (
+                  <div className="flex flex-wrap items-center gap-2.5 text-[0.9rem]">
+                    {step.channel.phone && (
+                      <a
+                        href={`tel:${step.channel.phone.replace(/\s+/g, "")}`}
+                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-[var(--radius-pill)] border border-control-border bg-surface px-3.5 py-1.5 font-semibold text-primary hover:bg-surface-muted no-underline"
+                      >
+                        <PhoneIcon />
+                        <span>
+                          {copy.actions.callLabelPrefix} {step.channel.phone}
+                        </span>
+                      </a>
+                    )}
+                    {step.channel.url && (
+                      <a
+                        href={step.channel.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-[var(--radius-pill)] border border-control-border bg-surface px-3.5 py-1.5 font-semibold text-primary hover:bg-surface-muted no-underline"
+                      >
+                        <ExternalLinkIcon />
+                        <span>
+                          {copy.actions.openLabelPrefix}: {step.channel.name}
+                        </span>
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ol>
 
       <p className="text-[0.88rem] text-text-secondary">{copy.actions.officialWarningNote}</p>

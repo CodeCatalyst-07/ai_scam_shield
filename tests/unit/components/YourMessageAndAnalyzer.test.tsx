@@ -78,15 +78,15 @@ describe("YourMessage, TacticMeter, Header, Footer, and Analyzer integration", (
     await user.click(screen.getByRole("button", { name: "Bank KYC SMS" }));
     await user.click(screen.getByRole("button", { name: enCopy.form.submitButton }));
 
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
-      enCopy.errorState.heading,
-    );
+    expect(
+      await screen.findByRole("heading", { level: 1, name: enCopy.errorState.heading }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: enCopy.errorState.retryButton }));
 
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
-      "Almost certainly a scam",
-    );
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Almost certainly a scam" }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: enCopy.yourMessage.editAgainButton }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(enCopy.hero.heading);

@@ -35,6 +35,8 @@ describe("ActionPanel", () => {
       "true",
     );
 
+    expect(screen.getByText(enCopy.actions.startHereBadge)).toBeInTheDocument();
+
     await user.click(screen.getByRole("button", { name: "Sent money" }));
     expect(screen.getByRole("button", { name: "Sent money" })).toHaveAttribute(
       "aria-pressed",

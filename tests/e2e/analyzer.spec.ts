@@ -51,6 +51,21 @@ test.describe("analyzer end-to-end flows", () => {
     const axeDesktop = await new AxeBuilder({ page }).analyze();
     expect(axeDesktop.violations).toEqual([]);
 
+    // Verify mobile/narrow A2 single-column order and 200% zoom overlap/overflow
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileHeadingsY = await Promise.all([
+      page.getByRole("heading", { level: 1, name: "Almost certainly a scam" }).boundingBox(),
+      page.getByRole("heading", { level: 2, name: "What to do right now" }).boundingBox(),
+      page.getByRole("heading", { level: 2, name: "Why we flagged this" }).boundingBox(),
+      page.getByRole("heading", { level: 2, name: "What we checked" }).boundingBox(),
+      page.getByRole("heading", { level: 2, name: "Tactics used in this message" }).boundingBox(),
+      page.getByRole("heading", { level: 2, name: "Links checked" }).boundingBox(),
+      page.getByRole("heading", { level: 2, name: "Report or warn someone" }).boundingBox(),
+    ]);
+    for (let i = 1; i < mobileHeadingsY.length; i += 1) {
+      expect(mobileHeadingsY[i]!.y).toBeGreaterThan(mobileHeadingsY[i - 1]!.y);
+    }
+
     // Mobile 320px and 640px (200% zoom equivalent) overflow checks on results page
     for (const width of [320, 640]) {
       await page.setViewportSize({ width, height: 720 });
@@ -59,6 +74,17 @@ test.describe("analyzer end-to-end flows", () => {
       );
       expect(overflow).toBe(false);
     }
+
+    // Check key headings/buttons do not overlap at 640px (200% zoom)
+    const boxAction = await page
+      .getByRole("heading", { level: 2, name: "What to do right now" })
+      .boundingBox();
+    const boxMessage = await page
+      .getByRole("heading", { level: 2, name: "What we checked" })
+      .boundingBox();
+    expect(boxAction).not.toBeNull();
+    expect(boxMessage).not.toBeNull();
+    expect(boxMessage!.y).toBeGreaterThan(boxAction!.y + boxAction!.height);
 
     // Back to editing preserves text cleanly
     await page.getByRole("button", { name: "Edit and check again" }).click();
@@ -108,7 +134,7 @@ test.describe("analyzer end-to-end flows", () => {
     expect(axeDegraded.violations).toEqual([]);
   });
 
-  test("handles empty validation, 429 rate-limit, and network failures gracefully", async ({
+  test("handles empty validation, loading state, 400 too-long, 429 rate-limit, timeout/abort, and network failures gracefully", async ({
     page,
   }) => {
     await page.goto("/");
@@ -119,7 +145,46 @@ test.describe("analyzer end-to-end flows", () => {
       page.getByRole("alert").filter({ hasText: "Paste a message, link or email first" }),
     ).toBeVisible();
 
+    // Loading state + cancel (abort) flow with axe check
+    let releaseLoading: (() => void) | undefined;
+    await page.route("**/api/analyze", async (route) => {
+      await new Promise<void>((resolve) => {
+        releaseLoading = resolve;
+      });
+      await route.abort("timedout");
+    });
+
+    await page.getByRole("button", { name: "Bank KYC SMS" }).click();
+    await page.getByRole("button", { name: "Check this" }).click();
+
+    await expect(page.getByRole("heading", { level: 2, name: "Checking this message" })).toBeVisible();
+    const axeLoading = await new AxeBuilder({ page }).analyze();
+    expect(axeLoading.violations).toEqual([]);
+
+    if (releaseLoading) releaseLoading();
+    await expect(page.getByRole("heading", { level: 1, name: "We could not complete this check" })).toBeVisible();
+    await expect(page.getByText(/Could not reach the server|took too long/i)).toBeVisible();
+    const axeTimeout = await new AxeBuilder({ page }).analyze();
+    expect(axeTimeout.violations).toEqual([]);
+
+    // 400 too-long error from server
+    await page.getByRole("button", { name: "Back to message" }).click();
+    await page.unroute("**/api/analyze");
+    await page.route("**/api/analyze", async (route) => {
+      await route.fulfill({
+        status: 400,
+        contentType: "application/json",
+        body: JSON.stringify({ error: { code: "too_long", message: "Too long" } }),
+      });
+    });
+    await page.getByRole("button", { name: "Check this" }).click();
+    await expect(page.getByText(/longer than the allowed limit/i)).toBeVisible();
+    const axeTooLong = await new AxeBuilder({ page }).analyze();
+    expect(axeTooLong.violations).toEqual([]);
+
     // 429 rate limit
+    await page.getByRole("button", { name: "Back to message" }).click();
+    await page.unroute("**/api/analyze");
     await page.route("**/api/analyze", async (route) => {
       await route.fulfill({
         status: 429,
@@ -129,7 +194,6 @@ test.describe("analyzer end-to-end flows", () => {
       });
     });
 
-    await page.getByRole("button", { name: "Bank KYC SMS" }).click();
     await page.getByRole("button", { name: "Check this" }).click();
 
     const errorHeading = page.getByRole("heading", {
@@ -142,7 +206,7 @@ test.describe("analyzer end-to-end flows", () => {
     const axeError = await new AxeBuilder({ page }).analyze();
     expect(axeError.violations).toEqual([]);
 
-    // Network abort after going back to edit preserves pasted text
+    // Network failure after going back to edit preserves pasted text
     await page.getByRole("button", { name: "Back to message" }).click();
     await page.unroute("**/api/analyze");
     await page.route("**/api/analyze", async (route) => {
@@ -150,5 +214,7 @@ test.describe("analyzer end-to-end flows", () => {
     });
     await page.getByRole("button", { name: "Check this" }).click();
     await expect(page.getByText(/Could not reach the server/i)).toBeVisible();
+    const axeNetwork = await new AxeBuilder({ page }).analyze();
+    expect(axeNetwork.violations).toEqual([]);
   });
 });

@@ -5,18 +5,36 @@ import type { AnalyzeResponse, DegradedReason } from "@/contracts/analyzeRespons
 import type { Copy } from "@/content/en";
 import type { RiskLevel } from "@/core/types";
 import { Badge } from "@/components/ui/Badge";
-import {
-  AlertOctagonIcon,
-  AlertTriangleIcon,
-  CheckCircleIcon,
-  InfoCircleIcon,
-} from "@/components/ui/Icons";
+import { AlertOctagonIcon, AlertTriangleIcon, InfoCircleIcon } from "@/components/ui/Icons";
+
+export interface DegradedBannerProps {
+  copy: Copy;
+  degraded: readonly DegradedReason[];
+}
+
+export function DegradedBanner({ copy, degraded }: DegradedBannerProps) {
+  if (degraded.length === 0) return null;
+
+  return (
+    <div
+      role="status"
+      className="rounded-[var(--radius-control)] border border-border bg-surface px-4 py-3 text-[0.92rem] text-text-secondary"
+    >
+      <p className="font-semibold text-text">{copy.verdict.degradedBannerTitle}</p>
+      <ul className="mt-1 list-disc pl-5 space-y-0.5">
+        {degraded.map((reason) => (
+          <li key={reason}>{copy.verdict.degradedMessages[reason]}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export interface VerdictCardProps {
   copy: Copy;
   analysis: AnalyzeResponse["analysis"];
-  degraded: readonly DegradedReason[];
   headingRef: RefObject<HTMLHeadingElement | null>;
+  degraded?: readonly DegradedReason[];
 }
 
 const CONTAINER_CLASSES: Record<RiskLevel, string> = {
@@ -27,17 +45,22 @@ const CONTAINER_CLASSES: Record<RiskLevel, string> = {
 };
 
 function RiskIcon({ level }: { level: RiskLevel }) {
-  if (level === "low") return <CheckCircleIcon className="h-7 w-7 shrink-0" />;
-  if (level === "caution") return <InfoCircleIcon className="h-7 w-7 shrink-0" />;
-  if (level === "likely") return <AlertTriangleIcon className="h-7 w-7 shrink-0" />;
+  if (level === "low" || level === "caution") {
+    return <InfoCircleIcon className="h-7 w-7 shrink-0" />;
+  }
+  if (level === "likely") {
+    return <AlertTriangleIcon className="h-7 w-7 shrink-0" />;
+  }
   return <AlertOctagonIcon className="h-7 w-7 shrink-0" />;
 }
 
-export function VerdictCard({ copy, analysis, degraded, headingRef }: VerdictCardProps) {
+export function VerdictCard({ copy, analysis, headingRef, degraded = [] }: VerdictCardProps) {
   const { level, label, confidence, scamType } = analysis;
 
   return (
     <section aria-labelledby="verdict-heading" className="space-y-3">
+      {degraded.length > 0 && <DegradedBanner copy={copy} degraded={degraded} />}
+
       <div
         className={`rounded-[var(--radius-card)] border-2 p-5 sm:p-7 shadow-[var(--shadow-card)] ${CONTAINER_CLASSES[level]}`}
       >
@@ -80,20 +103,6 @@ export function VerdictCard({ copy, analysis, degraded, headingRef }: VerdictCar
           </Badge>
         </div>
       </div>
-
-      {degraded.length > 0 && (
-        <div
-          role="status"
-          className="rounded-[var(--radius-control)] border border-border bg-surface px-4 py-3 text-[0.92rem] text-text-secondary"
-        >
-          <p className="font-semibold text-text">{copy.verdict.degradedBannerTitle}</p>
-          <ul className="mt-1 list-disc pl-5 space-y-0.5">
-            {degraded.map((reason) => (
-              <li key={reason}>{copy.verdict.degradedMessages[reason]}</li>
-            ))}
-          </ul>
-        </div>
-      )}
     </section>
   );
 }

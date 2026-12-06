@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalyzeResponse } from "@/contracts/analyzeResponse";
 import type { KindChoice, ExamplePrompt } from "@/content/en";
 import type { UserAction } from "@/core/types";
-import { checkText, type AnalyzeClientErrorCode } from "@/lib/analyzeClient";
+import type { AnalyzeClientErrorCode } from "@/lib/analyzeClient";
 import { detectKind } from "./detectKind";
 
 export type AnalyzerStatus = "idle" | "loading" | "success" | "error";
@@ -107,6 +107,8 @@ export function useAnalyzer({ maxInputChars, timeoutMs = DEFAULT_TIMEOUT_MS }: U
 
     const resolvedKind = kindChoice === "auto" ? detectKind(text) : kindChoice;
     const trimmedSender = senderHint.trim();
+
+    const { checkText } = await import("@/lib/analyzeClient");
 
     const result = await checkText(
       {

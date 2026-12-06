@@ -50,6 +50,17 @@ describe("analyzeClient.checkText", () => {
     });
 
     server.use(
+      http.post("http://localhost/api/analyze", () =>
+        HttpResponse.json({ error: { code: "too_long", message: "Too long" } }, { status: 400 }),
+      ),
+    );
+    expect(await checkText({ kind: "message", text: "x" }, { fetchFn: localFetch })).toEqual({
+      ok: false,
+      code: "too_long",
+      status: 400,
+    });
+
+    server.use(
       http.post("http://localhost/api/analyze", () => new HttpResponse(null, { status: 403 })),
     );
     expect(await checkText({ kind: "message", text: "x" }, { fetchFn: localFetch })).toEqual({

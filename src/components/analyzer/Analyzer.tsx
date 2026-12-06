@@ -1,20 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { getCopy } from "@/content/en";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AlertTriangleIcon } from "@/components/ui/Icons";
-import { ActionPanel } from "./ActionPanel";
 import { AnalyzerForm } from "./AnalyzerForm";
-import { LinksChecked } from "./LinksChecked";
 import { LoadingCard } from "./LoadingCard";
-import { ShareReport } from "./ShareReport";
-import { TacticMeter } from "./TacticMeter";
-import { VerdictCard } from "./VerdictCard";
-import { WhyCards } from "./WhyCards";
-import { YourMessage } from "./YourMessage";
 import { useAnalyzer, type AnalyzerErrorState, type AnalyzerStatus } from "./useAnalyzer";
+
+const LazyResultsView = dynamic(() => import("./ResultsView"), {
+  ssr: false,
+});
 
 export interface AnalyzerProps {
   maxInputChars?: number;
@@ -62,7 +60,9 @@ export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerPr
     if (state.status === "loading") {
       loadingRef.current?.scrollIntoView?.({ block: "nearest" });
     } else if (state.status === "success") {
-      verdictHeadingRef.current?.focus();
+      requestAnimationFrame(() => {
+        verdictHeadingRef.current?.focus();
+      });
     } else if (state.status === "error") {
       errorHeadingRef.current?.focus();
     }
@@ -75,6 +75,7 @@ export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerPr
   }
 
   function handleSubmit() {
+    void import("./ResultsView");
     void state.submit().then((outcome) => {
       if (outcome === "validation") {
         focusTextarea();
@@ -98,69 +99,18 @@ export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerPr
   }
 
   if (state.status === "success" && state.response) {
-    const { analysis, evidence, modelSummary, linksChecked, meta } = state.response;
-    const positiveFindings = analysis.findings.filter(
-      (finding) => finding.family !== "NEG" && finding.weight > 0,
-    );
-    const negativeFindings = analysis.findings.filter(
-      (finding) => finding.family === "NEG" || finding.weight < 0,
-    );
-    const hasBankBrand =
-      analysis.scamType === "kyc_bank_block" ||
-      analysis.findings.some((finding) => finding.ruleId.startsWith("URL-BRAND"));
-
     return (
-      <div className="space-y-6">
-        <VerdictCard
-          copy={copy}
-          analysis={analysis}
-          degraded={meta.degraded}
-          headingRef={verdictHeadingRef}
-        />
-
-        <div className="grid gap-6 lg:grid-cols-12 items-start">
-          <div className="space-y-6 lg:col-span-5 lg:sticky lg:top-6">
-            <YourMessage
-              copy={copy}
-              checkedText={state.checkedText}
-              positiveFindings={positiveFindings}
-              onEditAgain={handleEditAgain}
-              onCheckAnother={handleCheckAnother}
-            />
-            <LinksChecked copy={copy} linksChecked={linksChecked} />
-          </div>
-
-          <div className="space-y-6 lg:col-span-7">
-            <ActionPanel
-              copy={copy}
-              level={analysis.level}
-              scamType={analysis.scamType}
-              selectedAction={state.selectedAction}
-              onSelectAction={state.setSelectedAction}
-              mode={mode}
-              hasBankBrand={hasBankBrand}
-            />
-            <WhyCards
-              copy={copy}
-              positiveFindings={positiveFindings}
-              negativeFindings={negativeFindings}
-              modelEvidence={evidence}
-              whatWouldChangeThis={analysis.whatWouldChangeThis}
-              missingInfo={analysis.missingInfo}
-              modelSummary={modelSummary}
-              usedModel={meta.usedModel}
-              checkedText={state.checkedText}
-            />
-            <TacticMeter copy={copy} tacticMeter={analysis.tacticMeter} />
-            <ShareReport
-              copy={copy}
-              analysis={analysis}
-              checkedText={state.checkedText}
-              selectedAction={state.selectedAction}
-            />
-          </div>
-        </div>
-      </div>
+      <LazyResultsView
+        copy={copy}
+        response={state.response}
+        checkedText={state.checkedText}
+        selectedAction={state.selectedAction}
+        mode={mode}
+        verdictHeadingRef={verdictHeadingRef}
+        onSelectAction={state.setSelectedAction}
+        onEditAgain={handleEditAgain}
+        onCheckAnother={handleCheckAnother}
+      />
     );
   }
 

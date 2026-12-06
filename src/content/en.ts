@@ -72,6 +72,7 @@ export interface Copy {
   };
   readonly actions: {
     readonly heading: string;
+    readonly startHereBadge: string;
     readonly situationLegend: string;
     readonly situationOptions: readonly { readonly value: UserAction; readonly label: string }[];
     readonly liveUpdatedAnnouncement: string;
@@ -131,6 +132,7 @@ export interface Copy {
     readonly googleAttribution: string;
     readonly listedBadge: string;
     readonly notListedBadge: string;
+    readonly notListedCaveat: string;
     readonly unknownBadge: string;
     readonly disclaimer: string;
   };
@@ -306,6 +308,7 @@ export const enCopy: Copy = {
   },
   actions: {
     heading: "What to do right now",
+    startHereBadge: "Start here",
     situationLegend: "Have you already done any of these?",
     situationOptions: [
       { value: "nothing_yet", label: "Nothing yet" },
@@ -373,11 +376,13 @@ export const enCopy: Copy = {
     subtitle: "Web addresses below are locked so they cannot open by mistake.",
     emptyNote: "No web links were found inside what you pasted.",
     googleAttribution: "Advisory provided by Google",
-    listedBadge: "Flagged by Google Safe Browsing",
-    notListedBadge: "No Google Safe Browsing alert found",
+    listedBadge: "Possible phishing or harmful site",
+    notListedBadge: "Not on Google's lists right now",
+    notListedCaveat:
+      "Not on Google's lists right now. That does not mean it is trustworthy; new scam sites are often not listed yet.",
     unknownBadge: "Could not verify link right now",
     disclaimer:
-      "New scam pages can appear before any blocklist records them. Still avoid entering OTPs or banking details on unfamiliar links.",
+      "Google Safe Browsing protection is not perfect, and some new or targeted scam sites may not be detected yet. Avoid entering OTPs or banking details on unfamiliar links.",
   },
   shareReport: {
     heading: "Report or warn someone",

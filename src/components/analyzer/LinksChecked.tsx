@@ -39,7 +39,12 @@ export function LinksChecked({ copy, linksChecked }: LinksCheckedProps) {
                   </Badge>
                 )}
                 {link.verdict === "not_listed" && (
-                  <Badge tone="low">{copy.linksChecked.notListedBadge}</Badge>
+                  <div className="space-y-1">
+                    <Badge tone="neutral">{copy.linksChecked.notListedBadge}</Badge>
+                    <p className="text-[0.86rem] text-text-secondary">
+                      {copy.linksChecked.notListedCaveat}
+                    </p>
+                  </div>
                 )}
                 {link.verdict === "unknown" && (
                   <Badge tone="neutral">{copy.linksChecked.unknownBadge}</Badge>

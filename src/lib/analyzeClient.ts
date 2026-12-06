@@ -60,6 +60,14 @@ export async function checkText(
 
   if (!response.ok) {
     if (response.status === 400) {
+      try {
+        const errJson = (await response.json()) as { error?: { code?: string } };
+        if (errJson?.error?.code === "too_long") {
+          return { ok: false, code: "too_long", status: 400 };
+        }
+      } catch {
+        // Ignore parse error on non-JSON 400 body
+      }
       return { ok: false, code: "validation", status: 400 };
     }
     if (response.status === 403) {
