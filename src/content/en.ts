@@ -1,6 +1,6 @@
 import type { Copy } from "./types";
 
-export type { Copy, ExamplePrompt, KindChoice, UiLanguage, ViewMode } from "./types";
+export type { Copy } from "./types";
 
 export const enCopy: Copy = {
   header: {

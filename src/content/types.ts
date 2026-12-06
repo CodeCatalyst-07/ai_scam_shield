@@ -10,8 +10,7 @@ import type {
   WhatWouldChangeId,
 } from "@/core/types";
 
-export const UI_LANGUAGES = ["en", "hi", "mr"] as const;
-export type UiLanguage = (typeof UI_LANGUAGES)[number];
+export type UiLanguage = "en" | "hi" | "mr";
 export type ViewMode = "standard" | "simple";
 export type KindChoice = "auto" | InputKind;
 
@@ -242,9 +241,4 @@ export interface ResultsLocalePack {
   readonly steps: LocalizedSteps;
   readonly findings: LocalizedFindings;
   readonly notes: LocalizedNotes;
-}
-
-export interface LocaleBundle {
-  readonly copy: Copy;
-  readonly results: ResultsLocalePack;
 }

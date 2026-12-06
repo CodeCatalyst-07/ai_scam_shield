@@ -12,23 +12,20 @@ export {
   RISK_LEVELS,
   RISK_LEVEL_LABELS,
   SCAM_TYPES,
-  SIGNAL_FAMILIES,
   USER_ACTIONS,
-  INPUT_KINDS,
   WHAT_WOULD_CHANGE_IDS,
   DETERMINISTIC_MISSING_INFO_IDS,
-  AnalysisInputSchema,
-  InputKindSchema,
-  RiskLevelSchema,
-  ScamTypeSchema,
-  SignalFamilySchema,
-  UserActionSchema,
   compareRiskLevels,
   maxRiskLevel,
   minRiskLevel,
   clampRiskLevel,
-  validateInput,
 } from "./types";
+export {
+  validateInput,
+  type InputLimits,
+  type InputValidationErrorCode,
+  type ValidateInputResult,
+} from "./validation";
 export type {
   ActionPlan,
   AdviceStep,
@@ -42,8 +39,6 @@ export type {
   FinalAnalysis,
   Finding,
   InputKind,
-  InputLimits,
-  InputValidationErrorCode,
   ModelEvidenceItem,
   ModelOpinion,
   NormalisedText,
@@ -59,19 +54,9 @@ export type {
   TacticMeter,
   TacticScore,
   UserAction,
-  ValidateInputResult,
   WhatWouldChangeId,
 } from "./types";
-export {
-  TEXT_RULE_IDS,
-  URL_RULE_IDS,
-  EMAIL_RULE_IDS,
-  ALL_RULE_IDS,
-  type TextRuleId,
-  type UrlRuleId,
-  type EmailRuleId,
-  type RuleId,
-} from "./ruleIds";
+export { TEXT_RULE_IDS, ALL_RULE_IDS, type RuleId } from "./ruleIds";
 export { STEP_IDS, type StepId } from "./advice/steps";
 
 export type { LlmPort, TranslatePort, UrlReputationPort } from "./ports";

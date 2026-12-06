@@ -10,10 +10,9 @@ import type {
   ViewMode,
 } from "@/content/types";
 import type { StatedNote } from "@/core/types";
-import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-
-type FindingDto = AnalyzeResponse["analysis"]["findings"][number];
+import { AiExplanationBox } from "./AiExplanationBox";
+import { FindingCard, type FindingDto } from "./FindingCard";
 
 export interface WhyCardsProps {
   copy: Copy;
@@ -34,17 +33,6 @@ export interface WhyCardsProps {
   checkedText: string;
 }
 
-function getQuoteForFinding(checkedText: string, finding: FindingDto): string | null {
-  const firstSpan = finding.spans[0];
-  if (!firstSpan) return null;
-  const start = Math.max(0, Math.min(checkedText.length, firstSpan.start));
-  const end = Math.max(start, Math.min(checkedText.length, firstSpan.end));
-  if (end <= start) return null;
-  const raw = checkedText.slice(start, end).trim();
-  if (!raw) return null;
-  return raw.length > 120 ? `${raw.slice(0, 117)}...` : raw;
-}
-
 function formatLocalizedNote(
   note: StatedNote,
   dict: Readonly<Record<string, string>> | undefined,
@@ -63,64 +51,6 @@ function formatLocalizedNote(
     }
   }
   return { text: picked.value, isFallbackEn: false };
-}
-
-function FindingCard({
-  copy,
-  finding,
-  flagNumber,
-  checkedText,
-  localizedFindings,
-  collapseQuote,
-}: {
-  copy: Copy;
-  finding: FindingDto;
-  flagNumber: number;
-  checkedText: string;
-  localizedFindings?: LocalizedFindings | undefined;
-  collapseQuote: boolean;
-}) {
-  const quote = getQuoteForFinding(checkedText, finding);
-  const badgeTone = finding.weight >= 18 ? "likely" : "caution";
-  const resolved = pickLocalized(localizedFindings, finding.ruleId, {
-    label: finding.label,
-    why: finding.why,
-  });
-
-  return (
-    <article
-      id={`flag-${flagNumber}`}
-      lang={resolved.isFallbackEn ? "en" : undefined}
-      className="rounded-[var(--radius-control)] border border-border bg-bg p-4 space-y-2 scroll-mt-20"
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={badgeTone}>#{flagNumber}</Badge>
-        <Badge tone="neutral">{copy.verdict.familyNames[finding.family]}</Badge>
-        <h3 className="text-[1rem] font-bold text-text">{resolved.value.label}</h3>
-      </div>
-      <p className="text-[0.95rem] text-text leading-[1.55]">{resolved.value.why}</p>
-      {quote &&
-        (collapseQuote ? (
-          <details className="text-[0.88rem] text-text-secondary">
-            <summary className="cursor-pointer font-semibold text-primary min-h-[44px] inline-flex items-center">
-              {copy.why.showQuotesLabel}
-            </summary>
-            <p className="mt-1">
-              <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-text border border-border">
-                {quote}
-              </code>
-            </p>
-          </details>
-        ) : (
-          <p className="text-[0.88rem] text-text-secondary">
-            <span>{copy.why.quotedLabel}: </span>
-            <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-text border border-border">
-              {quote}
-            </code>
-          </p>
-        ))}
-    </article>
-  );
 }
 
 export function WhyCards({
@@ -146,9 +76,6 @@ export function WhyCards({
   const topFindings = positiveFindings.slice(0, topLimit);
   const extraFindings = isSimple ? [] : positiveFindings.slice(topLimit);
 
-  const showTranslated =
-    language !== "en" && activeTranslated !== null && activeTranslated.language === language;
-
   return (
     <Card className="space-y-5">
       <h2 className="text-[1.3rem] font-bold text-text">{copy.why.heading}</h2>
@@ -163,84 +90,15 @@ export function WhyCards({
         </p>
       )}
 
-      {modelSummary ? (
-        <div className="rounded-[var(--radius-control)] border border-border bg-surface-muted p-4 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[0.95rem] font-bold text-text">{copy.why.aiHeading}</h3>
-            {showTranslated && <Badge tone="neutral">{copy.why.machineTranslatedBadge}</Badge>}
-          </div>
-
-          {showTranslated ? (
-            <>
-              <p
-                lang={activeTranslated.language}
-                className="text-[0.96rem] text-text leading-[1.6]"
-              >
-                {activeTranslated.summary}
-              </p>
-              {modelEvidence.length > 0 && (
-                <ul
-                  lang={activeTranslated.language}
-                  className="list-disc pl-5 space-y-1 text-[0.9rem] text-text-secondary"
-                >
-                  {modelEvidence.slice(0, 4).map((item, idx) => (
-                    <li key={`${item.quote}-${idx}`}>
-                      <code lang="en" className="font-mono text-text">
-                        {item.quote}
-                      </code>
-                      {": "}
-                      <span>{activeTranslated.evidenceWhys[idx] ?? item.why}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <details className="text-[0.88rem] text-text-secondary pt-1">
-                <summary className="cursor-pointer font-semibold text-primary min-h-[44px] inline-flex items-center">
-                  {copy.why.showOriginalEnglishLabel}
-                </summary>
-                <div lang="en" className="mt-2 space-y-2 border-t border-border pt-2">
-                  <p className="text-[0.92rem] text-text">{modelSummary}</p>
-                  {modelEvidence.length > 0 && (
-                    <ul className="list-disc pl-5 space-y-1">
-                      {modelEvidence.slice(0, 4).map((item, idx) => (
-                        <li key={`en-${item.quote}-${idx}`}>
-                          <code className="font-mono text-text">{item.quote}</code>
-                          {": "}
-                          <span>{item.why}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </details>
-            </>
-          ) : (
-            <>
-              {language !== "en" && translationError && (
-                <p className="text-[0.88rem] text-text-secondary">
-                  {copy.why.translationErrorNotice}
-                </p>
-              )}
-              <div lang={language !== "en" ? "en" : undefined} className="space-y-2">
-                <p className="text-[0.96rem] text-text leading-[1.55]">{modelSummary}</p>
-                {modelEvidence.length > 0 && (
-                  <ul className="list-disc pl-5 space-y-1 text-[0.9rem] text-text-secondary">
-                    {modelEvidence.slice(0, 4).map((item, idx) => (
-                      <li key={`${item.quote}-${idx}`}>
-                        <code className="font-mono text-text">{item.quote}</code>
-                        {": "}
-                        <span>{item.why}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </>
-          )}
-        </div>
-      ) : !usedModel ? (
-        <p className="text-[0.9rem] text-text-secondary">{copy.why.aiUnavailableNote}</p>
-      ) : null}
+      <AiExplanationBox
+        copy={copy}
+        language={language}
+        modelSummary={modelSummary}
+        modelEvidence={modelEvidence}
+        activeTranslated={activeTranslated}
+        translationError={translationError}
+        usedModel={usedModel}
+      />
 
       {positiveFindings.length === 0 ? (
         <p className="text-[0.95rem] text-text-secondary">{copy.why.noFindingsNote}</p>

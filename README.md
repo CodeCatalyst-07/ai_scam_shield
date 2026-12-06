@@ -1,5 +1,7 @@
 # AI Scam Shield
 
+[![CI](https://github.com/CodeCatalyst-07/ai_scam_shield/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeCatalyst-07/ai_scam_shield/actions/workflows/ci.yml)
+
 AI Scam Shield: Detect, Explain & Prevent Digital Scams. Build an AI-powered solution that can identify and assess digital scams such as phishing messages, fraudulent websites, fake offers, suspicious emails, and social-engineering attempts. The solution should explain why content appears risky and help users make safer decisions through clear, actionable guidance.
 
 > **Non-commercial hackathon project:** Built for the Google PromptWars hackathon. Guidance provided by this tool is informational and not a guarantee. In accordance with Google Safe Browsing terms, this application is strictly for non-commercial use.

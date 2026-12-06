@@ -1,15 +1,3 @@
-export interface StructuredLogFields {
-  readonly requestId: string;
-  readonly route: string;
-  readonly status: number;
-  readonly inputLength: number;
-  readonly level?: string;
-  readonly ruleIds?: readonly string[];
-  readonly providerStatuses?: Readonly<Record<string, string>>;
-  readonly latencyMs: number;
-  readonly degraded?: readonly string[];
-}
-
 export interface StructuredLogger {
   log(entry: Record<string, unknown>): void;
 }

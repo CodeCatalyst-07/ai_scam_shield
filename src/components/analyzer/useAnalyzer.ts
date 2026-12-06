@@ -6,17 +6,13 @@ import type { ExamplePrompt, KindChoice, UiLanguage } from "@/content/types";
 import type { InputKind, UserAction } from "@/core/types";
 import type { AnalyzeClientErrorCode } from "@/lib/analyzeClient";
 import { detectKind } from "./detectKind";
+import { usePostResultTranslation, type TranslationCacheEntry } from "./useAnalyzerTranslation";
 
 export type AnalyzerStatus = "idle" | "loading" | "success" | "error";
 
 export interface AnalyzerErrorState {
   readonly code: AnalyzeClientErrorCode;
   readonly retryAfterSeconds?: number;
-}
-
-export interface TranslationCacheEntry {
-  readonly translated: AnalyzeResponse["translated"];
-  readonly degraded: boolean;
 }
 
 export interface UseAnalyzerOptions {
@@ -68,66 +64,19 @@ export function useAnalyzer({
     };
   }, [abortActive]);
 
-  // Fetch and merge ONLY `translated` when switching to a new language after results arrive.
-  useEffect(() => {
-    if (
-      status !== "success" ||
-      !response ||
-      response.modelSummary === null ||
-      language === "en" ||
-      translationCache[language] ||
-      translationErrorLang === language
-    ) {
-      return;
-    }
-
-    if (translateAbortRef.current) {
-      translateAbortRef.current.abort();
-    }
-    const controller = new AbortController();
-    translateAbortRef.current = controller;
-
-    void (async () => {
-      const { checkText } = await import("@/lib/analyzeClient");
-      const result = await checkText(
-        {
-          kind: checkedKind,
-          text: checkedText,
-          ...(checkedSenderHint ? { senderHint: checkedSenderHint } : {}),
-          language,
-        },
-        { signal: controller.signal },
-      );
-
-      if (controller.signal.aborted) return;
-
-      if (result.ok) {
-        setTranslationErrorLang(null);
-        setTranslationCache((prev) => ({
-          ...prev,
-          [language]: {
-            translated: result.data.translated,
-            degraded: result.data.meta.degraded.includes("translation_unavailable"),
-          },
-        }));
-      } else {
-        setTranslationErrorLang(language);
-      }
-    })();
-
-    return () => {
-      controller.abort();
-    };
-  }, [
-    checkedKind,
-    checkedSenderHint,
-    checkedText,
-    language,
-    response,
+  usePostResultTranslation({
     status,
+    response,
+    language,
+    checkedKind,
+    checkedText,
+    checkedSenderHint,
     translationCache,
     translationErrorLang,
-  ]);
+    translateAbortRef,
+    setTranslationCache,
+    setTranslationErrorLang,
+  });
 
   const setText = useCallback(
     (next: string) => {

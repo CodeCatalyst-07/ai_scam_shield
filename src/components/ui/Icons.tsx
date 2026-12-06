@@ -23,21 +23,6 @@ export function ShieldMarkIcon({ className = "h-7 w-7", ...props }: IconProps) {
   );
 }
 
-export function CheckCircleIcon({ className = "h-5 w-5", ...props }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className} {...props}>
-      <circle cx="12" cy="12" r="9.25" stroke="currentColor" strokeWidth="2" />
-      <path
-        d="M8.5 12.2L10.8 14.5L15.8 9.5"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 export function InfoCircleIcon({ className = "h-5 w-5", ...props }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className} {...props}>
@@ -134,20 +119,6 @@ export function PhoneIcon({ className = "h-4 w-4", ...props }: IconProps) {
         d="M4.2 3.5H7.3L8.8 7L6.9 8.4C7.9 10.4 9.6 12.1 11.6 13.1L13 11.2L16.5 12.7V15.8C16.5 16.46 15.96 17 15.3 17C8.9 17 3 11.1 3 4.7C3 4.04 3.54 3.5 4.2 3.5Z"
         stroke="currentColor"
         strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-export function ChevronIcon({ className = "h-4 w-4", ...props }: IconProps) {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
-      <path
-        d="M5.5 7.8L10 12.3L14.5 7.8"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
         strokeLinejoin="round"
       />
     </svg>

@@ -7,7 +7,7 @@ import type { TranslatePort } from "@/core";
 import { BRANDS } from "@/core/url/data/brands";
 import type { ProviderSlot } from "@/providers";
 
-export const MAX_TRANSLATE_CHARS = 1_500;
+const MAX_TRANSLATE_CHARS = 1_500;
 
 interface PlaceholderProtection {
   readonly maskedText: string;

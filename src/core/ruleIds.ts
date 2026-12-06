@@ -40,7 +40,7 @@ export const TEXT_RULE_IDS = [
   "NEG-TRANSACTION-ALERT-NO-ASK",
 ] as const;
 
-export const URL_RULE_IDS = [
+const URL_RULE_IDS = [
   "URL-RISKY-SCHEME",
   "URL-USERINFO-TRICK",
   "URL-IP-HOST",
@@ -57,7 +57,7 @@ export const URL_RULE_IDS = [
   "URL-OFFICIAL-BRAND-DOMAIN",
 ] as const;
 
-export const EMAIL_RULE_IDS = [
+const EMAIL_RULE_IDS = [
   "EMAIL-SPF-FAIL",
   "EMAIL-DKIM-FAIL",
   "EMAIL-DMARC-FAIL",
@@ -68,7 +68,4 @@ export const EMAIL_RULE_IDS = [
 
 export const ALL_RULE_IDS = [...TEXT_RULE_IDS, ...URL_RULE_IDS, ...EMAIL_RULE_IDS] as const;
 
-export type TextRuleId = (typeof TEXT_RULE_IDS)[number];
-export type UrlRuleId = (typeof URL_RULE_IDS)[number];
-export type EmailRuleId = (typeof EMAIL_RULE_IDS)[number];
 export type RuleId = (typeof ALL_RULE_IDS)[number];

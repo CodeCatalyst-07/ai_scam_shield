@@ -4,7 +4,7 @@ import { GeminiLlm, GeminiTranslate } from "./gemini";
 import { JarvisLlm } from "./jarvis";
 import { SafeBrowsingUrlReputation } from "./safeBrowsing";
 
-export { ProviderError, type ProviderErrorKind } from "./errors";
+export { ProviderError } from "./errors";
 
 export type ProviderSlot<T> =
   { readonly status: "configured"; readonly provider: T } | { readonly status: "not_configured" };

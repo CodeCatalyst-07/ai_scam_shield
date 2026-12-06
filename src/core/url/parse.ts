@@ -7,7 +7,7 @@ const SPECIAL_SCHEME_REGEX = /^(javascript|data|tel|upi):/i;
 /**
  * Refangs common user-pasted URL obfuscations (`hxxp://`, `[.]`, `(.)`).
  */
-export function refangUrlInput(raw: string): string {
+function refangUrlInput(raw: string): string {
   return raw
     .trim()
     .replace(DEFANGED_PROTOCOL_REGEX, "http$1://")

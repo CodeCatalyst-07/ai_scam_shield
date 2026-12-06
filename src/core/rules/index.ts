@@ -4,7 +4,6 @@ import { PAYMENT_CREDENTIALS_RULES } from "./paymentCredentials";
 import type { RuleDefinition } from "./types";
 import { URGENCY_FEAR_RULES } from "./urgencyFear";
 
-export type { RuleDefinition, RuleExamples } from "./types";
 export { runRules } from "./engine";
 
 /**

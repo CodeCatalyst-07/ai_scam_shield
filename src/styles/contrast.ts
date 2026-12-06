@@ -1,4 +1,4 @@
-export const DESIGN_TOKENS = {
+const DESIGN_TOKENS = {
   bg: "#F7F8FA",
   surface: "#FFFFFF",
   surfaceMuted: "#EEF1F5",
@@ -28,7 +28,7 @@ function parseHexChannel(hexPair: string): number {
   return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
 }
 
-export function relativeLuminance(hex: string): number {
+function relativeLuminance(hex: string): number {
   const normalized = hex.trim().replace(/^#/, "");
   if (!/^[0-9a-fA-F]{6}$/.test(normalized)) {
     throw new Error(`Expected 6-digit hex color, got "${hex}"`);

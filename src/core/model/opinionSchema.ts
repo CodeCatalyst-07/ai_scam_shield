@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { RiskLevelSchema, ScamTypeSchema, SignalFamilySchema } from "../types";
 
-export const ModelEvidenceSchema = z.strictObject({
+const ModelEvidenceSchema = z.strictObject({
   quote: z.string().min(1).max(200),
   why: z.string().min(1).max(300),
 });

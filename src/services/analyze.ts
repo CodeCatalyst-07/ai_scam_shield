@@ -3,13 +3,13 @@ import type {
   LlmProviderName,
   SupportedRequestLanguage,
 } from "@/config/env";
+import type { AnalyzeRequestBody, AnalyzeResponse } from "@/contracts/analyzeResponse";
 import {
   analyzeDeterministic,
   buildAnalysisPrompt,
   fuse,
   locateEvidenceSpans,
   redact,
-  RISK_LEVEL_LABELS,
   validateInput,
   type AnalysisInput,
   type InputLimits,
@@ -22,11 +22,7 @@ import {
 import { defangUrl } from "@/core/url/parse";
 import type { ProviderSlot } from "@/providers";
 import { stripUrlQueryAndFragment } from "@/providers/safeBrowsing";
-import type {
-  AnalyzeRequestBody,
-  AnalyzeResponse,
-  DegradedReason,
-} from "@/contracts/analyzeResponse";
+import { buildAnalyzeResponse } from "./analyzeResponseBuilder";
 import { executeLlmWithFallback } from "./llmOrchestrator";
 import type { StructuredLogger } from "./logger";
 import { translateExplanation } from "./translate";
@@ -49,6 +45,37 @@ export type AnalyzeServiceResult =
       readonly ok: false;
       readonly error: { readonly code: InputValidationErrorCode; readonly message: string };
     };
+
+async function runUrlReputationCheck(
+  httpTargets: ReadonlyArray<{ readonly raw: string; readonly normalized: string }>,
+  urlReputation: ProviderSlot<UrlReputationPort>,
+): Promise<{
+  readonly results: readonly ReputationResult[];
+  readonly degraded: boolean;
+  readonly statusLabel: string;
+}> {
+  if (httpTargets.length === 0) {
+    return { results: [], degraded: false, statusLabel: "no_urls" };
+  }
+  if (urlReputation.status !== "configured") {
+    return {
+      results: httpTargets.map((t) => ({ url: t.normalized, verdict: "unknown" as const })),
+      degraded: true,
+      statusLabel: "not_configured",
+    };
+  }
+  try {
+    const results = await urlReputation.provider.check(httpTargets.map((t) => t.normalized));
+    const allUnknown = results.length > 0 && results.every((r) => r.verdict === "unknown");
+    return { results, degraded: allUnknown, statusLabel: allUnknown ? "unavailable" : "ok" };
+  } catch {
+    return {
+      results: httpTargets.map((t) => ({ url: t.normalized, verdict: "unknown" as const })),
+      degraded: true,
+      statusLabel: "failed",
+    };
+  }
+}
 
 /**
  * Builds the stateless analysis service using dependency-injected provider ports.
@@ -112,49 +139,16 @@ export function createAnalyzeService(deps: AnalyzeServiceDeps) {
         maxChars: deps.limits.maxChars,
       });
 
-      const reputationPromise: Promise<{
-        readonly results: readonly ReputationResult[];
-        readonly degraded: boolean;
-        readonly statusLabel: string;
-      }> = (async () => {
-        if (httpTargets.length === 0) {
-          return { results: [], degraded: false, statusLabel: "no_urls" };
-        }
-        if (deps.urlReputation.status !== "configured") {
-          return {
-            results: httpTargets.map((t) => ({ url: t.normalized, verdict: "unknown" as const })),
-            degraded: true,
-            statusLabel: "not_configured",
-          };
-        }
-        try {
-          const results = await deps.urlReputation.provider.check(
-            httpTargets.map((t) => t.normalized),
-          );
-          const allUnknown = results.length > 0 && results.every((r) => r.verdict === "unknown");
-          return {
-            results,
-            degraded: allUnknown,
-            statusLabel: allUnknown ? "unavailable" : "ok",
-          };
-        } catch {
-          return {
-            results: httpTargets.map((t) => ({ url: t.normalized, verdict: "unknown" as const })),
-            degraded: true,
-            statusLabel: "failed",
-          };
-        }
-      })();
-
-      const llmPromise = executeLlmWithFallback(
-        deps.primaryProvider,
-        deps.fallbackProvider,
-        deps.llmProviders,
-        prompt,
-        deterministic.normalised,
-      );
-
-      const [repSettled, llmSettled] = await Promise.allSettled([reputationPromise, llmPromise]);
+      const [repSettled, llmSettled] = await Promise.allSettled([
+        runUrlReputationCheck(httpTargets, deps.urlReputation),
+        executeLlmWithFallback(
+          deps.primaryProvider,
+          deps.fallbackProvider,
+          deps.llmProviders,
+          prompt,
+          deterministic.normalised,
+        ),
+      ]);
 
       const repOutcome =
         repSettled.status === "fulfilled"
@@ -207,21 +201,23 @@ export function createAnalyzeService(deps: AnalyzeServiceDeps) {
         }
       }
 
-      const degraded: DegradedReason[] = [];
-      if (llmOutcome.degraded) degraded.push("model_unavailable");
-      if (repOutcome.degraded) degraded.push("reputation_unavailable");
-      if (translationDegraded) degraded.push("translation_unavailable");
-
-      const linksChecked = repOutcome.results.map((r) => ({
-        display: defangUrl(r.url),
-        verdict: r.verdict,
-        ...(r.threatTypes !== undefined ? { threatTypes: [...r.threatTypes] } : {}),
-        googleDerived: r.verdict === "listed" || r.verdict === "not_listed",
-      }));
-
-      const reputationChecked =
-        httpTargets.length > 0 && repOutcome.results.some((r) => r.verdict !== "unknown");
       const durationMs = Math.max(0, deps.now().getTime() - startedAtMs);
+      const { response, degraded } = buildAnalyzeResponse({
+        finalAnalysis,
+        evidencePairs,
+        modelSummary,
+        repResults: repOutcome.results,
+        repDegraded: repOutcome.degraded,
+        llmDegraded: llmOutcome.degraded,
+        usedProvider: llmOutcome.usedProvider,
+        translationDegraded,
+        translated,
+        translatedPayload,
+        requestedLang,
+        httpTargetCount: httpTargets.length,
+        durationMs,
+        requestId,
+      });
 
       deps.logger.log({
         requestId,
@@ -235,42 +231,7 @@ export function createAnalyzeService(deps: AnalyzeServiceDeps) {
         degraded,
       });
 
-      return {
-        ok: true,
-        response: {
-          schemaVersion: 1,
-          analysis: {
-            level: finalAnalysis.level,
-            label: RISK_LEVEL_LABELS[finalAnalysis.level],
-            confidence: finalAnalysis.confidence,
-            scamType: finalAnalysis.scamType,
-            findings: finalAnalysis.findings.map((f) => ({
-              ruleId: f.ruleId,
-              family: f.family,
-              weight: f.weight,
-              label: f.label,
-              why: f.why,
-              spans: [...f.spans],
-            })),
-            tacticMeter: finalAnalysis.tacticMeter,
-            whatWouldChangeThis: [...finalAnalysis.whatWouldChangeThis],
-            missingInfo: [...finalAnalysis.missingInfo],
-          },
-          evidence: evidencePairs,
-          modelSummary,
-          linksChecked,
-          translation: { language: requestedLang, translated },
-          translated: translatedPayload,
-          meta: {
-            usedModel: finalAnalysis.usedModel,
-            modelProvider: llmOutcome.usedProvider,
-            reputationChecked,
-            degraded,
-            durationMs,
-            requestId,
-          },
-        },
-      };
+      return { ok: true, response };
     },
   };
 }

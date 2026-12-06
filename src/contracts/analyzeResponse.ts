@@ -26,7 +26,7 @@ export const AnalyzeRequestSchema = z.strictObject({
 
 export type AnalyzeRequestBody = z.infer<typeof AnalyzeRequestSchema>;
 
-export const DegradedReasonSchema = z.enum([
+const DegradedReasonSchema = z.enum([
   "model_unavailable",
   "reputation_unavailable",
   "translation_unavailable",
