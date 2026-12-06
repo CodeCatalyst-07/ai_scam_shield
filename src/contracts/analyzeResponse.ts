@@ -1,3 +1,4 @@
+import "./zodCsp";
 import { z } from "zod";
 import { InputKindSchema, RiskLevelSchema, ScamTypeSchema, SignalFamilySchema } from "@/core/types";
 

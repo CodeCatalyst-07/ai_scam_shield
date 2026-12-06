@@ -411,4 +411,98 @@ test.describe("analyzer end-to-end flows", () => {
     await expect(page.getByText("मशीन-अनुवादित")).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
+
+  test("enforces hardened CSP and HTTP security headers with zero violations across idle and analysis", async ({
+    page,
+    request,
+  }) => {
+    const criticalJson = readFixture("critical.json");
+
+    await page.addInitScript(() => {
+      (
+        window as unknown as {
+          __cspViolations: Array<{
+            blockedURI: string;
+            violatedDirective: string;
+            sourceFile: string;
+            lineNumber: number;
+          }>;
+        }
+      ).__cspViolations = [];
+      document.addEventListener("securitypolicyviolation", (event) => {
+        (
+          window as unknown as {
+            __cspViolations: Array<{
+              blockedURI: string;
+              violatedDirective: string;
+              sourceFile: string;
+              lineNumber: number;
+            }>;
+          }
+        ).__cspViolations.push({
+          blockedURI: event.blockedURI,
+          violatedDirective: event.violatedDirective,
+          sourceFile: event.sourceFile,
+          lineNumber: event.lineNumber,
+        });
+      });
+    });
+
+    page.on("pageerror", (err) => {
+      throw new Error(`Unexpected pageerror under strict CSP: ${err.message}`);
+    });
+
+    await page.route("**/api/analyze", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: criticalJson,
+      });
+    });
+
+    const firstResponse = await page.goto("/");
+    expect(firstResponse).not.toBeNull();
+    const headers = firstResponse!.headers();
+    const csp = headers["content-security-policy"] ?? "";
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("base-uri 'self'");
+    expect(csp).toContain("form-action 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toContain("'unsafe-eval'");
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["referrer-policy"]).toBe("no-referrer");
+    expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
+    expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
+    expect(headers["strict-transport-security"]).toBe("max-age=63072000; includeSubDomains");
+
+    // Verify API routes also carry the hardened headers
+    const healthResponse = await request.get("/api/health");
+    expect(healthResponse.status()).toBe(200);
+    const healthHeaders = healthResponse.headers();
+    expect(healthHeaders["x-content-type-options"]).toBe("nosniff");
+    expect(healthHeaders["strict-transport-security"]).toBe("max-age=63072000; includeSubDomains");
+    expect(healthHeaders["cross-origin-resource-policy"]).toBe("same-origin");
+
+    await page.getByRole("button", { name: "Bank KYC SMS" }).click();
+    await page.getByRole("button", { name: "Check this" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Almost certainly a scam" }),
+    ).toBeVisible();
+
+    const collected = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __cspViolations: Array<{
+              blockedURI: string;
+              violatedDirective: string;
+              sourceFile: string;
+              lineNumber: number;
+            }>;
+          }
+        ).__cspViolations,
+    );
+    expect(collected).toEqual([]);
+  });
 });
