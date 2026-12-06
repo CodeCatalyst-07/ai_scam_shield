@@ -59,6 +59,12 @@ export type {
 
 export type { LlmPort, TranslatePort, UrlReputationPort } from "./ports";
 export {
+  buildAnalysisPrompt,
+  type BuildAnalysisPromptInput,
+  type FiredRuleHint,
+  type LlmPrompt,
+} from "./model/prompt";
+export {
   redact,
   type RedactedKind,
   type RedactedToken,

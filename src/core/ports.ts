@@ -1,17 +1,12 @@
-import type { InputKind, ReputationResult } from "./types";
+import type { LlmPrompt } from "./model/prompt";
+import type { ReputationResult } from "./types";
 
 /**
- * Port for external LLM inference over already-redacted text.
+ * Port for external LLM inference over already-redacted prompts.
  * Implementations live in `src/providers/` and return raw unvalidated model output.
  */
 export interface LlmPort {
-  analyze(
-    redactedText: string,
-    context: {
-      readonly kind: InputKind;
-      readonly deterministicSummary: string;
-    },
-  ): Promise<unknown>;
+  analyze(prompt: LlmPrompt): Promise<unknown>;
 }
 
 /**
@@ -22,7 +17,7 @@ export interface UrlReputationPort {
 }
 
 /**
- * Port for translating user-facing guidance into another language.
+ * Port for translating user-facing English explanation text into another language.
  */
 export interface TranslatePort {
   translate(text: string, targetLang: string): Promise<string>;
