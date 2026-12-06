@@ -131,11 +131,15 @@ export function createAnalyzeHttpHandler(deps: AnalyzeHttpDeps = {}) {
   };
 
   return async function handlePostAnalyze(request: Request): Promise<Response> {
-    const runtime = getRuntimeDeps();
-    const requestId = runtime.newNonce();
-    const startedAtMs = runtime.now().getTime();
+    let runtime: ReturnType<typeof getRuntimeDeps> | undefined;
+    let requestId = "unknown";
+    let startedAtMs = 0;
 
     try {
+      runtime = getRuntimeDeps();
+      startedAtMs = runtime.now().getTime();
+      requestId = runtime.newNonce();
+
       const contentType = request.headers.get("content-type") ?? "";
       if (!contentType.toLowerCase().includes("application/json")) {
         return jsonError(400, "invalid_content_type", "Content-Type must be application/json.");
@@ -212,13 +216,15 @@ export function createAnalyzeHttpHandler(deps: AnalyzeHttpDeps = {}) {
         },
       });
     } catch {
-      runtime.logger.log({
-        requestId,
-        route: "/api/analyze",
-        status: 500,
-        inputLength: 0,
-        latencyMs: Math.max(0, runtime.now().getTime() - startedAtMs),
-      });
+      if (runtime) {
+        runtime.logger.log({
+          requestId,
+          route: "/api/analyze",
+          status: 500,
+          inputLength: 0,
+          latencyMs: Math.max(0, runtime.now().getTime() - startedAtMs),
+        });
+      }
       return jsonError(
         500,
         "internal_error",
