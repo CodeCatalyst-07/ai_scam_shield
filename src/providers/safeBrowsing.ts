@@ -83,18 +83,12 @@ export function stripUrlQueryAndFragment(rawUrl: string): string | null {
 export class SafeBrowsingUrlReputation implements UrlReputationPort {
   private readonly config: SafeBrowsingConfig;
   private readonly cache = new Map<string, CacheEntry>();
-  private lastCheckFailed = false;
 
   public constructor(config: SafeBrowsingConfig) {
     this.config = config;
   }
 
-  public didLastCheckFail(): boolean {
-    return this.lastCheckFailed;
-  }
-
   public async check(urls: readonly string[]): Promise<ReputationResult[]> {
-    this.lastCheckFailed = false;
     const nowMs = (this.config.now ?? (() => new Date()))().getTime();
 
     const sanitizedPairs = urls
@@ -195,7 +189,6 @@ export class SafeBrowsingUrlReputation implements UrlReputationPort {
           }
         }
       } catch {
-        this.lastCheckFailed = true;
         return sanitizedPairs.map((pair) => {
           const existing = resultsByOriginal.get(pair.original);
           return existing ?? { url: pair.original, verdict: "unknown" };
