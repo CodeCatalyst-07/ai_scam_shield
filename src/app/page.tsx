@@ -26,7 +26,11 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header copy={copy} />
-      <main id="main" className="flex-1 mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-6 sm:py-10">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="flex-1 mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-6 sm:py-10 focus:outline-none"
+      >
         <Analyzer maxInputChars={5000} />
       </main>
       <Footer copy={copy} />

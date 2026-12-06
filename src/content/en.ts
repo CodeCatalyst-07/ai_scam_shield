@@ -290,7 +290,7 @@ export const enCopy: Copy = {
       otp_theft: "One-time passcode (OTP) theft attempt",
       voice_impersonation: "Suspicious voice or relative emergency",
       utility_challan: "Fake electricity, challan or bill disconnect",
-      unknown: "Unclassified suspicious pattern",
+      unknown: "General message pattern",
     },
     categoryPrefix: "Pattern type:",
     degradedBannerTitle: "Checking with offline rules only for part of this request",

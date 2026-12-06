@@ -49,6 +49,7 @@ export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerPr
   const state = useAnalyzer({ maxInputChars });
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const loadingRef = useRef<HTMLDivElement | null>(null);
   const verdictHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const errorHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const prevStatusRef = useRef<AnalyzerStatus>(state.status);
@@ -58,7 +59,9 @@ export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerPr
     prevStatusRef.current = state.status;
     if (prev === state.status) return;
 
-    if (state.status === "success") {
+    if (state.status === "loading") {
+      loadingRef.current?.scrollIntoView?.({ block: "nearest" });
+    } else if (state.status === "success") {
       verdictHeadingRef.current?.focus();
     } else if (state.status === "error") {
       errorHeadingRef.current?.focus();
@@ -195,7 +198,11 @@ export function Analyzer({ maxInputChars = 5000, mode = "standard" }: AnalyzerPr
 
   return (
     <div className="space-y-6">
-      {state.status === "loading" && <LoadingCard copy={copy} onCancel={state.cancel} />}
+      {state.status === "loading" && (
+        <div ref={loadingRef}>
+          <LoadingCard copy={copy} onCancel={state.cancel} />
+        </div>
+      )}
 
       <AnalyzerForm
         copy={copy}

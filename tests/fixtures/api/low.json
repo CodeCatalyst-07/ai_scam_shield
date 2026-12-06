@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "analysis": {
+    "level": "low",
+    "label": "Low concern",
+    "confidence": "high",
+    "scamType": "unknown",
+    "findings": [
+      {
+        "ruleId": "URL-OFFICIAL-BRAND-DOMAIN",
+        "family": "NEG",
+        "weight": -12,
+        "label": "Matches an official .bank.in domain",
+        "why": "The website address belongs to the verified official domain directory.",
+        "spans": [{ "start": 133, "end": 152 }]
+      }
+    ],
+    "tacticMeter": {
+      "urgency": { "score": 0, "level": "none" },
+      "fear": { "score": 0, "level": "none" },
+      "authority": { "score": 4, "level": "none" },
+      "reward": { "score": 0, "level": "none" },
+      "secrecy": { "score": 0, "level": "none" },
+      "payment": { "score": 0, "level": "none" }
+    },
+    "whatWouldChangeThis": [
+      "Any request asking you to share an OTP, PIN or send money would raise the risk."
+    ],
+    "missingInfo": []
+  },
+  "evidence": [],
+  "modelSummary": "This message reminds you not to share codes and points only to SBI's official .bank.in website.",
+  "linksChecked": [
+    {
+      "display": "hxxps://sbi[.]bank[.]in",
+      "verdict": "not_listed",
+      "googleDerived": true
+    }
+  ],
+  "translation": {
+    "language": "en",
+    "translated": false
+  },
+  "meta": {
+    "usedModel": true,
+    "modelProvider": "gemini",
+    "reputationChecked": true,
+    "degraded": [],
+    "durationMs": 95,
+    "requestId": "fixture-low-1"
+  }
+}

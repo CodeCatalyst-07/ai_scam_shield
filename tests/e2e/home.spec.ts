@@ -34,18 +34,16 @@ test.describe("home page baseline", () => {
 
     const headings = page.getByRole("heading", { level: 1 });
     await expect(headings).toHaveCount(1);
-    await expect(headings.first()).toHaveText("AI Scam Shield");
+    await expect(headings.first()).toHaveText("Got a suspicious message, link or email?");
 
-    await expect(
-      page.getByText("This is guidance, not a guarantee. Not for commercial use."),
-    ).toBeVisible();
+    await expect(page.getByText("This is guidance, not a guarantee.")).toBeVisible();
 
-    // Keyboard-only check for skip link -> moves focus into <main id="main-content">
+    // Keyboard-only check for skip link -> moves focus into <main id="main">
     await page.keyboard.press("Tab");
     const skipLink = page.getByRole("link", { name: "Skip to main content" });
     await expect(skipLink).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.locator("#main-content")).toBeFocused();
+    await expect(page.locator("#main")).toBeFocused();
 
     // Zero axe-core accessibility violations
     const axeResults = await new AxeBuilder({ page }).analyze();

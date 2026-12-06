@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "analysis": {
+    "level": "critical",
+    "label": "Almost certainly a scam",
+    "confidence": "high",
+    "scamType": "kyc_bank_block",
+    "findings": [
+      {
+        "ruleId": "URG-SUSPENSION-DEADLINE",
+        "family": "URG",
+        "weight": 18,
+        "label": "Urgent account suspension deadline",
+        "why": "Scammers create a short deadline so you panic and act before verifying with your bank.",
+        "spans": [{ "start": 45, "end": 69 }]
+      },
+      {
+        "ruleId": "AUTH-KYC-THREAT",
+        "family": "AUTH",
+        "weight": 16,
+        "label": "Fake KYC verification warning",
+        "why": "Banks do not ask customers to complete KYC through random SMS web links.",
+        "spans": [{ "start": 77, "end": 92 }]
+      },
+      {
+        "ruleId": "URL-BRAND-HYPHEN",
+        "family": "URL",
+        "weight": 24,
+        "label": "Hyphenated lookalike bank web address",
+        "why": "The link uses a hyphenated domain outside the bank's official website.",
+        "spans": [{ "start": 117, "end": 154 }]
+      }
+    ],
+    "tacticMeter": {
+      "urgency": { "score": 18, "level": "strong" },
+      "fear": { "score": 16, "level": "some" },
+      "authority": { "score": 14, "level": "some" },
+      "reward": { "score": 0, "level": "none" },
+      "secrecy": { "score": 0, "level": "none" },
+      "payment": { "score": 10, "level": "some" }
+    },
+    "whatWouldChangeThis": [
+      "An identical notice inside your bank's official mobile app inbox."
+    ],
+    "missingInfo": [
+      "We cannot confirm the sender header of an SMS from pasted text alone."
+    ]
+  },
+  "evidence": [
+    {
+      "quote": "suspended within 2 hours",
+      "spans": [{ "start": 45, "end": 69 }],
+      "why": "Threatens account loss within hours to stop you from calling your branch."
+    }
+  ],
+  "modelSummary": "This text pressures you with a 2-hour account block and directs you to an unofficial lookalike website claiming to be SBI.",
+  "linksChecked": [
+    {
+      "display": "hxxps://sbi-kyc-update[.]example/verify",
+      "verdict": "listed",
+      "threatTypes": ["SOCIAL_ENGINEERING"],
+      "googleDerived": true
+    }
+  ],
+  "translation": {
+    "language": "en",
+    "translated": false
+  },
+  "meta": {
+    "usedModel": true,
+    "modelProvider": "gemini",
+    "reputationChecked": true,
+    "degraded": [],
+    "durationMs": 118,
+    "requestId": "fixture-critical-1"
+  }
+}

@@ -30,7 +30,7 @@ export function Badge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border px-3 py-1 text-[0.85rem] font-semibold leading-none ${toneClass} ${className}`.trim()}
+      className={`inline-flex flex-wrap items-center gap-1.5 rounded-[var(--radius-pill)] border px-3 py-1.5 text-[0.85rem] font-semibold leading-snug ${toneClass} ${className}`.trim()}
       {...props}
     >
       {children}
