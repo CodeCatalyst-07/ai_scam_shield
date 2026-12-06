@@ -77,10 +77,7 @@ export function LinksChecked({ copy, linksChecked, mode = "standard" }: LinksChe
       <Card>
         <details open={hasListedLink}>
           <summary className="cursor-pointer font-semibold text-primary min-h-[44px] flex items-center">
-            {copy.linksChecked.simpleToggleSummary.replace(
-              "{count}",
-              String(linksChecked.length),
-            )}
+            {copy.linksChecked.simpleToggleSummary.replace("{count}", String(linksChecked.length))}
           </summary>
           <div className="mt-4">{content}</div>
         </details>

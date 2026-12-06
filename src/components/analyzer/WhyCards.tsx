@@ -167,9 +167,7 @@ export function WhyCards({
         <div className="rounded-[var(--radius-control)] border border-border bg-surface-muted p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-[0.95rem] font-bold text-text">{copy.why.aiHeading}</h3>
-            {showTranslated && (
-              <Badge tone="neutral">{copy.why.machineTranslatedBadge}</Badge>
-            )}
+            {showTranslated && <Badge tone="neutral">{copy.why.machineTranslatedBadge}</Badge>}
           </div>
 
           {showTranslated ? (
@@ -316,10 +314,7 @@ export function WhyCards({
               <h3 className="font-bold text-text">{copy.why.whatWouldChangeHeading}</h3>
               <ul className="list-disc pl-5 space-y-1 text-text-secondary">
                 {whatWouldChangeThis.map((item) => {
-                  const formatted = formatLocalizedNote(
-                    item,
-                    localizedNotes?.whatWouldChangeThis,
-                  );
+                  const formatted = formatLocalizedNote(item, localizedNotes?.whatWouldChangeThis);
                   return (
                     <li key={item.id} lang={formatted.isFallbackEn ? "en" : undefined}>
                       {formatted.text}

@@ -112,7 +112,15 @@ export default function ResultsView({
       copy.verdict.levelSubtitles[analysis.level],
       ...topSteps,
     ].join(". ");
-  }, [analysis.level, analysis.scamType, copy.verdict, hasBankBrand, localePack?.steps, mode, selectedAction]);
+  }, [
+    analysis.level,
+    analysis.scamType,
+    copy.verdict,
+    hasBankBrand,
+    localePack?.steps,
+    mode,
+    selectedAction,
+  ]);
 
   const isSimple = mode === "simple";
 

@@ -94,8 +94,7 @@ export function ActionPanel({
             standard: step.text,
             simple: step.text,
           });
-          const stepText =
-            mode === "simple" ? localized.value.simple : localized.value.standard;
+          const stepText = mode === "simple" ? localized.value.simple : localized.value.standard;
 
           const resolvedChannelName =
             step.channel && channelNames

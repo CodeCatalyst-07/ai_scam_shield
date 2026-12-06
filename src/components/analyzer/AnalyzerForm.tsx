@@ -161,7 +161,8 @@ export function AnalyzerForm({
             />
             {detectedLabel && (
               <p className="text-[0.88rem] text-text-secondary">
-                {copy.form.detectedLabel} <span className="font-semibold text-text">{detectedLabel}</span>
+                {copy.form.detectedLabel}{" "}
+                <span className="font-semibold text-text">{detectedLabel}</span>
               </p>
             )}
           </div>

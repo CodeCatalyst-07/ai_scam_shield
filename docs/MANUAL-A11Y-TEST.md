@@ -40,11 +40,11 @@
 
 ## Test Results Table (To Be Filled by Tester)
 
-| Step | Environment (OS / Browser / Screen Reader) | Result (`Pass` / `Fail` / `N/A`) | Notes |
-| --- | --- | --- | --- |
-| 1. Skip link & landmarks | | | |
-| 2. Language `<select>` & Simple toggle | | | |
-| 3. Form validation & loading region | | | |
-| 4. Verdict focus, Read aloud & chips | | | |
-| 5. Evidence marks & Gemini translation | | | |
-| 6. Forced colors (`forced-colors: active`) | | | |
+| Step                                       | Environment (OS / Browser / Screen Reader) | Result (`Pass` / `Fail` / `N/A`) | Notes |
+| ------------------------------------------ | ------------------------------------------ | -------------------------------- | ----- |
+| 1. Skip link & landmarks                   |                                            |                                  |       |
+| 2. Language `<select>` & Simple toggle     |                                            |                                  |       |
+| 3. Form validation & loading region        |                                            |                                  |       |
+| 4. Verdict focus, Read aloud & chips       |                                            |                                  |       |
+| 5. Evidence marks & Gemini translation     |                                            |                                  |       |
+| 6. Forced colors (`forced-colors: active`) |                                            |                                  |       |

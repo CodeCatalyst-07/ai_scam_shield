@@ -7,10 +7,10 @@
     "scamType": "kyc_bank_block",
     "findings": [
       {
-        "ruleId": "URG-SUSPENSION-DEADLINE",
+        "ruleId": "URG-DEADLINE",
         "family": "URG",
         "weight": 18,
-        "label": "Urgent account suspension deadline",
+        "label": "Short deadline pressure",
         "why": "Scammers create a short deadline so you panic and act before verifying with your bank.",
         "spans": [{ "start": 45, "end": 69 }]
       },

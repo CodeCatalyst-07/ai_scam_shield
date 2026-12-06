@@ -10,13 +10,11 @@ export const hiSteps: LocalizedSteps = {
     simple: "लिंक न खोलें और जवाब न दें।",
   },
   CALL_BANK_NOW: {
-    standard:
-      "अपने कार्ड के पीछे दिए नंबर या आधिकारिक बैंक ऐप से अपने बैंक को अभी कॉल करें।",
+    standard: "अपने कार्ड के पीछे दिए नंबर या आधिकारिक बैंक ऐप से अपने बैंक को अभी कॉल करें।",
     simple: "कार्ड के पीछे दिए नंबर से बैंक को कॉल करें।",
   },
   BLOCK_CARD_AND_UPI: {
-    standard:
-      "अपने बैंक से प्रभावित कार्ड, UPI ID या नेटबैंकिंग को तुरंत बंद या ब्लॉक करने को कहें।",
+    standard: "अपने बैंक से प्रभावित कार्ड, UPI ID या नेटबैंकिंग को तुरंत बंद या ब्लॉक करने को कहें।",
     simple: "बैंक से अपना कार्ड या UPI ब्लॉक करवाएं।",
   },
   CHANGE_PASSWORDS_NEW_DEVICE: {
@@ -40,8 +38,7 @@ export const hiSteps: LocalizedSteps = {
     simple: "चैट हटाने से पहले स्क्रीनशॉट लें।",
   },
   UNINSTALL_APP_AND_REVOKE_PERMISSIONS: {
-    standard:
-      "मोबाइल डेटा या Wi-Fi बंद करें, अनजान या रिमोट-एक्सेस ऐप हटाएं और अतिरिक्त अनुमतियां बंद करें।",
+    standard: "मोबाइल डेटा या Wi-Fi बंद करें, अनजान या रिमोट-एक्सेस ऐप हटाएं और अतिरिक्त अनुमतियां बंद करें।",
     simple: "इंटरनेट बंद करें और अनजान ऐप हटाएं।",
   },
   HANG_UP_AND_CALLBACK_OFFICIAL: {
@@ -65,7 +62,8 @@ export const hiSteps: LocalizedSteps = {
     simple: "केवल आधिकारिक बैंक ऐप में जांच करें।",
   },
   NO_AGENCY_ASKS_MONEY_ON_CALL: {
-    standard: "पुलिस, कस्टम, CBI या अदालत कभी भी WhatsApp वीडियो कॉल पर मामला नहीं निपटाते और पैसे नहीं मांगते।",
+    standard:
+      "पुलिस, कस्टम, CBI या अदालत कभी भी WhatsApp वीडियो कॉल पर मामला नहीं निपटाते और पैसे नहीं मांगते।",
     simple: "असली अधिकारी कॉल पर पैसे नहीं मांगते।",
   },
   BANK_IN_DOMAIN_ADVISORY: {

@@ -157,12 +157,16 @@ test.describe("analyzer end-to-end flows", () => {
     await page.getByRole("button", { name: "Bank KYC SMS" }).click();
     await page.getByRole("button", { name: "Check this" }).click();
 
-    await expect(page.getByRole("heading", { level: 2, name: "Checking this message" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Checking this message" }),
+    ).toBeVisible();
     const axeLoading = await new AxeBuilder({ page }).analyze();
     expect(axeLoading.violations).toEqual([]);
 
     if (releaseLoading) releaseLoading();
-    await expect(page.getByRole("heading", { level: 1, name: "We could not complete this check" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "We could not complete this check" }),
+    ).toBeVisible();
     await expect(page.getByText(/Could not reach the server|took too long/i)).toBeVisible();
     const axeTimeout = await new AxeBuilder({ page }).analyze();
     expect(axeTimeout.violations).toEqual([]);
@@ -216,5 +220,121 @@ test.describe("analyzer end-to-end flows", () => {
     await expect(page.getByText(/Could not reach the server/i)).toBeVisible();
     const axeNetwork = await new AxeBuilder({ page }).analyze();
     expect(axeNetwork.violations).toEqual([]);
+  });
+
+  test("switches cleanly between English, Hindi, and Marathi, merges Gemini translation on results, and passes axe-core", async ({
+    page,
+  }) => {
+    const baseCritical = JSON.parse(readFixture("critical.json")) as Record<string, unknown>;
+
+    await page.route("**/api/analyze", async (route) => {
+      const body = route.request().postDataJSON() as { language?: string };
+      if (body.language === "hi") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            ...baseCritical,
+            translation: { language: "hi", translated: true },
+            translated: {
+              language: "hi",
+              summary: "यह संदेश 2 घंटे में खाता बंद करने का दबाव बनाता है और नकली बैंक लिंक पर ले जाता है।",
+              evidenceWhys: ["बैंक से बात करने से रोकने के लिए जल्दबाज़ी दिखाता है।"],
+            },
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(baseCritical),
+      });
+    });
+
+    await page.goto("/");
+
+    // Keyboard interaction on Language select -> Hindi
+    const langSelect = page.getByRole("combobox", { name: "Language" });
+    await langSelect.focus();
+    await langSelect.selectOption("hi");
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("संदिग्ध संदेश");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // Switch to Marathi
+    await page.getByRole("combobox", { name: "भाषा" }).selectOption("mr");
+    await expect(page.locator("html")).toHaveAttribute("lang", "mr");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("संशयास्पद संदेश");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // Submit in English, then switch to Hindi after result to trigger translation merge
+    await page.getByRole("combobox", { name: "भाषा" }).selectOption("en");
+    await page.getByRole("button", { name: "Bank KYC SMS" }).click();
+    await page.getByRole("button", { name: "Check this" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Almost certainly a scam" }),
+    ).toBeVisible();
+
+    await page.getByRole("combobox", { name: "Language" }).selectOption("hi");
+    await expect(page.getByText("मशीन-अनुवादित")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "लगभग निश्चित रूप से स्कैम" }),
+    ).toBeVisible();
+    await expect(page.getByText("मूल अंग्रेज़ी देखें")).toBeVisible();
+    await expect(page.getByText("Advisory provided by Google")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
+  test("toggles Simple Mode on critical and low states and supports forced-colors mode with 0 axe violations", async ({
+    page,
+  }) => {
+    const criticalJson = readFixture("critical.json");
+    const lowJson = readFixture("low.json");
+
+    await page.route("**/api/analyze", async (route) => {
+      const body = route.request().postDataJSON() as { text?: string };
+      const isLegit = body.text?.includes("sbi.bank.in");
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: isLegit ? lowJson : criticalJson,
+      });
+    });
+
+    await page.goto("/");
+
+    // Keyboard activation of Simple view toggle
+    const simpleToggle = page.getByRole("button", { name: "Simple view" });
+    await simpleToggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(simpleToggle).toHaveAttribute("aria-pressed", "true");
+
+    // Critical state in Simple Mode
+    await page.getByRole("button", { name: "Bank KYC SMS" }).click();
+    await page.getByRole("button", { name: "Check this" }).click();
+    await expect(page.getByText("Do this first")).toBeVisible();
+    await expect(page.getByText("Show the message with warning signs marked")).toBeVisible();
+    await expect(page.getByText("Tactics used in this message")).toHaveCount(0);
+    // Listed link opens links details automatically in Simple Mode
+    await expect(page.getByText("Possible phishing or harmful site")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // Forced-colors active check on critical screen
+    await page.emulateMedia({ forcedColors: "active" });
+    await simpleToggle.click(); // standard mode with tactic bars visible in forced-colors
+    await expect(page.getByText("Tactics used in this message")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.emulateMedia({ forcedColors: "none" });
+
+    // Low risk in Simple Mode collapses links details
+    await simpleToggle.click();
+    await page.getByText("Show the message with warning signs marked").click();
+    await page.getByRole("button", { name: "Check another message" }).click();
+    await page.getByRole("button", { name: "Legitimate bank notice" }).click();
+    await page.getByRole("button", { name: "Check this" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Low concern" })).toBeVisible();
+    await expect(page.getByText("Show links checked (1)")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });

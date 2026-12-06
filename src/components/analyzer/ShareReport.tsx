@@ -71,8 +71,7 @@ export function ShareReport({
   async function copyContent(textToCopy: string, kind: "summary" | "family") {
     if (timerRef.current) clearTimeout(timerRef.current);
 
-    const clipboard =
-      typeof navigator !== "undefined" ? navigator.clipboard : undefined;
+    const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
 
     if (!clipboard || typeof clipboard.writeText !== "function") {
       setCopiedKind(null);
@@ -95,12 +94,7 @@ export function ShareReport({
 
   function handleCopySummary() {
     const { redactedText } = redact(checkedText);
-    const summary = buildReportSummary(
-      analysis,
-      redactedText,
-      selectedAction,
-      () => new Date(),
-    );
+    const summary = buildReportSummary(analysis, redactedText, selectedAction, () => new Date());
     void copyContent(summary, "summary");
   }
 
@@ -129,7 +123,10 @@ export function ShareReport({
 
       <p className="text-[0.86rem] text-text-secondary">{copy.shareReport.englishSummaryNote}</p>
 
-      <div aria-live="polite" className="min-h-[1.5rem] text-[0.92rem] font-semibold text-risk-low-text">
+      <div
+        aria-live="polite"
+        className="min-h-[1.5rem] text-[0.92rem] font-semibold text-risk-low-text"
+      >
         {copiedKind === "summary" && (
           <span className="inline-flex items-center gap-1.5">
             <CheckIcon />

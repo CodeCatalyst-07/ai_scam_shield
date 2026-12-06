@@ -70,7 +70,40 @@ async function main() {
     await page.getByRole("button", { name: "Sent money" }).click();
     await page.screenshot({ path: path.join(OUT_DIR, "critical.png"), fullPage: true });
 
-    // 4. Low risk result (desktop 1280x900)
+    // 4. Hindi critical result (with Gemini translated summary)
+    const baseCritical = JSON.parse(readFixture("critical.json"));
+    await page.unroute("**/api/analyze");
+    await page.route("**/api/analyze", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...baseCritical,
+          translation: { language: "hi", translated: true },
+          translated: {
+            language: "hi",
+            summary:
+              "यह संदेश 2 घंटे में खाता बंद करने का दबाव बनाता है और SBI के नाम से बने नकली लिंक पर ले जाता है।",
+            evidenceWhys: ["बैंक से संपर्क करने से रोकने के लिए जल्दबाज़ी दिखाता है।"],
+          },
+        }),
+      });
+    });
+    await page.getByRole("combobox", { name: "Language" }).selectOption("hi");
+    await page.getByText("मशीन-अनुवादित").waitFor();
+    await page.evaluate(() => document.fonts?.ready);
+    await page.screenshot({ path: path.join(OUT_DIR, "hindi-critical.png"), fullPage: true });
+
+    // 5. Simple View critical result (desktop 1280x900)
+    await page.getByRole("combobox", { name: "भाषा" }).selectOption("en");
+    await page.getByRole("button", { name: "Simple view" }).click();
+    await page.getByText("Do this first").waitFor();
+    await page.screenshot({ path: path.join(OUT_DIR, "simple-critical.png"), fullPage: true });
+
+    // Reset back to Standard mode before capturing Low risk
+    await page.getByRole("button", { name: "Simple view" }).click();
+
+    // 6. Low risk result (desktop 1280x900)
     await page.unroute("**/api/analyze");
     await page.route("**/api/analyze", async (route) => {
       await route.fulfill({
@@ -87,7 +120,7 @@ async function main() {
 
     await context.close();
 
-    // 5. Mobile critical view (390x844)
+    // 7. Mobile critical view (390x844)
     const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const mobilePage = await mobileContext.newPage();
     await mobilePage.route("**/api/analyze", async (route) => {

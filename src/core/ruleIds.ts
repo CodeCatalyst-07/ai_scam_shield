@@ -66,11 +66,7 @@ export const EMAIL_RULE_IDS = [
   "EMAIL-RISKY-ATTACHMENT-MENTION",
 ] as const;
 
-export const ALL_RULE_IDS = [
-  ...TEXT_RULE_IDS,
-  ...URL_RULE_IDS,
-  ...EMAIL_RULE_IDS,
-] as const;
+export const ALL_RULE_IDS = [...TEXT_RULE_IDS, ...URL_RULE_IDS, ...EMAIL_RULE_IDS] as const;
 
 export type TextRuleId = (typeof TEXT_RULE_IDS)[number];
 export type UrlRuleId = (typeof URL_RULE_IDS)[number];

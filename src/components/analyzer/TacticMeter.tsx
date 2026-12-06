@@ -12,14 +12,7 @@ export interface TacticMeterProps {
   mode?: ViewMode;
 }
 
-const TACTIC_KEYS = [
-  "urgency",
-  "fear",
-  "authority",
-  "reward",
-  "secrecy",
-  "payment",
-] as const;
+const TACTIC_KEYS = ["urgency", "fear", "authority", "reward", "secrecy", "payment"] as const;
 
 const ACTIVE_BARS: Record<TacticLevel, number> = {
   none: 0,

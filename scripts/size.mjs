@@ -9,14 +9,14 @@ export const ROOT_JS_GZIP_BUDGET_BYTES = 206_821;
 function measureRootRouteGzipBytes() {
   const htmlPath = path.join(process.cwd(), ".next", "server", "app", "index.html");
   if (!fs.existsSync(htmlPath)) {
-    throw new Error("Missing .next/server/app/index.html. Run `npm run build` before `npm run size`.");
+    throw new Error(
+      "Missing .next/server/app/index.html. Run `npm run build` before `npm run size`.",
+    );
   }
 
   const html = fs.readFileSync(htmlPath, "utf8");
   const scripts = [
-    ...new Set(
-      [...html.matchAll(/src="(\/_next\/static\/chunks\/[^"]+\.js)"/g)].map((m) => m[1]),
-    ),
+    ...new Set([...html.matchAll(/src="(\/_next\/static\/chunks\/[^"]+\.js)"/g)].map((m) => m[1])),
   ];
 
   let totalBytes = 0;

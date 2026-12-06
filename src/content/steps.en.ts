@@ -15,13 +15,11 @@ export const enSteps: LocalizedSteps = {
     simple: "Call your bank from the number on your card.",
   },
   BLOCK_CARD_AND_UPI: {
-    standard:
-      "Ask your bank to freeze or block the affected card, UPI ID, or netbanking access.",
+    standard: "Ask your bank to freeze or block the affected card, UPI ID, or netbanking access.",
     simple: "Ask your bank to block your card or UPI.",
   },
   CHANGE_PASSWORDS_NEW_DEVICE: {
-    standard:
-      "Change your banking, email, and UPI passwords from a separate trusted device.",
+    standard: "Change your banking, email, and UPI passwords from a separate trusted device.",
     simple: "Change your passwords from another device.",
   },
   CALL_1930: {
@@ -29,8 +27,7 @@ export const enSteps: LocalizedSteps = {
     simple: "Call 1930 to report the fraud.",
   },
   FILE_CYBERCRIME_COMPLAINT: {
-    standard:
-      "File a complaint on the National Cyber Crime Reporting Portal with transaction IDs.",
+    standard: "File a complaint on the National Cyber Crime Reporting Portal with transaction IDs.",
     simple: "File a report at cybercrime.gov.in.",
   },
   REPORT_CHAKSU: {

@@ -208,7 +208,9 @@ describe("floor/cap fusion engine and invariants", () => {
         text: "Urgent SBI alert: click https://sbi-kyc.example to verify.",
       }),
     );
-    expect(sbiBankMsg.whatWouldChangeThis.some((item) => item.text.includes(".bank.in"))).toBe(true);
+    expect(sbiBankMsg.whatWouldChangeThis.some((item) => item.text.includes(".bank.in"))).toBe(
+      true,
+    );
 
     const supportedModelOverride = fuse(authFearLink, {
       modelOpinion: {

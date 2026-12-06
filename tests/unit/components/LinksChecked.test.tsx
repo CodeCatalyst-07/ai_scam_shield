@@ -39,6 +39,7 @@ describe("LinksChecked", () => {
     expect(screen.getByText("hxxps://bad-phish[.]example/login")).toBeInTheDocument();
     expect(screen.getByText(enCopy.linksChecked.listedBadge)).toBeInTheDocument();
     expect(screen.getByText(enCopy.linksChecked.notListedBadge)).toBeInTheDocument();
+    expect(screen.getByText(enCopy.linksChecked.notListedCaveat)).toBeInTheDocument();
     expect(screen.getByText(enCopy.linksChecked.unknownBadge)).toBeInTheDocument();
     expect(screen.getByText(enCopy.linksChecked.googleAttribution)).toBeInTheDocument();
   });

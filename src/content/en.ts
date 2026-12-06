@@ -23,8 +23,7 @@ export const enCopy: Copy = {
   form: {
     textLabel: "Paste the message, link or email",
     textHint: "You can paste an SMS, WhatsApp text, email or website address.",
-    textPlaceholder:
-      "Example: Your bank account will be closed today unless you update KYC at...",
+    textPlaceholder: "Example: Your bank account will be closed today unless you update KYC at...",
     clearButton: "Clear",
     counterFormat: "{count} / {max} characters",
     nearLimitNote: "Almost at the character limit.",
@@ -110,8 +109,10 @@ export const enCopy: Copy = {
     },
     levelSubtitles: {
       low: "We did not see major scam indicators here, though staying careful is always wise.",
-      caution: "Some details look unusual or rushed. Verify independently before replying or clicking.",
-      likely: "Several strong scam patterns appeared here. Pause and check using official channels.",
+      caution:
+        "Some details look unusual or rushed. Verify independently before replying or clicking.",
+      likely:
+        "Several strong scam patterns appeared here. Pause and check using official channels.",
       critical:
         "Critical warning signs found. Do not pay, share codes or tap links in this message.",
     },
@@ -322,7 +323,8 @@ export const enCopy: Copy = {
       "Server logs keep only rule IDs, status codes and timings, never your raw message text.",
     ],
     sourceCodeLabel: "Source code on GitHub",
-    translationReviewNote: "Hindi and Marathi translations are machine-drafted and awaiting native review.",
+    translationReviewNote:
+      "Hindi and Marathi translations are machine-drafted and awaiting native review.",
   },
 };
 

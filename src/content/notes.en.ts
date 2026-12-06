@@ -26,8 +26,7 @@ export const enNotes: LocalizedNotes = {
   familyShare: {
     introHigh:
       "Please be careful: someone sent a suspicious message showing warning signs of a scam.",
-    introLow:
-      "Quick heads-up: a message was checked for scam warning signs.",
+    introLow: "Quick heads-up: a message was checked for scam warning signs.",
     guidanceLine:
       "Do not click unexpected links, scan QR codes to receive money, or share OTPs, PINs, or card details with anyone.",
     scamTypeHintPrefix: "Pattern seen:",

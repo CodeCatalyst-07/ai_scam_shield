@@ -45,8 +45,7 @@
 
   /* Typography stacks */
   --font-sans:
-    var(--font-atkinson), var(--font-devanagari), "Atkinson Hyperlegible",
-    "Noto Sans Devanagari", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
+    var(--font-atkinson), var(--font-devanagari), "Atkinson Hyperlegible", "Noto Sans Devanagari",
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }

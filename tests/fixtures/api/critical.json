@@ -7,18 +7,18 @@
     "scamType": "kyc_bank_block",
     "findings": [
       {
-        "ruleId": "URG-SUSPENSION-DEADLINE",
+        "ruleId": "URG-DEADLINE",
         "family": "URG",
         "weight": 18,
-        "label": "Urgent account suspension deadline",
+        "label": "Short deadline pressure",
         "why": "Scammers create a short deadline so you panic and act before verifying with your bank.",
         "spans": [{ "start": 45, "end": 69 }]
       },
       {
-        "ruleId": "AUTH-KYC-THREAT",
-        "family": "AUTH",
+        "ruleId": "ACT-KYC-UPDATE-LINK",
+        "family": "ACT",
         "weight": 16,
-        "label": "Fake KYC verification warning",
+        "label": "Asks you to click a link for KYC or PAN update",
         "why": "Banks do not ask customers to complete KYC through random SMS web links.",
         "spans": [{ "start": 77, "end": 92 }]
       },
