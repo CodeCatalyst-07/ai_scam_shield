@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Scam Shield
 
-## Getting Started
+AI Scam Shield: Detect, Explain & Prevent Digital Scams. Build an AI-powered solution that can identify and assess digital scams such as phishing messages, fraudulent websites, fake offers, suspicious emails, and social-engineering attempts. The solution should explain why content appears risky and help users make safer decisions through clear, actionable guidance.
 
-First, run the development server:
+> **Non-commercial hackathon project:** Built for the Google PromptWars hackathon. Guidance provided by this tool is informational and not a guarantee. In accordance with Google Safe Browsing terms, this application is strictly for non-commercial use.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## What it does
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Coming in a later phase.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Live demo
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Coming in a later phase.
 
-## Learn More
+## Architecture overview
 
-To learn more about Next.js, take a look at the following resources:
+Coming in a later phase. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the planned layered architecture (`src/core`, `src/providers`, `src/app`), dependency boundaries, and signal-fusion pipeline.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How Google services are used
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Google Safe Browsing API (Lookup API):** Planned for URL reputation checks in later phases using a server-side API key (`GOOGLE_SAFE_BROWSING_API_KEY`).
+- **Google Gemini API via AI Studio:** Planned for translation and as a fallback LLM using a server-side free-tier AI Studio key (`GEMINI_API_KEY`, configurable `GEMINI_MODEL`).
+- **Gemma 4 31B IT via Jarvis Labs:** Planned primary LLM (`gemma-4-31b-it`) accessed through Jarvis Labs' OpenAI-compatible endpoint (`https://models.jarvislabs.net/v1`). To be explicit and accurate: **Gemma is served by Jarvis Labs, not Google Cloud**.
 
-## Deploy on Vercel
+This project uses no Google Cloud billing services (no Cloud Translation, Firestore, Maps, or Cloud TTS). Live service calls are not enabled in this scaffolding phase; only typed environment configuration and readiness reporting (`/api/health`) are active.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Security model
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Stateless Next.js server with no database, no user accounts, and no persisted user input. Server-side environment validation (`src/config/env.ts`), baseline HTTP security headers (`next.config.ts`), and `Cache-Control: no-store` on `/api/health` are active now. Full threat model and hardening details are documented in [docs/SECURITY.md](docs/SECURITY.md).
+
+## Accessibility
+
+Baseline accessible layout (`<html lang="en">`, skip link, semantic landmarks, visible keyboard focus, high-contrast color tokens, responsive at 320px width and 200% zoom) verified with `@axe-core/playwright`. Full details will be tracked in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+
+## Evaluation results
+
+Coming in a later phase. See [docs/EVAL.md](docs/EVAL.md) for the planned evaluation structure.
+
+## Limitations
+
+Coming in a later phase. Note: Outputs are guidance only, not a guarantee, and this project is strictly non-commercial.
+
+## Run/test commands
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start local Next.js development server |
+| `npm run build` | Build production bundle (works with no env vars set) |
+| `npm run start` | Start production Next.js server |
+| `npm run lint` | Run ESLint (including `src/core` boundary rules) |
+| `npm run typecheck` | Generate Next.js route types and run strict `tsc --noEmit` |
+| `npm run format` | Format codebase with Prettier |
+| `npm run format:check` | Verify Prettier formatting |
+| `npm test` | Run Vitest unit tests offline |
+| `npm run test:coverage` | Run Vitest unit tests with V8 coverage report |
+| `npm run test:e2e` | Run Playwright + axe-core end-to-end tests |
+| `npm run check` | Run `lint`, `typecheck`, `test`, and `build` sequentially |
+
+## Environment variables
+
+All variables are server-side only (none use `NEXT_PUBLIC_`). Missing API keys do not crash builds or startup; services report `"not configured"` cleanly. See [.env.example](.env.example) for templates.
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `JARVISLABS_API_KEY` | Optional | — | API key for Jarvis Labs OpenAI-compatible Gemma endpoint |
+| `JARVISLABS_BASE_URL` | Optional | `https://models.jarvislabs.net/v1` | Base URL for Jarvis Labs LLM API |
+| `JARVISLABS_MODEL` | Optional | `gemma-4-31b-it` | Model ID on Jarvis Labs |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | Optional | — | API key for Google Safe Browsing Lookup API |
+| `GEMINI_API_KEY` | Optional | — | Google AI Studio key for Gemini fallback and translation |
+| `GEMINI_MODEL` | Optional | `gemini-3-flash-preview` | Gemini Flash model ID |
+| `LLM_PROVIDER` | Optional | `jarvis` | Active primary LLM provider (`jarvis` \| `gemini`) |
+| `LLM_TIMEOUT_MS` | Optional | `20000` | Upstream LLM request timeout in milliseconds |
+| `MAX_INPUT_CHARS` | Optional | `5000` | Maximum allowed user submission characters |
+| `MAX_URLS` | Optional | `10` | Maximum URLs extracted and checked per submission |
+
+## Grading criterion -> where to look in the code
+
+| Grading criterion | Where to look in the code |
+| --- | --- |
+| Code Quality | `tsconfig.json`, `eslint.config.mjs`, `.prettierrc`, `src/core/README.md`, `docs/ARCHITECTURE.md` |
+| Security | `src/config/env.ts`, `next.config.ts`, `src/app/api/health/route.ts`, `.github/workflows/ci.yml`, `docs/SECURITY.md` |
+| Efficiency | `src/config/env.ts` (`LLM_TIMEOUT_MS`, `MAX_INPUT_CHARS`, `MAX_URLS`), stateless server architecture |
+| Testing | `vitest.config.ts`, `playwright.config.ts`, `tests/unit/`, `tests/e2e/`, `.github/workflows/ci.yml` |
+| Accessibility | `src/styles/tokens.css`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `tests/e2e/home.spec.ts`, `docs/ACCESSIBILITY.md` |
+| Google Services usage | `src/config/env.ts`, `.env.example`, `src/providers/README.md`, `src/app/api/health/route.ts` |
+| Problem Statement Alignment | `README.md`, `src/app/page.tsx`, `docs/ARCHITECTURE.md`, `src/core/README.md` |
