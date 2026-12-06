@@ -5,6 +5,7 @@ import packageJson from "../../../../package.json";
 export interface HealthResponseBody {
   readonly status: "ok";
   readonly version: string;
+  readonly commit: string | null;
   readonly llmProvider: LlmProviderName;
   readonly llmFallback: LlmFallbackProviderName;
   readonly services: {
@@ -23,10 +24,14 @@ export async function GET(): Promise<NextResponse<HealthResponseBody>> {
 
   const env = getServerEnv();
 
+  const rawSha = process.env.VERCEL_GIT_COMMIT_SHA?.trim() ?? "";
+  const commit = rawSha.length > 0 ? rawSha.slice(0, 7) : null;
+
   return NextResponse.json(
     {
       status: "ok",
       version: packageJson.version,
+      commit,
       llmProvider: env.llmProvider,
       llmFallback: env.llmFallbackProvider,
       services: {

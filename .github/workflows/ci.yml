@@ -40,6 +40,16 @@ jobs:
       - name: Build production app
         run: npm run build
 
+      - name: Enforce root bundle size budget
+        run: npm run size
+
+      - name: Verify i18n review doc is up to date
+        run: npm run i18n:export && git diff --exit-code docs/i18n-review.md
+
+      - name: Check unused code with knip (informational)
+        run: npm run deadcode
+        continue-on-error: true
+
       - name: Install Playwright Chromium browser
         run: npx playwright install --with-deps chromium
 

@@ -10,7 +10,7 @@ on:
 
 jobs:
   smoke:
-    name: Verify /api/health
+    name: Verify /api/health and POST /api/analyze
     runs-on: ubuntu-latest
 
     steps:
@@ -45,5 +45,35 @@ jobs:
               console.error("Health check failed: status is not ok", data);
               process.exit(1);
             }
-            console.log("Health check passed:", data);
+            console.log("Health check passed:", { version: data.version, commit: data.commit, status: data.status });
+          ' "$BODY_FILE"
+
+      - name: Probe POST /api/analyze with canned benign message
+        env:
+          TARGET_URL: ${{ inputs.url }}
+        run: |
+          # Note: Sends 1 benign request (uses 1 live LLM quota call when API keys are configured).
+          ANALYZE_URL="${TARGET_URL%/}/api/analyze"
+          echo "Probing $ANALYZE_URL"
+
+          BODY_FILE="$(mktemp)"
+          HTTP_CODE="$(curl -sS -o "$BODY_FILE" -w "%{http_code}" -X POST "$ANALYZE_URL" \
+            -H "Content-Type: application/json" \
+            -d '{"kind":"message","text":"Reminder: Your library book is due tomorrow afternoon."}')"
+
+          echo "HTTP status: $HTTP_CODE"
+
+          if [ "$HTTP_CODE" -ne 200 ]; then
+            echo "Expected HTTP 200 from /api/analyze, got $HTTP_CODE" >&2
+            exit 1
+          fi
+
+          node -e '
+            const fs = require("node:fs");
+            const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            if (data.schemaVersion !== 1 || !data.analysis || !data.analysis.level || data.error) {
+              console.error("Analyze smoke check failed", { schemaVersion: data.schemaVersion, error: data.error });
+              process.exit(1);
+            }
+            console.log("Analyze smoke check passed:", { schemaVersion: data.schemaVersion, level: data.analysis.level });
           ' "$BODY_FILE"

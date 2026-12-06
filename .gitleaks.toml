@@ -1,0 +1,17 @@
+title = "AI Scam Shield Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist clearly synthetic placeholder tokens and reserved test fixtures"
+paths = [
+  '''^tests/''',
+  '''^\.env\.example$''',
+]
+regexes = [
+  '''sk-test-[A-Za-z0-9_-]+''',
+  '''sk-secret-[A-Za-z0-9_-]+''',
+  '''90000[\s-]?000\d{2}''',
+  '''your-.*-key-here''',
+]

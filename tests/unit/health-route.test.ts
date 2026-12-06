@@ -16,10 +16,11 @@ describe("GET /api/health", () => {
     vi.unstubAllEnvs();
   });
 
-  it("returns ok with false service flags and Cache-Control: no-store when no keys are set", async () => {
+  it("returns ok with false service flags, null commit when unset, and Cache-Control: no-store", async () => {
     vi.stubEnv("JARVISLABS_API_KEY", "");
     vi.stubEnv("GOOGLE_SAFE_BROWSING_API_KEY", "");
     vi.stubEnv("GEMINI_API_KEY", "");
+    vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "");
 
     const response = await GET();
     const body = (await response.json()) as Record<string, unknown>;
@@ -29,6 +30,7 @@ describe("GET /api/health", () => {
     expect(body).toEqual({
       status: "ok",
       version: packageJson.version,
+      commit: null,
       llmProvider: "jarvis",
       llmFallback: "none",
       services: {
@@ -37,6 +39,13 @@ describe("GET /api/health", () => {
         gemini: false,
       },
     });
+  });
+
+  it("includes short 7-char commit SHA when VERCEL_GIT_COMMIT_SHA is set", async () => {
+    vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "abcdef1234567890abcdef1234567890abcdef12");
+    const response = await GET();
+    const body = (await response.json()) as { commit: string | null };
+    expect(body.commit).toBe("abcdef1");
   });
 
   it("returns boolean flags reflecting configured keys without leaking secret values", async () => {
