@@ -1,0 +1,218 @@
+import type { RuleDefinition } from "./types";
+
+export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
+  {
+    id: "URG-DEADLINE",
+    family: "URG",
+    patterns: [
+      /\bwithin\s+(?:\d{1,3}\s+(?:minutes?|hours?|hrs?)|24\s*hrs)\b/i,
+      /\b(?:urgent action required|act immediately|respond immediately|last warning|final notice|expires today|last chance|only today)\b/i,
+    ],
+    weight: 15,
+    label: "Short deadline pressure",
+    why: "This message pushes you to act right away so you have less time to verify it.",
+    examples: {
+      positive: [
+        "Urgent action required within 2 hours to keep access.",
+        "Final notice: your request expires today, act immediately.",
+      ],
+      negative: [
+        "Your monthly statement is ready to view in the app.",
+        "Let us catch up next Tuesday for lunch.",
+      ],
+    },
+  },
+  {
+    id: "URG-ACCOUNT-BLOCK-THREAT",
+    family: "URG",
+    patterns: [
+      /\b(?:account|card|wallet|upi|kyc|service)\s+(?:will be|shall be|is going to be|has been)\s+(?:blocked|suspended|deactivated|closed|terminated)\b/i,
+      /\bavoid\s+(?:account|card|service)\s+(?:block|suspension|deactivation)\b/i,
+    ],
+    weight: 20,
+    label: "Threat to block your account",
+    why: "Scammers often warn that your bank account or wallet will be blocked unless you comply immediately.",
+    examples: {
+      positive: [
+        "Your bank account will be blocked today unless you update KYC.",
+        "Update details now to avoid card suspension.",
+      ],
+      negative: [
+        "You can update your address anytime in branch settings.",
+        "Thank you for using mobile banking.",
+      ],
+    },
+  },
+  {
+    id: "URG-HINGLISH",
+    family: "URG",
+    patterns: [
+      /\b(?:turant|abhi ke abhi|aaj hi|fauran|jaldi karein)\b/i,
+      /\b(?:khata|account|sim|card)\s+band\s+ho\s+jayega\b/i,
+      /(?:तुरंत|आज ही|फौरन|खाता बंद हो जाएगा|बंद हो जाएगा)/,
+    ],
+    weight: 18,
+    label: "Urgent pressure in Hindi or Hinglish",
+    why: "This message uses urgent Hindi or Hinglish wording to rush you into taking action without checking.",
+    examples: {
+      positive: [
+        "Aaj hi verify karein warna aapka khata band ho jayega.",
+        "तुरंत लिंक पर क्लिक करें वरना आपका खाता बंद हो जाएगा।",
+      ],
+      negative: [
+        "Aapka order kal subah deliver hoga.",
+        "आज मौसम बहुत अच्छा है।",
+      ],
+    },
+  },
+  {
+    id: "FEAR-ARREST-LEGAL",
+    family: "FEAR",
+    patterns: [
+      /\b(?:digital arrest|arrest warrant|non-bailable warrant|court summons|money laundering|narcotics|fir registered|legal action within)\b/i,
+      /(?:डिजिटल अरेस्ट|गिरफ्तारी वारंट|मनी लॉन्ड्रिंग|कानूनी कार्रवाई)/,
+    ],
+    weight: 30,
+    label: "Threat of arrest or criminal case",
+    why: "Real police and government agencies do not conduct a 'digital arrest' or settle criminal cases over chat or video calls.",
+    examples: {
+      positive: [
+        "You are under digital arrest for money laundering.",
+        "Non-bailable warrant issued; legal action within 2 hours.",
+      ],
+      negative: [
+        "Our legal team updated the privacy policy.",
+        "Parking ticket payment receipt #4412.",
+      ],
+    },
+  },
+  {
+    id: "FEAR-SIM-DISCONNECT",
+    family: "FEAR",
+    patterns: [
+      /\b(?:sim|mobile number|phone number)\s+(?:will be|shall be|being)\s+(?:disconnected|blocked|deactivated|suspended)\b/i,
+      /\bdisconnected\s+within\s+\d{1,2}\s+hours\b/i,
+      /(?:सिम कार्ड बंद|मोबाइल नंबर बंद|कनेक्शन काट दिया जाएगा)/,
+    ],
+    weight: 24,
+    label: "Threat to disconnect your mobile number",
+    why: "Claiming your SIM will be cut off in a few hours is a common trick to get you onto a phone call.",
+    examples: {
+      positive: [
+        "Your mobile number will be disconnected within 2 hours by telecom.",
+        "Your SIM will be blocked today unless you press 1.",
+      ],
+      negative: [
+        "Your mobile recharge of Rs 299 was successful.",
+        "New SIM activation takes up to 4 hours at the store.",
+      ],
+    },
+  },
+  {
+    id: "FEAR-ACCOUNT-FREEZE",
+    family: "FEAR",
+    patterns: [
+      /\b(?:account|funds|balance)\s+(?:will be|has been|is)\s+(?:frozen|seized|on hold|debit-freezed)\b/i,
+      /\bfreeze\s+your\s+(?:bank\s+)?account\b/i,
+      /(?:खाता फ्रीज|बैंक खाता सीज)/,
+    ],
+    weight: 22,
+    label: "Threat to freeze your funds",
+    why: "Threatening to freeze your money is used to create panic so you follow instructions quickly.",
+    examples: {
+      positive: [
+        "Your bank account has been frozen due to suspicious activity.",
+        "Verify now or we will freeze your account.",
+      ],
+      negative: [
+        "Keep frozen food at minus 18 degrees.",
+        "Your fixed deposit matured today.",
+      ],
+    },
+  },
+  {
+    id: "FEAR-PARCEL-ILLEGAL",
+    family: "FEAR",
+    patterns: [
+      /\b(?:illegal parcel|drugs|mdma|contraband|fake passport)\b.{0,50}\b(?:seized|intercepted|customs|courier)\b/i,
+      /\b(?:parcel|package)\s+(?:containing|with)\s+(?:illegal|drugs|narcotics|passports)\b/i,
+    ],
+    weight: 26,
+    label: "Claim of an illegal parcel in your name",
+    why: "Scammers falsely claim a courier in your name contains illegal items to scare you into paying or staying on a call.",
+    examples: {
+      positive: [
+        "An illegal parcel with drugs in your name was seized by customs.",
+        "Courier intercepted a package containing fake passports.",
+      ],
+      negative: [
+        "Your parcel from BooksStore was delivered at the front desk.",
+        "Track your courier delivery on the official site.",
+      ],
+    },
+  },
+  {
+    id: "FEAR-INTIMATE-LEAK",
+    family: "FEAR",
+    patterns: [
+      /\b(?:recorded your video|private video|intimate photos|leak to all contacts|send to your family|upload online)\b/i,
+      /\bpay\s+.{0,25}\s+or\s+(?:i will|we will)\s+(?:share|leak|post)\b/i,
+    ],
+    weight: 30,
+    label: "Blackmail threat to share private media",
+    why: "Threatening to share private photos or videos unless you pay is extortion; paying usually leads to more demands.",
+    examples: {
+      positive: [
+        "I recorded your video and will leak to all contacts unless paid.",
+        "Pay now or I will share your intimate photos online.",
+      ],
+      negative: [
+        "Share the family trip video in our group album.",
+        "Please do not share your password with anyone.",
+      ],
+    },
+  },
+  {
+    id: "FEAR-UTILITY-DISCONNECT",
+    family: "FEAR",
+    patterns: [
+      /\b(?:electricity|power|gas|water)\s+(?:supply|connection|meter)\s+(?:will be|shall be)\s+disconnected\s+(?:tonight|today)\b/i,
+      /\bpending\s+(?:e-?challan|traffic challan|electricity bill)\b.{0,40}\b(?:pay|settle|disconnected)\b/i,
+      /(?:बिजली कनेक्शन काट|बिजली बिल बकाया)/,
+    ],
+    weight: 24,
+    label: "Threat of immediate utility disconnection or challan",
+    why: "Messages warning your electricity will be cut tonight or demanding instant e-challan payment often link to fake portals.",
+    examples: {
+      positive: [
+        "Your electricity supply will be disconnected tonight at 9:30 PM.",
+        "Pending traffic challan must be paid immediately.",
+      ],
+      negative: [
+        "Electricity bill generated for May: Rs 1,240 due on the 25th.",
+        "Scheduled maintenance in Sector 4 tomorrow morning.",
+      ],
+    },
+  },
+  {
+    id: "FEAR-LOAN-HARASSMENT",
+    family: "FEAR",
+    patterns: [
+      /\b(?:send to your contacts|morphed photos|call all your contacts|shame you)\b.{0,40}\b(?:loan|repay|overdue)\b/i,
+      /\b(?:loan|repay)\b.{0,40}\b(?:morphed|contact list|defame)\b/i,
+    ],
+    weight: 24,
+    label: "Loan-app harassment or contact shaming threat",
+    why: "Abusive loan apps threaten to message your contacts or misuse photos to force excessive payments.",
+    examples: {
+      positive: [
+        "Repay loan in 1 hour or we will send morphed photos to your contact list.",
+        "Overdue loan: we will call all your contacts today.",
+      ],
+      negative: [
+        "Your home loan EMI is scheduled for auto-debit on the 5th.",
+        "Contact your bank branch for loan restructuring options.",
+      ],
+    },
+  },
+];

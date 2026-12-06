@@ -1,0 +1,208 @@
+import type { RuleDefinition } from "./types";
+
+export const PAYMENT_CREDENTIALS_RULES: readonly RuleDefinition[] = [
+  {
+    id: "PAY-ADVANCE-FEE",
+    family: "PAY",
+    patterns: [
+      /\b(?:registration|processing|verification|clearance|security|refundable)\s+(?:fee|deposit|charge|charges)\b/i,
+      /\bpay\s+(?:gst|tax|processing)\s+(?:first|before|to\s+release)\b/i,
+      /(?:रजिस्ट्रेशन फीस|प्रोसेसिंग फीस|सिक्योरिटी डिपॉजिट)/,
+    ],
+    weight: 25,
+    label: "Asks for an upfront fee or refundable deposit",
+    why: "Asking you to pay a processing fee, GST, or 'refundable deposit' before receiving a prize, loan, or job payout is a classic advance-fee scam.",
+    examples: {
+      positive: [
+        "Pay a refundable security deposit of Rs 2,000 before prize release.",
+        "Send processing fee first to unlock your loan.",
+      ],
+      negative: [
+        "Your invoice includes 18% GST on the purchased laptop.",
+        "Annual card maintenance charge is listed in the schedule.",
+      ],
+    },
+  },
+  {
+    id: "PAY-GIFTCARD-CRYPTO",
+    family: "PAY",
+    patterns: [
+      /\b(?:google play|apple|amazon|steam)\s+(?:gift\s+card|voucher\s+code|redeem\s+code)\b.{0,35}\b(?:send|pay|share|buy)\b/i,
+      /\b(?:pay|transfer|deposit)\s+(?:via|in|using)\s+(?:usdt|bitcoin|crypto|gift\s+cards?)\b/i,
+    ],
+    weight: 28,
+    label: "Requests payment via gift cards or cryptocurrency",
+    why: "No government office, bank, or genuine business asks for payment in gift card codes or crypto.",
+    examples: {
+      positive: [
+        "Buy a Google Play gift card and send the redeem code to pay fine.",
+        "Deposit funds using USDT crypto to activate your task tier.",
+      ],
+      negative: [
+        "I bought a birthday gift card for my sister.",
+        "Read an article about cryptocurrency regulation.",
+      ],
+    },
+  },
+  {
+    id: "PAY-PERSONAL-ACCOUNT",
+    family: "PAY",
+    patterns: [
+      /\btransfer\s+(?:money|funds|amount)\s+to\s+(?:this\s+)?(?:personal|safe|rbi|escrow|verification)\s+account\b/i,
+      /\b(?:send|transfer)\s+money\s+for\s+verification\b/i,
+    ],
+    weight: 22,
+    label: "Asks to transfer money to an unfamiliar or 'escrow' account",
+    why: "Legitimate banks and officials never ask you to transfer your savings to another account for 'safety' or 'verification'.",
+    examples: {
+      positive: [
+        "Transfer funds to this RBI safe account for verification.",
+        "Send money to this personal account to verify your KYC.",
+      ],
+      negative: [
+        "You can transfer funds between your own linked accounts.",
+        "NEFT transfers settle within 30 minutes.",
+      ],
+    },
+  },
+  {
+    id: "PAY-UPI-PIN-TO-RECEIVE",
+    family: "PAY",
+    patterns: [
+      /\b(?:enter|type|put|input)\s+(?:your\s+)?(?:upi\s+pin|mpin|pin)\s+to\s+(?:receive|get|claim|accept)\b/i,
+      /\bapprove\s+(?:the\s+)?(?:upi|collect)\s+request\s+to\s+(?:receive|get)\b/i,
+      /(?:पैसे पाने के लिए|कैशबैक लेने के लिए).{0,25}(?:पिन डालें|upi pin)/i,
+    ],
+    weight: 35,
+    hardFloor: "likely",
+    label: "Asks for UPI PIN to receive money",
+    why: "You never need to enter a UPI PIN or approve a collect request to receive money—doing so sends money out of your account.",
+    examples: {
+      positive: [
+        "Enter your UPI PIN to receive Rs 3,000 refund in your account.",
+        "Approve the UPI collect request to get your cashback.",
+      ],
+      negative: [
+        "Enter your UPI PIN in your app when paying a merchant.",
+        "You received Rs 500 from Priya via UPI.",
+      ],
+    },
+  },
+  {
+    id: "PAY-QR-TO-RECEIVE",
+    family: "PAY",
+    patterns: [
+      /\bscan\s+(?:this|the)\s+qr\s*(?:code)?\s+to\s+(?:receive|get|claim|accept)\b/i,
+      /(?:पैसे लेने के लिए|रिफंड पाने के लिए).{0,25}qr/i,
+    ],
+    weight: 30,
+    hardFloor: "likely",
+    label: "Asks you to scan a QR code to receive money",
+    why: "Scanning a QR code and entering your PIN pays money out; it is never used to receive money.",
+    examples: {
+      positive: [
+        "Scan this QR code to receive the OLX advance payment.",
+        "Scan the QR code to claim your cashback reward.",
+      ],
+      negative: [
+        "Scan the merchant QR code at the counter to pay for groceries.",
+        "Download your boarding pass QR code.",
+      ],
+    },
+  },
+  {
+    id: "CRED-OTP-SHARE-REQUEST",
+    family: "CRED",
+    patterns: [
+      /\b(?:share|send|tell|give|forward|provide|read out|reply with|confirm)\s+(?:me\s+|us\s+)?(?:the\s+|your\s+)?(?:otp|one time password|verification code)\b/i,
+      /\b(?:otp|one time password)\s+(?:bhejo|bhejiye|batao|batayein|share karein|dijiye)\b/i,
+      /(?:ओटीपी\s*(?:बताएं|बताओ|भेजें|भेजो|शेयर करें))/,
+    ],
+    // Guard rejects messages that are explicitly warning NOT to share an OTP.
+    guard: (text) =>
+      !/\b(?:do not|don't|never)\s+share\b/i.test(text) &&
+      !/\bkisi\s+(?:ko|ke\s+saath)\s+(?:share\s+na|na\s+batay)/i.test(text) &&
+      !/(?:किसी को न बताएं|शेयर न करें)/.test(text),
+    weight: 35,
+    hardFloor: "likely",
+    label: "Asks you to share an OTP",
+    why: "An OTP is the final lock on your account or payment. No legitimate bank, courier, or official ever asks you to share it.",
+    examples: {
+      positive: [
+        "Please share the OTP sent to your mobile to cancel the order.",
+        "Delivery boy needs verification: otp batao jaldi.",
+        "कृपया अपना ओटीपी बताएं ताकि रिफंड मिल सके।",
+      ],
+      negative: [
+        "Your OTP is 482913, valid for 10 minutes. Do not share your OTP with anyone.",
+        "Never share your OTP with bank staff. OTP 991204.",
+        "Aapka OTP 123456 hai. Kisi ko na batayein.",
+      ],
+    },
+  },
+  {
+    id: "CRED-PIN-CVV-PASSWORD",
+    family: "CRED",
+    patterns: [
+      /\b(?:share|send|enter|tell|provide|confirm)\s+(?:me\s+|us\s+)?(?:your\s+)?(?:atm\s+pin|cvv|card\s+number|netbanking\s+password|mpin|card\s+expiry)\b/i,
+      /\b(?:cvv|atm pin|netbanking password)\s+(?:batao|bhejo|dalein)\b/i,
+    ],
+    guard: (text) => !/\b(?:do not|don't|never)\s+share\b/i.test(text),
+    weight: 35,
+    hardFloor: "likely",
+    label: "Asks for PIN, CVV, or banking password",
+    why: "No genuine service will ever ask for your ATM PIN, card CVV, or banking password.",
+    examples: {
+      positive: [
+        "Confirm your card number and CVV to reactivate your card.",
+        "Share your ATM PIN and netbanking password for reset.",
+      ],
+      negative: [
+        "Never share your CVV or ATM PIN with anyone.",
+        "Set a strong password with letters and numbers.",
+      ],
+    },
+  },
+  {
+    id: "CRED-AADHAAR-PAN",
+    family: "CRED",
+    patterns: [
+      /\b(?:send|share|upload|whatsapp)\s+(?:your\s+)?(?:aadhaar|aadhar|pan card|passport)\s+(?:photo|copy|number|front and back)\b/i,
+    ],
+    weight: 20,
+    label: "Requests Aadhaar or PAN copy over chat or an unverified link",
+    why: "Sending photos of your Aadhaar or PAN to strangers or unverified links exposes you to identity theft.",
+    examples: {
+      positive: [
+        "WhatsApp your Aadhaar photo and PAN card front and back for verification.",
+        "Send your PAN card number here to claim the prize.",
+      ],
+      negative: [
+        "Keep your Aadhaar card safely in DigiLocker.",
+        "PAN is mandatory for filing income tax returns.",
+      ],
+    },
+  },
+  {
+    id: "CRED-REMOTE-ACCESS-APP",
+    family: "CRED",
+    patterns: [
+      /\b(?:install|download|open|use)\s+(?:anydesk|teamviewer|quicksupport|rustdesk|airdroid|screenshare)\b/i,
+      /\b(?:anydesk|teamviewer|quicksupport|rustdesk)\s+(?:code|id|number)\b/i,
+    ],
+    weight: 35,
+    hardFloor: "likely",
+    label: "Asks you to install a remote-access app",
+    why: "Remote-access apps like AnyDesk or TeamViewer let a stranger see your screen, read OTPs, and control your phone.",
+    examples: {
+      positive: [
+        "Install AnyDesk and share the 9-digit code so I can process your refund.",
+        "Download TeamViewer QuickSupport for KYC support.",
+      ],
+      negative: [
+        "IT helpdesk uses approved company tools on office laptops.",
+        "Close unused apps to save battery.",
+      ],
+    },
+  },
+];
