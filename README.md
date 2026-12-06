@@ -82,7 +82,7 @@ Stateless Next.js server with no database, no user accounts, and no stored user 
 
 ## Evaluation results
 
-Offline golden regression suite (`tests/fixtures/golden.ts`) currently verifies 66 labelled cases (38 legitimate, 28 scams across English, Hinglish, Hindi, and Marathi). See [docs/EVAL.md](docs/EVAL.md) for evaluation plans.
+Offline golden regression suite (`tests/fixtures/golden.ts`) currently verifies 67 labelled cases (39 legitimate, 28 scams across English, Hinglish, Hindi, and Marathi). See [docs/EVAL.md](docs/EVAL.md) for evaluation plans.
 
 ## Limitations
 
