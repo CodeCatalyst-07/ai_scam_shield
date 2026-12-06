@@ -1,0 +1,49 @@
+name: Smoke Check
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Base URL of the deployed AI Scam Shield instance (e.g. https://ai-scam-shield.vercel.app)"
+        required: true
+        type: string
+
+jobs:
+  smoke:
+    name: Verify /api/health
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate and probe /api/health
+        env:
+          TARGET_URL: ${{ inputs.url }}
+        run: |
+          if [[ ! "$TARGET_URL" =~ ^https?:// ]]; then
+            echo "Error: url input must start with http:// or https://" >&2
+            exit 1
+          fi
+
+          HEALTH_URL="${TARGET_URL%/}/api/health"
+          echo "Probing $HEALTH_URL"
+
+          BODY_FILE="$(mktemp)"
+          HTTP_CODE="$(curl -sS -o "$BODY_FILE" -w "%{http_code}" "$HEALTH_URL")"
+
+          echo "HTTP status: $HTTP_CODE"
+          cat "$BODY_FILE"
+          echo ""
+
+          if [ "$HTTP_CODE" -ne 200 ]; then
+            echo "Expected HTTP 200, got $HTTP_CODE" >&2
+            exit 1
+          fi
+
+          node -e '
+            const fs = require("node:fs");
+            const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            if (data.status !== "ok") {
+              console.error("Health check failed: status is not ok", data);
+              process.exit(1);
+            }
+            console.log("Health check passed:", data);
+          ' "$BODY_FILE"
