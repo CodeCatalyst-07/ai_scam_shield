@@ -41,7 +41,16 @@ describe("Luhn check and PII redaction", () => {
 
   it("property: preserves benign text with no sensitive patterns", () => {
     const safeWords = fc.array(
-      fc.constantFrom("hello", "world", "please", "check", "bank", "invoice", "tomorrow", "meeting"),
+      fc.constantFrom(
+        "hello",
+        "world",
+        "please",
+        "check",
+        "bank",
+        "invoice",
+        "tomorrow",
+        "meeting",
+      ),
       { minLength: 1, maxLength: 12 },
     );
 

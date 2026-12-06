@@ -45,7 +45,10 @@ describe("core types and input validation", () => {
       error: { code: "invalid", message: expect.any(String) },
     });
 
-    const empty = validateInput({ kind: "message", text: "   \n\t  " }, { maxChars: 100, maxUrls: 5 });
+    const empty = validateInput(
+      { kind: "message", text: "   \n\t  " },
+      { maxChars: 100, maxUrls: 5 },
+    );
     expect(empty.ok).toBe(false);
     if (!empty.ok) expect(empty.error.code).toBe("empty");
 

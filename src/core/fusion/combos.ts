@@ -1,10 +1,4 @@
-import type {
-  Finding,
-  ParsedUrlResult,
-  ReputationResult,
-  RiskLevel,
-  SignalFamily,
-} from "../types";
+import type { Finding, ParsedUrlResult, ReputationResult, RiskLevel, SignalFamily } from "../types";
 import { maxRiskLevel } from "../types";
 import { BRANDS } from "../url/data/brands";
 import { SCORE_BANDS } from "./thresholds";

@@ -87,7 +87,8 @@ export function classifyScamType(
 
   if (modelOpinion !== null && modelOpinion.scamType !== "unknown") {
     const supportedByDeterministic = candidates.some((c) => c.scamType === modelOpinion.scamType);
-    const supportedByEvidence = modelOpinion.evidence.length > 0 && findings.some((f) => f.family !== "NEG");
+    const supportedByEvidence =
+      modelOpinion.evidence.length > 0 && findings.some((f) => f.family !== "NEG");
 
     if (supportedByDeterministic || supportedByEvidence) {
       return {

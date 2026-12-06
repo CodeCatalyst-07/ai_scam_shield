@@ -1,9 +1,5 @@
 export type ChannelId =
-  | "bank_helpline"
-  | "helpline_1930"
-  | "cybercrime_portal"
-  | "chakshu"
-  | "google_report_phishing";
+  "bank_helpline" | "helpline_1930" | "cybercrime_portal" | "chakshu" | "google_report_phishing";
 
 export interface ReportingChannel {
   readonly id: ChannelId;

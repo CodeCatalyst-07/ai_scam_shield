@@ -70,7 +70,10 @@ export function damerauLevenshtein(a: string, b: string): number {
   return matrix[lenA]?.[lenB] ?? Math.max(lenA, lenB);
 }
 
-function getDomainPrimaryLabel(registrableDomain: string | null, publicSuffix: string | null): string {
+function getDomainPrimaryLabel(
+  registrableDomain: string | null,
+  publicSuffix: string | null,
+): string {
   if (!registrableDomain) return "";
   if (publicSuffix && registrableDomain.endsWith(`.${publicSuffix}`)) {
     return registrableDomain.slice(0, -(publicSuffix.length + 1));
@@ -90,11 +93,7 @@ function isOfficialBrandDomain(registrableDomain: string | null): string | null 
 }
 
 function normalizeVisualAsciiLookalikes(label: string): string {
-  return label
-    .replace(/rn/g, "m")
-    .replace(/vv/g, "w")
-    .replace(/0/g, "o")
-    .replace(/1/g, "l");
+  return label.replace(/rn/g, "m").replace(/vv/g, "w").replace(/0/g, "o").replace(/1/g, "l");
 }
 
 function getBrandTokens(): ReadonlyArray<{ readonly brandId: string; readonly token: string }> {
@@ -121,7 +120,10 @@ function getBrandTokens(): ReadonlyArray<{ readonly brandId: string; readonly to
 
 const BRAND_TOKENS = getBrandTokens();
 
-function checkRiskyScheme(parsed: Extract<ParsedUrlResult, { ok: true }>, spans: readonly Span[]): Finding[] {
+function checkRiskyScheme(
+  parsed: Extract<ParsedUrlResult, { ok: true }>,
+  spans: readonly Span[],
+): Finding[] {
   const { protocol, pathname } = parsed;
   if (protocol === "javascript:" || protocol === "data:") {
     return [

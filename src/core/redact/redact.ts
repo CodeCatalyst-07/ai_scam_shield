@@ -2,14 +2,7 @@ import type { Span } from "../types";
 import { isLuhnValid } from "./luhn";
 
 export type RedactedKind =
-  | "PHONE"
-  | "OTP"
-  | "AADHAAR"
-  | "PAN"
-  | "CARD"
-  | "ACCOUNT"
-  | "EMAIL_USER"
-  | "UPI_USER";
+  "PHONE" | "OTP" | "AADHAAR" | "PAN" | "CARD" | "ACCOUNT" | "EMAIL_USER" | "UPI_USER";
 
 export interface RedactedToken {
   readonly token: string;
@@ -152,13 +145,7 @@ export function redact(text: string): RedactionResult {
   ACCOUNT_DIGITS_REGEX.lastIndex = 0;
   match = ACCOUNT_DIGITS_REGEX.exec(text);
   while (match !== null) {
-    tryAdd(
-      replacements,
-      existingTokenSpans,
-      match.index,
-      match.index + match[0].length,
-      "ACCOUNT",
-    );
+    tryAdd(replacements, existingTokenSpans, match.index, match.index + match[0].length, "ACCOUNT");
     match = ACCOUNT_DIGITS_REGEX.exec(text);
   }
 

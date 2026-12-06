@@ -50,7 +50,13 @@ describe("floor/cap fusion engine and invariants", () => {
     const modelOpinion = sanitizeModelOpinion(fakeRaw, det.normalised);
 
     const result = fuse(det, {
-      reputation: [{ url: "https://login-check.example/verify", verdict: "listed", threatTypes: ["SOCIAL_ENGINEERING"] }],
+      reputation: [
+        {
+          url: "https://login-check.example/verify",
+          verdict: "listed",
+          threatTypes: ["SOCIAL_ENGINEERING"],
+        },
+      ],
       modelOpinion,
     });
 
@@ -125,9 +131,7 @@ describe("floor/cap fusion engine and invariants", () => {
         (text, suggestedLevel, repState) => {
           const det = analyzeDeterministic({ kind: "message", text });
           const reputation: ReputationResult[] =
-            repState === "none"
-              ? []
-              : [{ url: "https://example.test", verdict: repState }];
+            repState === "none" ? [] : [{ url: "https://example.test", verdict: repState }];
 
           const modelOpinion: ModelOpinion = {
             scamType: "unknown",

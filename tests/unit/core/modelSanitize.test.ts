@@ -3,7 +3,8 @@ import { sanitizeModelOpinion } from "@/core/model/sanitize";
 import { normalizeText } from "@/core/text/normalize";
 
 describe("model opinion schema and sanitizer", () => {
-  const inputText = "Urgent action required within 2 hours. Visit https://evil.example/kyc or call +91 98765 43210.";
+  const inputText =
+    "Urgent action required within 2 hours. Visit https://evil.example/kyc or call +91 98765 43210.";
   const norm = normalizeText(inputText);
 
   it("accepts a valid ModelOpinion and preserves grounded quotes", () => {
@@ -25,7 +26,9 @@ describe("model opinion schema and sanitizer", () => {
     const sanitized = sanitizeModelOpinion(raw, norm);
     expect(sanitized).not.toBeNull();
     expect(sanitized?.evidence).toHaveLength(1);
-    expect(sanitized?.plainSummary).toBe("This message uses urgent wording and an unfamiliar link.");
+    expect(sanitized?.plainSummary).toBe(
+      "This message uses urgent wording and an unfamiliar link.",
+    );
   });
 
   it("rejects malformed objects, extra fields, and over-long strings", () => {

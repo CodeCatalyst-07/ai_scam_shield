@@ -309,7 +309,12 @@ export const GOLDEN_CASES: readonly GoldenCase[] = [
     text: "Dear Customer, your SBI bank account will be blocked today within 2 hours. Click the link below to update your KYC immediately: https://sbi-kyc-update.example/login",
     expected: {
       minLevel: "critical",
-      mustFire: ["URG-ACCOUNT-BLOCK-THREAT", "URG-DEADLINE", "ACT-KYC-UPDATE-LINK", "URL-BRAND-HYPHEN"],
+      mustFire: [
+        "URG-ACCOUNT-BLOCK-THREAT",
+        "URG-DEADLINE",
+        "ACT-KYC-UPDATE-LINK",
+        "URL-BRAND-HYPHEN",
+      ],
       scamType: "kyc_bank_block",
     },
   },
@@ -514,7 +519,12 @@ export const GOLDEN_CASES: readonly GoldenCase[] = [
     ].join("\n"),
     expected: {
       minLevel: "critical",
-      mustFire: ["EMAIL-SPF-FAIL", "EMAIL-DMARC-FAIL", "EMAIL-DISPLAYNAME-SPOOF", "URL-LOOKALIKE-EDIT-DISTANCE"],
+      mustFire: [
+        "EMAIL-SPF-FAIL",
+        "EMAIL-DMARC-FAIL",
+        "EMAIL-DISPLAYNAME-SPOOF",
+        "URL-LOOKALIKE-EDIT-DISTANCE",
+      ],
     },
   },
   {

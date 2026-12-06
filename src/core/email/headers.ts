@@ -1,4 +1,5 @@
-export type AuthResult = "pass" | "fail" | "softfail" | "temperror" | "permerror" | "none" | "unknown";
+export type AuthResult =
+  "pass" | "fail" | "softfail" | "temperror" | "permerror" | "none" | "unknown";
 
 export interface ParsedEmailAddress {
   readonly displayName: string;
@@ -81,7 +82,10 @@ const AUTH_MECHANISM_REGEXES = {
   dmarc: /\bdmarc=(pass|fail|softfail|temperror|permerror|none)\b/i,
 } as const;
 
-function extractAuthMechanism(authResults: string, mechanism: "spf" | "dkim" | "dmarc"): AuthResult {
+function extractAuthMechanism(
+  authResults: string,
+  mechanism: "spf" | "dkim" | "dmarc",
+): AuthResult {
   const match = AUTH_MECHANISM_REGEXES[mechanism].exec(authResults);
   return normalizeAuthResult(match?.[1]);
 }

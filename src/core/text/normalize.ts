@@ -86,7 +86,9 @@ function isWhitespace(ch: string): boolean {
 }
 
 function isControlChar(codePoint: number): boolean {
-  return (codePoint >= 0x0000 && codePoint <= 0x001f) || (codePoint >= 0x007f && codePoint <= 0x009f);
+  return (
+    (codePoint >= 0x0000 && codePoint <= 0x001f) || (codePoint >= 0x007f && codePoint <= 0x009f)
+  );
 }
 
 /**
@@ -146,8 +148,7 @@ export function normalizeText(input: string): NormalisedText {
         }
       } else {
         chars.push(ch);
-        const mappedIndex =
-          codeUnitStep === 2 && nfkcLower.length === 2 ? index + j : index;
+        const mappedIndex = codeUnitStep === 2 && nfkcLower.length === 2 ? index + j : index;
         toOriginalIndex.push(mappedIndex);
         prevWasSpace = false;
       }
@@ -182,7 +183,10 @@ export function mapSpanToOriginal(map: NormalisedText, start: number, end: numbe
   const clampedStart = Math.max(0, Math.min(start, maxIndex));
   const clampedEndChar = Math.max(clampedStart, Math.min(end - 1, maxIndex));
 
-  const origStart = Math.max(0, Math.min(map.toOriginalIndex[clampedStart] ?? 0, map.originalLength));
+  const origStart = Math.max(
+    0,
+    Math.min(map.toOriginalIndex[clampedStart] ?? 0, map.originalLength),
+  );
   const lastOrigIdx = map.toOriginalIndex[clampedEndChar] ?? origStart;
 
   // Include full surrogate pair if the mapped ending index points to a high surrogate.

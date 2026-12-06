@@ -51,10 +51,7 @@ describe("rules catalogue quality and engine", () => {
   it("verifies all rule regex patterns pass safe-regex2 ReDoS checks", () => {
     for (const rule of ALL_RULES) {
       for (const pattern of rule.patterns) {
-        expect(
-          safeRegex(pattern),
-          `Unsafe regex in rule ${rule.id}: ${pattern.source}`,
-        ).toBe(true);
+        expect(safeRegex(pattern), `Unsafe regex in rule ${rule.id}: ${pattern.source}`).toBe(true);
       }
     }
   });

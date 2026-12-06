@@ -6,7 +6,15 @@ AI Scam Shield: Detect, Explain & Prevent Digital Scams. Build an AI-powered sol
 
 ## What it does
 
-Coming in a later phase.
+The framework-free core detection, redaction, fusion, and advice engine (`src/core/`) is implemented and runs deterministically offline:
+
+- Validates and normalises pasted messages, links, or email blocks (NFKC, zero-width stripping, homoglyph folding with original-text span mapping).
+- Extracts URLs (including defanged `hxxp`/`[.]`), `upi://` deep links, risky schemes, emails, Indian phone numbers, UPI IDs, currency amounts, and brand mentions.
+- Evaluates 38 data-driven scam and negative-evidence rules across English, Hinglish, and Devanagari Hindi, plus `tldts`-based URL lookalike checks and RFC 5322 email header checks.
+- Redacts PII (phones, OTPs, Aadhaar, PAN, Luhn-valid cards, account numbers, email/UPI local parts) while preserving URLs and brands.
+- Combines deterministic scores under strict floor/cap invariants with sanitized advisory LLM input (when provided) and generates India-first next steps (`1930`, `cybercrime.gov.in`, Sanchar Saathi Chakshu, bank helpline) plus redacted complaint summaries.
+
+Live provider adapters (`src/providers/`), API analysis routes, and the interactive analyzer UI are coming in later phases.
 
 ## Live demo
 
@@ -14,7 +22,10 @@ Coming in a later phase.
 
 ## Architecture overview
 
-Coming in a later phase. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the planned layered architecture (`src/core`, `src/providers`, `src/app`), dependency boundaries, and signal-fusion pipeline.
+Implemented in `src/core/` with strict ESLint-enforced isolation from Next.js, React, provider adapters, and server env config. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full pipeline diagram, numeric thresholds, floor/cap invariants, and dependency rules.
+
+- **Domain core (`src/core/`):** Implemented and unit-tested offline.
+- **Provider adapters (`src/providers/`) & Analyzer UI (`src/components/`):** Coming in a later phase.
 
 ## How Google services are used
 

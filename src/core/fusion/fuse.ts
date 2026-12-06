@@ -52,7 +52,9 @@ function buildWhatWouldChangeThis(
   if (hasUrls && reputation.length === 0) {
     notes.push("Checking links with Google Safe Browsing could raise or refine this assessment.");
   } else if (hasUrls && reputation.some((r) => r.verdict === "unknown")) {
-    notes.push("One or more link reputation lookups were unavailable, so link checks remain incomplete.");
+    notes.push(
+      "One or more link reputation lookups were unavailable, so link checks remain incomplete.",
+    );
   }
 
   if (deterministic.input.kind === "email") {
@@ -87,12 +89,7 @@ export function fuse(
     deterministic.parsedUrls,
     reputation,
   );
-  const { cap, capReason } = evaluateCap(
-    deterministic.findings,
-    effectiveScore,
-    floor,
-    reputation,
-  );
+  const { cap, capReason } = evaluateCap(deterministic.findings, effectiveScore, floor, reputation);
 
   const suggested = modelOpinion !== null ? modelOpinion.suggestedLevel : baselineLevel;
   const level = clampRiskLevel(suggested, floor, cap);

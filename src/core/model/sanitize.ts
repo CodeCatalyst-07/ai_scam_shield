@@ -8,8 +8,7 @@ const MARKDOWN_FORMAT_REGEX = /[`*_~#>]+/g;
 const MODEL_URL_REGEX =
   /(?:https?|hxxps?|ftp):\/\/[^\s<>"{}|\\^`]+|\bwww\.[^\s<>"{}|\\^`]+|\b[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})+\/[^\s<>"{}|\\^`]*/gi;
 
-const MODEL_PHONE_REGEX =
-  /(?:\+?\d[\d\s-]{7,16}\d)/g;
+const MODEL_PHONE_REGEX = /(?:\+?\d[\d\s-]{7,16}\d)/g;
 
 function cleanControlAndMarkup(raw: string): string {
   return raw

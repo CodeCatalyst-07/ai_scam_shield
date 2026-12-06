@@ -7,7 +7,9 @@ describe("golden regression suite", () => {
     const legit = GOLDEN_CASES.filter((c) => c.category === "legit");
     const scams = GOLDEN_CASES.filter((c) => c.category === "scam");
     const scamTypes = new Set(
-      scams.map((c) => c.expected.scamType).filter((s): s is NonNullable<typeof s> => s !== undefined),
+      scams
+        .map((c) => c.expected.scamType)
+        .filter((s): s is NonNullable<typeof s> => s !== undefined),
     );
     const languages = new Set(GOLDEN_CASES.map((c) => c.language));
 
@@ -56,10 +58,9 @@ describe("golden regression suite", () => {
       }
 
       if (testCase.expected.scamType) {
-        expect(
-          finalResult.scamType,
-          `Case ${testCase.id} scamType mismatch`,
-        ).toBe(testCase.expected.scamType);
+        expect(finalResult.scamType, `Case ${testCase.id} scamType mismatch`).toBe(
+          testCase.expected.scamType,
+        );
       }
     }
   });

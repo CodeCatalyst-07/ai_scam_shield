@@ -58,7 +58,12 @@ export type {
 } from "./types";
 
 export type { LlmPort, TranslatePort, UrlReputationPort } from "./ports";
-export { redact, type RedactedKind, type RedactedToken, type RedactionResult } from "./redact/redact";
+export {
+  redact,
+  type RedactedKind,
+  type RedactedToken,
+  type RedactionResult,
+} from "./redact/redact";
 export { fuse, type ExternalFusionInputs } from "./fusion/fuse";
 export { sanitizeModelOpinion } from "./model/sanitize";
 export { buildActionPlan, type BuildActionPlanInput } from "./advice/plan";
@@ -82,11 +87,7 @@ export function analyzeDeterministic(
 
   const ruleFindings = runRules(normalised, input.text, ALL_RULES);
 
-  const urlTargets = [
-    ...entities.urls,
-    ...entities.upiLinks,
-    ...entities.schemeUris,
-  ];
+  const urlTargets = [...entities.urls, ...entities.upiLinks, ...entities.schemeUris];
 
   // If the user explicitly pasted a single URL without scheme/path matched by entity extractor, parse raw text directly.
   if (input.kind === "url" && urlTargets.length === 0) {
@@ -106,9 +107,7 @@ export function analyzeDeterministic(
 
   const parsedHeaders = parseEmailHeaders(input.text);
   const emailFindings =
-    input.kind === "email" || parsedHeaders.hasHeaders
-      ? checkEmail(parsedHeaders, input.text)
-      : [];
+    input.kind === "email" || parsedHeaders.hasHeaders ? checkEmail(parsedHeaders, input.text) : [];
 
   const findings = [...ruleFindings, ...urlFindings, ...emailFindings];
   const score = calculateScore(findings);

@@ -59,10 +59,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
         "Aaj hi verify karein warna aapka khata band ho jayega.",
         "तुरंत लिंक पर क्लिक करें वरना आपका खाता बंद हो जाएगा।",
       ],
-      negative: [
-        "Aapka order kal subah deliver hoga.",
-        "आज मौसम बहुत अच्छा है।",
-      ],
+      negative: ["Aapka order kal subah deliver hoga.", "आज मौसम बहुत अच्छा है।"],
     },
   },
   {
@@ -124,10 +121,7 @@ export const URGENCY_FEAR_RULES: readonly RuleDefinition[] = [
         "Your bank account has been frozen due to suspicious activity.",
         "Verify now or we will freeze your account.",
       ],
-      negative: [
-        "Keep frozen food at minus 18 degrees.",
-        "Your fixed deposit matured today.",
-      ],
+      negative: ["Keep frozen food at minus 18 degrees.", "Your fixed deposit matured today."],
     },
   },
   {
