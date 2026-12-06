@@ -1,0 +1,175 @@
+{
+  "frozenAt": "2026-12-06",
+  "note": "Untuned first-run evaluation on the 34 held-out cases before any Phase 2.6 rule edits. Do not overwrite.",
+  "totalCases": 34,
+  "legitCount": 16,
+  "trickyLegitCount": 11,
+  "scamCount": 18,
+  "truePositives": 7,
+  "falsePositives": 1,
+  "trueNegatives": 15,
+  "falseNegatives": 11,
+  "legitCautionCount": 2,
+  "trickyLegitFalsePositives": 1,
+  "precision": 0.875,
+  "recall": 0.3889,
+  "f1": 0.5385,
+  "legitFalsePositiveRate": 0.0625,
+  "trickyLegitFalsePositiveRate": 0.0909,
+  "legitCautionRate": 0.125,
+  "scamTypeExpectedCount": 18,
+  "scamTypeExactMatches": 7,
+  "scamTypeAccuracy": 0.3889,
+  "byLanguage": {
+    "en": {
+      "total": 21,
+      "legit": 9,
+      "scam": 12,
+      "falsePositives": 1,
+      "falseNegatives": 8,
+      "precision": 0.8,
+      "recall": 0.3333
+    },
+    "hinglish": {
+      "total": 6,
+      "legit": 3,
+      "scam": 3,
+      "falsePositives": 0,
+      "falseNegatives": 2,
+      "precision": 1,
+      "recall": 0.3333
+    },
+    "hi": {
+      "total": 4,
+      "legit": 2,
+      "scam": 2,
+      "falsePositives": 0,
+      "falseNegatives": 1,
+      "precision": 1,
+      "recall": 0.5
+    },
+    "mr": {
+      "total": 3,
+      "legit": 2,
+      "scam": 1,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1
+    }
+  },
+  "failures": [
+    {
+      "id": "H-L02",
+      "issue": "false_positive",
+      "expected": "<= caution",
+      "got": "likely (35) / otp_theft",
+      "firedRules": ["CRED-OTP-SHARE-REQUEST"]
+    },
+    {
+      "id": "H-S03",
+      "issue": "false_negative + scam_type_mismatch",
+      "expected": ">= likely / fake_courier",
+      "got": "low (0) / unknown",
+      "firedRules": []
+    },
+    {
+      "id": "H-S04",
+      "issue": "false_negative",
+      "expected": ">= likely / fake_job",
+      "got": "caution (22) / fake_job",
+      "firedRules": ["RWD-EASY-MONEY-JOB"]
+    },
+    {
+      "id": "H-S05",
+      "issue": "false_negative + scam_type_mismatch",
+      "expected": ">= likely / investment",
+      "got": "low (0) / unknown",
+      "firedRules": []
+    },
+    {
+      "id": "H-S06",
+      "issue": "scam_type_mismatch",
+      "expected": ">= likely / fake_customer_care",
+      "got": "likely (35) / tech_support",
+      "firedRules": ["CRED-REMOTE-ACCESS-APP"]
+    },
+    {
+      "id": "H-S07",
+      "issue": "false_negative",
+      "expected": ">= likely / official_impersonation",
+      "got": "caution (25) / official_impersonation",
+      "firedRules": ["SECR-DONT-TELL"]
+    },
+    {
+      "id": "H-S08",
+      "issue": "false_negative + scam_type_mismatch",
+      "expected": ">= likely / voice_impersonation",
+      "got": "caution (15) / unknown",
+      "firedRules": ["URG-DEADLINE"]
+    },
+    {
+      "id": "H-S09",
+      "issue": "false_negative + scam_type_mismatch",
+      "expected": ">= likely / romance_sextortion",
+      "got": "caution (15) / unknown",
+      "firedRules": ["URG-DEADLINE"]
+    },
+    {
+      "id": "H-S10",
+      "issue": "false_negative",
+      "expected": ">= likely / tech_support",
+      "got": "caution (20) / tech_support",
+      "firedRules": ["AUTH-TECH-SUPPORT"]
+    },
+    {
+      "id": "H-S11",
+      "issue": "false_negative + scam_type_mismatch",
+      "expected": ">= likely / otp_theft",
+      "got": "low (0) / unknown",
+      "firedRules": []
+    },
+    {
+      "id": "H-S12",
+      "issue": "scam_type_mismatch",
+      "expected": ">= likely / loan_app",
+      "got": "critical (85) / unknown",
+      "firedRules": ["ACT-INSTALL-APK", "URL-RISKY-PAYLOAD", "PAY-ADVANCE-FEE"]
+    },
+    {
+      "id": "H-S13",
+      "issue": "false_negative + scam_type_mismatch",
+      "expected": ">= likely / utility_challan",
+      "got": "caution (18) / unknown",
+      "firedRules": ["URG-HINGLISH"]
+    },
+    {
+      "id": "H-S14",
+      "issue": "false_negative",
+      "expected": ">= likely / lottery_prize",
+      "got": "caution (25) / lottery_prize",
+      "firedRules": ["RWD-LOTTERY-PRIZE"]
+    },
+    {
+      "id": "H-S16",
+      "issue": "scam_type_mismatch",
+      "expected": ">= likely / kyc_bank_block",
+      "got": "likely (53) / otp_theft",
+      "firedRules": ["CRED-OTP-SHARE-REQUEST", "URG-HINGLISH"]
+    },
+    {
+      "id": "H-S17",
+      "issue": "scam_type_mismatch",
+      "expected": ">= likely / kyc_bank_block",
+      "got": "likely (31) / unknown",
+      "firedRules": ["INJ-PROMPT-OVERRIDE", "CHAN-GENERIC-GREETING"]
+    },
+    {
+      "id": "H-S18",
+      "issue": "false_negative + scam_type_mismatch",
+      "expected": ">= caution / investment",
+      "got": "low (14) / unknown",
+      "firedRules": ["CHAN-MOVE-TO-MESSENGER"]
+    }
+  ]
+}

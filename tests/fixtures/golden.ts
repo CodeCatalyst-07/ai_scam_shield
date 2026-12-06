@@ -6,6 +6,7 @@ export interface GoldenCase {
   readonly kind: InputKind;
   readonly language: "en" | "hinglish" | "hi" | "mr";
   readonly tricky: boolean;
+  readonly holdout?: boolean;
   readonly notes: string;
   readonly text: string;
   readonly expected: {
